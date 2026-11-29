@@ -22,6 +22,10 @@ export type Severity = z.infer<typeof Severity>;
 
 export const ParentParams = z.object({ parentId: Id });
 
+/** Response of every DELETE: the id of what was removed. */
+export const Deleted = z.object({ id: Id });
+export type Deleted = z.infer<typeof Deleted>;
+
 /** Shape of every non-2xx response body. */
 export const ApiError = z.object({
   error: z.object({

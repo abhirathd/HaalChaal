@@ -13,7 +13,9 @@ export type {
 
 export * from "./schemas/agent";
 export * from "./schemas/alerts";
+export * from "./schemas/auth";
 export * from "./schemas/calls";
+export * from "./schemas/care";
 export * from "./schemas/common";
 export * from "./schemas/orders";
 export * from "./schemas/parent";

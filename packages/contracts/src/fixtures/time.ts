@@ -14,6 +14,17 @@ export function istDateTime(date: string, clock: string): string {
   return `${date}T${clock}:00+05:30`;
 }
 
+/** 24-hour clock time in India for an instant, e.g. "08:05". */
+export function istClock(instant: Date): string {
+  return new Date(instant.getTime() + IST_OFFSET_MINUTES * 60_000).toISOString().slice(11, 16);
+}
+
+/** An ISO date-time `seconds` later, written in India time like the rest of the seed data. */
+export function istDateTimeAfter(iso: string, seconds: number): string {
+  const shifted = new Date(new Date(iso).getTime() + (seconds + IST_OFFSET_MINUTES * 60) * 1000);
+  return `${shifted.toISOString().slice(0, 19)}+05:30`;
+}
+
 /** Small deterministic random generator so seed data never changes between runs. */
 export function seededRandom(seed: number): () => number {
   let state = seed;

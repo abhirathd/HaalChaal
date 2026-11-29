@@ -1,6 +1,7 @@
 import { endpointIds, endpoints, type EndpointId, type EndpointSpec } from "@haalchaal/contracts";
 import { http, HttpResponse } from "msw";
 import type { z } from "zod";
+import type { MockContext } from "./db/database";
 import { MockError } from "./mock-error";
 import type { MockResolvers } from "./resolvers";
 
@@ -12,7 +13,14 @@ const METHOD = {
   DELETE: http.delete,
 } as const;
 
-type AnyResolver = (request: unknown) => unknown;
+type AnyResolver = (request: unknown, context: MockContext) => unknown;
+
+interface MockHandlerOptions {
+  /** Endpoints the real API has built; their requests go to the network. */
+  skip?: ReadonlySet<EndpointId>;
+  /** Runs after every successful write, e.g. to save the mock database. */
+  afterWrite?: () => void;
+}
 
 function parse(id: EndpointId, part: string, schema: z.ZodType, value: unknown) {
   const result = schema.safeParse(value);
@@ -22,6 +30,11 @@ function parse(id: EndpointId, part: string, schema: z.ZodType, value: unknown) 
   return result.data;
 }
 
+function bearerToken(request: Request): string | null {
+  const header = request.headers.get("Authorization");
+  return header?.startsWith("Bearer ") ? header.slice("Bearer ".length) : null;
+}
+
 /**
  * MSW handlers for the contract. They validate requests with the same schemas as the API,
  * so a request that the mock accepts is one the real server will accept too.
@@ -29,7 +42,7 @@ function parse(id: EndpointId, part: string, schema: z.ZodType, value: unknown) 
 export function createMockHandlers(
   baseUrl: string,
   resolvers: MockResolvers,
-  skip: ReadonlySet<EndpointId> = new Set(),
+  { skip = new Set(), afterWrite }: MockHandlerOptions = {},
 ) {
   return endpointIds
     .filter((id) => !skip.has(id))
@@ -48,7 +61,9 @@ export function createMockHandlers(
           if (endpoint.body) {
             input.body = parse(id, "body", endpoint.body, await request.json().catch(() => null));
           }
-          return HttpResponse.json(endpoint.response.parse(resolve(input)) as object);
+          const result = resolve(input, { token: bearerToken(request), now: new Date() });
+          if (endpoint.method !== "GET") afterWrite?.();
+          return HttpResponse.json(endpoint.response.parse(result) as object);
         } catch (error) {
           if (error instanceof MockError) {
             return HttpResponse.json(error.toBody(), { status: error.status });

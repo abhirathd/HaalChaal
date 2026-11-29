@@ -1,10 +1,12 @@
 import type { AgentContext } from "../schemas/agent";
 import type { Alert } from "../schemas/alerts";
-import type { CallSummary, Story } from "../schemas/calls";
+import type { Story } from "../schemas/calls";
 import type { OrderList } from "../schemas/orders";
 import type { Parent, ParentSummary } from "../schemas/parent";
 import type { TodaySnapshot } from "../schemas/today";
 import type { TrendPoint, Trends } from "../schemas/trends";
+import { createSunitaCallFixtures } from "./sunita-call-details";
+import { createSunitaCareFixtures } from "./sunita-care";
 import { istDate, istDateTime, seededRandom } from "./time";
 
 /**
@@ -28,7 +30,14 @@ export function createSunitaFixtures(now: Date) {
     conditions: ["diabetes", "hypertension"],
     dementiaFlag: false,
     callTimes: ["08:00", "19:30"],
+    maxCallMinutes: 10,
     persona: { name: "Maya", gender: "female", tone: "calm" },
+    emergencyContacts: [
+      { name: "Meena Kulkarni", relation: "Neighbour, flat 4B", phone: "+91 98201 11111" },
+      { name: "Dr. Deshpande", relation: "Family doctor", phone: "+91 22 2541 2222" },
+    ],
+    features: { affirmations: true, moodRemedies: true, whatsapp: false },
+    transcriptsVisible: true,
     admin: { name: "Rohan", relation: "son", city: "San Francisco" },
     status: "active",
   };
@@ -99,7 +108,8 @@ export function createSunitaFixtures(now: Date) {
     const daysAgo = maxDays - 1 - index;
     const inMoodDip = daysAgo >= 10 && daysAgo <= 15;
     const inRecallDip = daysAgo >= 18 && daysAgo <= 24;
-    const answered = daysAgo !== 6 && random() > 0.05;
+    // Two days ago is the missed call in the call log.
+    const answered = daysAgo !== 2 && random() > 0.05;
     const baseMood = inMoodDip ? 2 : 3 + Math.round(random() * 1.4);
     return {
       date: istDate(now, -daysAgo),
@@ -176,28 +186,8 @@ export function createSunitaFixtures(now: Date) {
     weeklySpend: { spentPaise: 4_250, limitPaise: 200_000 },
   };
 
-  const calls: CallSummary[] = [
-    {
-      id: "cal_today_morning",
-      type: "daily_checkin",
-      direction: "outbound",
-      status: "completed",
-      startedAt: at("08:05"),
-      durationSeconds: 412,
-      languages: ["mr", "hi"],
-      summary: todaySnapshot.headline,
-    },
-    {
-      id: "cal_yesterday_evening",
-      type: "daily_checkin",
-      direction: "outbound",
-      status: "completed",
-      startedAt: at("19:31", -1),
-      durationSeconds: 365,
-      languages: ["mr"],
-      summary: "Evening tablets taken. Knee pain after the temple visit.",
-    },
-  ];
+  const { calls, callDetails } = createSunitaCallFixtures(SUNITA_ID, at, todaySnapshot.headline);
+  const care = createSunitaCareFixtures(SUNITA_ID, at);
 
   const stories: Story[] = [
     {
@@ -259,8 +249,10 @@ export function createSunitaFixtures(now: Date) {
     alerts,
     orders,
     calls,
+    callDetails,
     stories,
     agentContext,
+    ...care,
   };
 }
 

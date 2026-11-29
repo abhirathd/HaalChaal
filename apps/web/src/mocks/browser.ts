@@ -1,6 +1,7 @@
 import type { EndpointId } from "@haalchaal/contracts";
 import { setupWorker } from "msw/browser";
 import { apiConfig } from "@/lib/api/config";
+import { browserSessionStorage, loadDatabase, saveDatabase } from "./db/persistence";
 import { createMockHandlers } from "./handlers";
 import { createMockResolvers } from "./resolvers";
 
@@ -30,11 +31,13 @@ export async function startMocks(): Promise<void> {
   if (apiConfig.mode === "live") return;
 
   const implemented = apiConfig.mode === "auto" ? await fetchImplemented(apiConfig.baseUrl) : [];
-  const handlers = createMockHandlers(
-    apiConfig.baseUrl,
-    createMockResolvers(),
-    new Set(implemented),
-  );
+  // Saved per tab, so a reload mid-demo keeps sign-ups and wizard-made parents.
+  const storage = browserSessionStorage();
+  const db = loadDatabase(storage, new Date());
+  const handlers = createMockHandlers(apiConfig.baseUrl, createMockResolvers(db), {
+    skip: new Set(implemented),
+    afterWrite: () => saveDatabase(storage, db),
+  });
 
   await setupWorker(...handlers).start({ onUnhandledFrame: "bypass", quiet: true });
 

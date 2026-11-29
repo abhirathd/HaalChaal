@@ -28,9 +28,15 @@ describe("endpoint registry", () => {
     }
   });
 
-  it("uses <resource>.<action> ids", () => {
+  it("uses <resource>.<action> ids in camelCase", () => {
     for (const id of Object.keys(endpoints)) {
-      expect(id).toMatch(/^[a-z]+\.[a-z]+[A-Za-z]*$/);
+      expect(id).toMatch(/^[a-z][A-Za-z]*\.[a-z][A-Za-z]*$/);
+    }
+  });
+
+  it("sends no body with a DELETE", () => {
+    for (const [id, endpoint] of Object.entries(endpoints)) {
+      if (endpoint.method === "DELETE") expect("body" in endpoint, id).toBe(false);
     }
   });
 });
