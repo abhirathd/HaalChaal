@@ -1,3 +1,4 @@
+// Restyled to HaalChaal tokens from soundcn.
 export interface SoundAsset {
   /** Unique identifier for the sound */
   name: string;

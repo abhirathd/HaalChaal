@@ -1,3 +1,4 @@
+// Restyled to HaalChaal tokens from soundcn.
 import type { SoundAsset } from "./sound-types";
 
 export const clickSoftSound: SoundAsset = {

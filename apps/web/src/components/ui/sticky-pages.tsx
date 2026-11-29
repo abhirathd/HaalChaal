@@ -1,3 +1,4 @@
+// Restyled to HaalChaal tokens from EasyUI.
 "use client";
 
 import React, { useRef } from "react";
@@ -11,6 +12,7 @@ export interface StickyPageItem {
   badge?: string;
   content?: React.ReactNode;
   className?: string;
+  /** Tailwind background class for this page. Defaults to bg-paper. */
   bg?: string;
 }
 
@@ -65,6 +67,9 @@ interface StickyPageCardProps {
   children: React.ReactNode;
   className?: string;
   bg?: string;
+  isRounded: boolean;
+  hasShadow: boolean;
+  hasBorder: boolean;
 }
 
 const StickyPageCard: React.FC<StickyPageCardProps> = ({
@@ -74,7 +79,10 @@ const StickyPageCard: React.FC<StickyPageCardProps> = ({
   pageHeight,
   children,
   className,
-  bg = "bg-[#090A0F]",
+  bg = "bg-paper",
+  isRounded,
+  hasShadow,
+  hasBorder,
 }) => {
   const stickyTop = `${topOffset + index * stackOffset}px`;
 
@@ -86,10 +94,17 @@ const StickyPageCard: React.FC<StickyPageCardProps> = ({
         height: pageHeight,
         zIndex: index + 1,
       }}
-      className="flex w-full items-center justify-center will-change-transform"
+      className="flex w-full items-center justify-center"
     >
       <div
-        className={cn("relative h-full w-full overflow-hidden transition-shadow", bg, className)}
+        className={cn(
+          "relative h-full w-full overflow-hidden text-ink",
+          isRounded && "rounded-t-[20px]",
+          hasShadow && "shadow-sm",
+          hasBorder && "border-t border-line",
+          bg,
+          className,
+        )}
       >
         <div className="relative z-10 flex h-full w-full flex-col">{children}</div>
       </div>
@@ -114,7 +129,7 @@ export const StickyPages: React.FC<StickyPagesProps> = ({
   // Determine content items (either from children or pages prop)
   const childArray = React.Children.toArray(children);
   const isChildrenMode = childArray.length > 0;
-  const total = isChildrenMode ? childArray.length : pages?.length || 0;
+  const total = isChildrenMode ? childArray.length : (pages?.length ?? 0);
 
   return (
     <div ref={containerRef} className={cn("relative w-full", className)} {...props}>
@@ -128,6 +143,9 @@ export const StickyPages: React.FC<StickyPagesProps> = ({
             topOffset={topOffset}
             stackOffset={stackOffset}
             pageHeight={pageHeight}
+            isRounded={rounded}
+            hasShadow={shadow}
+            hasBorder={border}
           >
             {child}
           </StickyPageCard>
@@ -137,7 +155,7 @@ export const StickyPages: React.FC<StickyPagesProps> = ({
       {!isChildrenMode &&
         pages?.map((page, idx) => (
           <StickyPageCard
-            key={page.id || `sticky-page-${idx}`}
+            key={page.id ?? `sticky-page-${idx}`}
             index={idx}
             total={total}
             topOffset={topOffset}
@@ -145,6 +163,9 @@ export const StickyPages: React.FC<StickyPagesProps> = ({
             pageHeight={pageHeight}
             className={page.className}
             bg={page.bg}
+            isRounded={rounded}
+            hasShadow={shadow}
+            hasBorder={border}
           >
             {page.content ? (
               page.content
@@ -166,22 +187,22 @@ const DefaultPageContent: React.FC<{
   return (
     <div className="mx-auto flex h-full max-w-4xl flex-col items-center justify-center px-6 text-center sm:px-12">
       {page.badge && (
-        <span className="mb-6 inline-flex items-center gap-1.5 rounded-full border border-sky-800/60 bg-sky-950/60 px-3 py-1 font-mono text-xs font-medium text-sky-400">
+        <span className="mb-6 inline-flex items-center gap-1.5 rounded-[10px] border border-line bg-neel-soft px-3 py-1 text-sm font-medium text-neel">
           {page.badge}
         </span>
       )}
       {page.subtitle && (
-        <span className="mb-2 font-mono text-xs tracking-widest text-slate-400 uppercase">
-          {page.subtitle} • 0{index + 1} / 0{total}
+        <span className="mb-2 text-sm text-ink-soft">
+          {page.subtitle}, {index + 1} of {total}
         </span>
       )}
       {page.title && (
-        <h2 className="text-4xl leading-tight font-extrabold tracking-tight text-white sm:text-6xl">
+        <h2 className="font-display text-4xl leading-tight font-bold text-ink sm:text-6xl">
           {page.title}
         </h2>
       )}
       {page.description && (
-        <p className="mt-4 max-w-xl text-base text-slate-400 sm:text-lg">{page.description}</p>
+        <p className="mt-4 max-w-xl text-base text-ink-soft sm:text-lg">{page.description}</p>
       )}
     </div>
   );

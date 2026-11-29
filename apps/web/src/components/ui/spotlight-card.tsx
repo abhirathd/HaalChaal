@@ -1,11 +1,13 @@
+// Restyled to HaalChaal tokens from EasyUI.
 "use client";
 
 import React, { useRef } from "react";
-import { motion, useMotionTemplate, useMotionValue } from "motion/react";
+import { motion, useMotionTemplate, useMotionValue, useReducedMotion } from "motion/react";
 import { cn } from "../../lib/utils";
 
 export interface SpotlightCardProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode;
+  /** Any CSS colour or variable, for example "var(--tulsi-soft)". */
   spotlightColor?: string;
   spotlightSize?: number;
   className?: string;
@@ -13,7 +15,7 @@ export interface SpotlightCardProps extends React.HTMLAttributes<HTMLDivElement>
 
 export const SpotlightCard: React.FC<SpotlightCardProps> = ({
   children,
-  spotlightColor = "rgba(56, 189, 248, 0.08)",
+  spotlightColor = "var(--neel-soft)",
   spotlightSize = 350,
   className,
   ...props
@@ -21,16 +23,17 @@ export const SpotlightCard: React.FC<SpotlightCardProps> = ({
   const mouseX = useMotionValue(-1000);
   const mouseY = useMotionValue(-1000);
   const cardRef = useRef<HTMLDivElement>(null);
+  const isReducedMotion = useReducedMotion() ?? false;
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!cardRef.current) return;
+    if (isReducedMotion || !cardRef.current) return;
     const { left, top } = cardRef.current.getBoundingClientRect();
     mouseX.set(e.clientX - left);
     mouseY.set(e.clientY - top);
   };
 
   const backgroundGradient = useMotionTemplate`radial-gradient(${spotlightSize}px circle at ${mouseX}px ${mouseY}px, ${spotlightColor}, transparent 80%)`;
-  const borderGradient = useMotionTemplate`radial-gradient(220px circle at ${mouseX}px ${mouseY}px, rgba(255, 255, 255, 0.18), transparent 80%)`;
+  const borderGradient = useMotionTemplate`radial-gradient(220px circle at ${mouseX}px ${mouseY}px, var(--neel), transparent 80%)`;
 
   return (
     <div
@@ -41,12 +44,12 @@ export const SpotlightCard: React.FC<SpotlightCardProps> = ({
         mouseY.set(-1000);
       }}
       className={cn(
-        "group relative overflow-hidden rounded-xl border border-[#1F1F1F] bg-[#0E0E0E] p-6 transition-colors duration-300 hover:border-[#4A4A4A]",
+        "group relative overflow-hidden rounded-[14px] border border-line bg-paper p-6 text-ink transition-colors duration-300 hover:border-neel",
         className,
       )}
       {...props}
     >
-      {/* Animated subtle dynamic border spotlight */}
+      {/* Border highlight that follows the pointer */}
       <motion.div
         className="pointer-events-none absolute -inset-px rounded-[inherit] opacity-0 transition-opacity duration-300 group-hover:opacity-100"
         style={{
@@ -54,7 +57,7 @@ export const SpotlightCard: React.FC<SpotlightCardProps> = ({
         }}
       />
 
-      {/* Internal ambient radial glow */}
+      {/* Soft wash that follows the pointer */}
       <motion.div
         className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
         style={{

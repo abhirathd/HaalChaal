@@ -1,3 +1,4 @@
+// Restyled to HaalChaal tokens from soundcn.
 let audioContext: AudioContext | null = null;
 const bufferCache = new Map<string, AudioBuffer>();
 
@@ -14,6 +15,7 @@ export async function decodeAudioData(dataUri: string): Promise<AudioBuffer> {
 
   const ctx = getAudioContext();
   const base64 = dataUri.split(",")[1];
+  if (!base64) throw new Error("The sound data is not a valid data URI.");
   const binaryString = atob(base64);
   const bytes = new Uint8Array(binaryString.length);
   for (let i = 0; i < binaryString.length; i++) {

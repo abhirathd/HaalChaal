@@ -1,7 +1,8 @@
+// Restyled to HaalChaal tokens from EasyUI.
 "use client";
 
 import React, { useState, useId } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { ChevronDown, Plus, Minus, Search, HelpCircle } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { motionTransitions } from "../../lib/motion-tokens";
@@ -51,7 +52,7 @@ export const FAQ: React.FC<FAQProps> = ({
   iconStyle = "chevron",
   renderIcon,
   searchable = false,
-  searchPlaceholder = "Search questions...",
+  searchPlaceholder = "Search questions",
   showCategories = false,
   variant = "unified",
   className,
@@ -66,6 +67,9 @@ export const FAQ: React.FC<FAQProps> = ({
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const baseId = useId();
+  const isReducedMotion = useReducedMotion() ?? false;
+  const indicatorTransition = isReducedMotion ? { duration: 0 } : motionTransitions.springSnappy;
+  const panelTransition = isReducedMotion ? { duration: 0 } : motionTransitions.springGentle;
 
   const isControlled = controlledOpenIds !== undefined;
   const activeOpenIds = isControlled ? controlledOpenIds : internalOpenIds;
@@ -120,8 +124,8 @@ export const FAQ: React.FC<FAQProps> = ({
       return (
         <motion.div
           animate={{ rotate: isOpen ? 180 : 0 }}
-          transition={motionTransitions.springSnappy}
-          className="shrink-0 text-[#6F6F6F] transition-colors group-hover:text-[#FAFAFA]"
+          transition={indicatorTransition}
+          className="shrink-0 text-ink-soft transition-colors group-hover:text-ink"
         >
           {isOpen ? <Minus className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
         </motion.div>
@@ -131,8 +135,8 @@ export const FAQ: React.FC<FAQProps> = ({
     return (
       <motion.div
         animate={{ rotate: isOpen ? 180 : 0 }}
-        transition={motionTransitions.springSnappy}
-        className="shrink-0 text-[#6F6F6F] transition-colors group-hover:text-[#FAFAFA]"
+        transition={indicatorTransition}
+        className="shrink-0 text-ink-soft transition-colors group-hover:text-ink"
       >
         <ChevronDown className="h-4 w-4" />
       </motion.div>
@@ -144,30 +148,30 @@ export const FAQ: React.FC<FAQProps> = ({
       {/* Optional Search Bar */}
       {searchable && (
         <div className="relative">
-          <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#525252]" />
+          <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink-soft" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={searchPlaceholder}
-            className="focus-ring h-10 w-full rounded-xl border border-[#1F1F1F] bg-[#141414] pr-4 pl-10 text-xs text-[#FAFAFA] transition-colors placeholder:text-[#6B6B6B] focus:border-[#4A4A4A] focus:outline-none"
+            className="h-11 w-full rounded-[10px] border border-line bg-paper pr-4 pl-10 text-base text-ink transition-colors placeholder:text-ink-soft focus:border-neel"
           />
         </div>
       )}
 
       {/* Optional Category Filter Pills */}
       {showCategories && categories.length > 1 && (
-        <div className="flex scrollbar-none items-center gap-1.5 overflow-x-auto pb-1">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
           {categories.map((cat) => (
             <button
               key={cat}
               type="button"
               onClick={() => setSelectedCategory(cat)}
               className={cn(
-                "focus-ring cursor-pointer rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors",
+                "cursor-pointer rounded-[10px] px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors",
                 selectedCategory === cat
-                  ? "border border-[#1F1F1F] bg-[#141414] text-[#FAFAFA]"
-                  : "text-[#6B6B6B] hover:bg-[#0E0E0E] hover:text-[#FAFAFA]",
+                  ? "border border-line bg-paper text-ink"
+                  : "text-ink-soft hover:bg-paper hover:text-ink",
               )}
             >
               {cat}
@@ -178,9 +182,11 @@ export const FAQ: React.FC<FAQProps> = ({
 
       {/* FAQ Items List */}
       {filteredItems.length === 0 ? (
-        <div className="rounded-xl border border-[#1F1F1F] bg-[#0E0E0E] p-8 text-center">
-          <HelpCircle className="mx-auto mb-2 h-6 w-6 text-[#6B6B6B] opacity-60" />
-          <p className="text-xs text-[#6B6B6B]">No matching questions found.</p>
+        <div className="rounded-[14px] border border-line bg-paper p-8 text-center">
+          <HelpCircle className="mx-auto mb-2 h-6 w-6 text-ink-soft" />
+          <p className="text-base text-ink-soft">
+            No questions match your search. Try a different word.
+          </p>
         </div>
       ) : variant === "separated" ? (
         /* Separated Cards Mode */
@@ -194,10 +200,8 @@ export const FAQ: React.FC<FAQProps> = ({
               <div
                 key={item.id}
                 className={cn(
-                  "overflow-hidden rounded-xl border transition-all duration-200",
-                  isOpen
-                    ? "border-[#4A4A4A] bg-[#141414] shadow-[0_4px_20px_rgba(0,0,0,0.4)]"
-                    : "border-[#1F1F1F] bg-[#0E0E0E] hover:border-[#4A4A4A]",
+                  "overflow-hidden rounded-[14px] border bg-paper transition-colors duration-200",
+                  isOpen ? "border-neel" : "border-line hover:border-neel",
                 )}
               >
                 <button
@@ -206,20 +210,18 @@ export const FAQ: React.FC<FAQProps> = ({
                   onClick={() => toggleItem(item.id)}
                   aria-expanded={isOpen}
                   aria-controls={contentId}
-                  className="group focus-ring flex w-full cursor-pointer items-center justify-between p-4 text-left transition-colors sm:p-5"
+                  className="group flex w-full cursor-pointer items-center justify-between p-4 text-left transition-colors sm:p-5"
                 >
                   <div className="flex items-center gap-3 pr-4">
                     {item.icon && (
-                      <span className="shrink-0 text-[#525252] transition-colors group-hover:text-[#FAFAFA]">
+                      <span className="shrink-0 text-ink-soft transition-colors group-hover:text-ink">
                         {item.icon}
                       </span>
                     )}
                     <div>
-                      <div className="text-xs font-medium text-[#FAFAFA] transition-colors group-hover:text-white sm:text-sm">
-                        {item.question}
-                      </div>
+                      <div className="text-base font-medium text-ink">{item.question}</div>
                       {item.badge && (
-                        <span className="mt-1 inline-block rounded border border-[#1F1F1F] bg-[#141414] px-1.5 py-0.5 font-mono text-[9px] leading-none text-[#A1A1A1]">
+                        <span className="mt-1 inline-block rounded-[10px] border border-line bg-neel-soft px-2 py-0.5 text-[13px] leading-snug text-neel">
                           {item.badge}
                         </span>
                       )}
@@ -237,10 +239,10 @@ export const FAQ: React.FC<FAQProps> = ({
                       initial={{ height: 0, opacity: 0 }}
                       animate={{ height: "auto", opacity: 1 }}
                       exit={{ height: 0, opacity: 0 }}
-                      transition={motionTransitions.springGentle}
+                      transition={panelTransition}
                       className="overflow-hidden"
                     >
-                      <div className="border-t border-[#1F1F1F] px-4 pt-3 pb-4 text-xs leading-relaxed text-[#A1A1A1] sm:px-5 sm:pb-5 sm:text-sm">
+                      <div className="border-t border-line px-4 pt-3 pb-4 text-base leading-relaxed text-ink-soft sm:px-5 sm:pb-5">
                         {item.answer}
                       </div>
                     </motion.div>
@@ -252,7 +254,7 @@ export const FAQ: React.FC<FAQProps> = ({
         </div>
       ) : (
         /* Unified Accordion Card Mode */
-        <div className="flex flex-col divide-y divide-[#1F1F1F] overflow-hidden rounded-xl border border-[#1F1F1F] bg-[#0E0E0E]">
+        <div className="flex flex-col divide-y divide-line overflow-hidden rounded-[14px] border border-line bg-paper">
           {filteredItems.map((item) => {
             const isOpen = activeOpenIds.includes(item.id);
             const contentId = `${baseId}-content-${item.id}`;
@@ -266,20 +268,18 @@ export const FAQ: React.FC<FAQProps> = ({
                   onClick={() => toggleItem(item.id)}
                   aria-expanded={isOpen}
                   aria-controls={contentId}
-                  className="group focus-ring flex w-full cursor-pointer items-center justify-between p-4 text-left text-[#FAFAFA] transition-colors hover:bg-[#141414] sm:p-5"
+                  className="group flex w-full cursor-pointer items-center justify-between p-4 text-left text-ink transition-colors hover:bg-wall sm:p-5"
                 >
                   <div className="flex items-center gap-3 pr-4">
                     {item.icon && (
-                      <span className="shrink-0 text-[#525252] transition-colors group-hover:text-[#FAFAFA]">
+                      <span className="shrink-0 text-ink-soft transition-colors group-hover:text-ink">
                         {item.icon}
                       </span>
                     )}
                     <div>
-                      <div className="text-xs font-medium text-[#FAFAFA] transition-colors group-hover:text-white sm:text-sm">
-                        {item.question}
-                      </div>
+                      <div className="text-base font-medium text-ink">{item.question}</div>
                       {item.badge && (
-                        <span className="mt-1 inline-block rounded border border-[#1F1F1F] bg-[#141414] px-1.5 py-0.5 font-mono text-[9px] leading-none text-[#A1A1A1]">
+                        <span className="mt-1 inline-block rounded-[10px] border border-line bg-neel-soft px-2 py-0.5 text-[13px] leading-snug text-neel">
                           {item.badge}
                         </span>
                       )}
@@ -297,10 +297,10 @@ export const FAQ: React.FC<FAQProps> = ({
                       initial={{ height: 0, opacity: 0 }}
                       animate={{ height: "auto", opacity: 1 }}
                       exit={{ height: 0, opacity: 0 }}
-                      transition={motionTransitions.springGentle}
+                      transition={panelTransition}
                       className="overflow-hidden"
                     >
-                      <div className="px-4 pt-1 pb-4 text-xs leading-relaxed text-[#A1A1A1] sm:px-5 sm:pb-5 sm:text-sm">
+                      <div className="px-4 pt-1 pb-4 text-base leading-relaxed text-ink-soft sm:px-5 sm:pb-5">
                         {item.answer}
                       </div>
                     </motion.div>

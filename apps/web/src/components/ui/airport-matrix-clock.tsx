@@ -1,3 +1,4 @@
+// Restyled to HaalChaal tokens from EasyUI.
 "use client";
 
 import { memo, useEffect, useId, useMemo, useState, type PointerEvent } from "react";
@@ -128,7 +129,7 @@ const DOTS = Array.from({ length: 35 }, (_, index) => ({ x: index % 5, y: Math.f
 const DOT_RADIUS = 0.34;
 
 function createDotPath(char: string | null) {
-  return DOTS.filter(({ x, y }) => char === null || GLYPHS[char][y][x] === "1")
+  return DOTS.filter(({ x, y }) => char === null || GLYPHS[char]?.[y]?.[x] === "1")
     .map(
       ({ x, y }) =>
         `M${x - DOT_RADIUS},${y}a${DOT_RADIUS},${DOT_RADIUS} 0 1,0 ${DOT_RADIUS * 2},0a${DOT_RADIUS},${DOT_RADIUS} 0 1,0 ${-DOT_RADIUS * 2},0`,
@@ -146,18 +147,12 @@ function resolveCities(requested?: AirportMatrixCityId[]) {
   const seen = new Set<AirportMatrixCityId>();
   const valid = candidates
     .filter((id): id is AirportMatrixCityId => {
-      if (!Object.prototype.hasOwnProperty.call(AIRPORT_MATRIX_CITIES, id)) {
-        if (import.meta.env.DEV)
-          console.warn(`[AirportMatrixClock] Ignoring unsupported city ID: "${String(id)}".`);
-        return false;
-      }
+      if (!Object.prototype.hasOwnProperty.call(AIRPORT_MATRIX_CITIES, id)) return false;
       if (seen.has(id)) return false;
       seen.add(id);
       return true;
     })
     .slice(0, 5);
-  if (candidates.length > 5 && import.meta.env.DEV)
-    console.warn("[AirportMatrixClock] Only the first five unique supported cities are displayed.");
   return valid.length ? valid : DEFAULT_CITIES;
 }
 
@@ -280,11 +275,8 @@ const CountryLabel = memo(function CountryLabel({
   reduceMotion: boolean;
 }) {
   return (
-    <span
-      aria-label={country}
-      className="text-text-muted mt-1 block font-mono text-[8px] tracking-[0.12em] break-words dark:text-[#8A8A8A]"
-    >
-      {Array.from(country.toUpperCase()).map((char, index) =>
+    <span aria-label={country} className="mt-1 block text-[13px] break-words text-ink-soft">
+      {Array.from(country).map((char, index) =>
         char === " " ? (
           " "
         ) : (
@@ -340,9 +332,9 @@ const AirportMatrixClockRow = memo(function AirportMatrixClockRow({
   return (
     <li
       onPointerEnter={handlePointerEnter}
-      className={`grid items-center gap-2 px-3 py-2 sm:px-5 sm:py-2.5 ${showControls ? "grid-cols-[minmax(66px,0.72fr)_minmax(0,1.28fr)_22px] sm:grid-cols-[minmax(112px,0.72fr)_minmax(0,1.28fr)_24px]" : "grid-cols-[minmax(84px,0.8fr)_minmax(0,1.2fr)] sm:grid-cols-[minmax(140px,0.8fr)_minmax(0,1.2fr)]"} ${rowIndex < rowCount - 1 ? "border-b border-border/50 dark:border-[#363636]/70" : ""}`}
+      className={`grid items-center gap-2 px-3 py-2 sm:px-5 sm:py-2.5 ${showControls ? "grid-cols-[minmax(66px,0.72fr)_minmax(0,1.28fr)_22px] sm:grid-cols-[minmax(112px,0.72fr)_minmax(0,1.28fr)_24px]" : "grid-cols-[minmax(84px,0.8fr)_minmax(0,1.2fr)] sm:grid-cols-[minmax(140px,0.8fr)_minmax(0,1.2fr)]"} ${rowIndex < rowCount - 1 ? "border-b border-line" : ""}`}
     >
-      <div className="text-text-primary min-w-0 dark:text-[#F5F5F5]">
+      <div className="min-w-0 text-ink">
         <MatrixText
           text={row.time.matrix}
           label={`${row.time.accessible}, ${row.name}`}
@@ -350,7 +342,7 @@ const AirportMatrixClockRow = memo(function AirportMatrixClockRow({
           rebuildId={rebuildId}
         />
       </div>
-      <div className="text-text-primary min-w-0 dark:text-[#F5F5F5]">
+      <div className="min-w-0 text-ink">
         <MatrixText
           text={row.name}
           label={row.name}
@@ -367,7 +359,7 @@ const AirportMatrixClockRow = memo(function AirportMatrixClockRow({
           onClick={() => onRemove(row.id)}
           disabled={rowCount <= 1}
           aria-label={`Remove ${row.name}`}
-          className="text-text-muted hover:text-text-primary flex h-6 w-6 items-center justify-center rounded text-sm leading-none transition-colors hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-30 dark:text-[#8A8A8A] dark:hover:bg-white/10 dark:hover:text-white"
+          className="flex h-6 w-6 items-center justify-center rounded-[10px] text-sm leading-none text-ink-soft transition-colors hover:bg-neel-soft hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
         >
           ×
         </button>
@@ -439,8 +431,23 @@ export function AirportMatrixClock({
 
   useEffect(() => {
     const interval = Number.isFinite(updateInterval) && updateInterval > 0 ? updateInterval : 1000;
-    const timer = window.setInterval(() => setNow(Date.now()), interval);
-    return () => window.clearInterval(timer);
+    let timer: number | undefined;
+    const stop = () => {
+      window.clearInterval(timer);
+      timer = undefined;
+    };
+    const start = () => {
+      stop();
+      setNow(Date.now());
+      timer = window.setInterval(() => setNow(Date.now()), interval);
+    };
+    const handleVisibility = () => (document.visibilityState === "visible" ? start() : stop());
+    handleVisibility();
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () => {
+      stop();
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
   }, [updateInterval]);
 
   const rows = useMemo(
@@ -459,18 +466,11 @@ export function AirportMatrixClock({
   return (
     <section
       aria-label={`World times: ${rows.map((row) => `${row.time.accessible} ${row.name}`).join(", ")}`}
-      className={`text-text-primary relative w-full max-w-3xl overflow-hidden rounded-xl border border-border bg-[#F5F5F5] shadow-sm [--amc-grid:rgba(0,0,0,0.008)] dark:border-[#363636] dark:bg-[#202020] dark:text-[#F5F5F5] dark:[--amc-grid:rgba(255,255,255,0.01)] ${className}`}
-      style={{
-        backgroundImage:
-          "linear-gradient(var(--amc-grid) 1px, transparent 1px), linear-gradient(90deg, var(--amc-grid) 1px, transparent 1px)",
-        backgroundSize: "22px 22px",
-      }}
+      className={`relative w-full max-w-3xl overflow-hidden rounded-[20px] border border-line bg-paper text-ink ${className}`}
     >
       <div>
-        <header className="flex items-center justify-between border-b border-border/70 px-4 py-3 sm:px-6 dark:border-[#363636]">
-          <p className="text-text-muted font-mono text-[10px] tracking-[0.18em] dark:text-[#8A8A8A]">
-            WORLD CLOCK
-          </p>
+        <header className="flex items-center justify-between border-b border-line px-4 py-3 sm:px-6">
+          <p className="text-sm font-medium text-ink-soft">World clock</p>
         </header>
         <ul className="m-0 list-none p-0">
           {rows.map((row, rowIndex) => (
@@ -487,10 +487,10 @@ export function AirportMatrixClock({
           ))}
         </ul>
         {controlsVisible && (
-          <div className="border-t border-border/70 px-3 py-3 sm:px-5 dark:border-[#363636]">
-            <div className="text-text-muted mb-2 flex items-center justify-between font-mono text-[9px] tracking-[0.12em] dark:text-[#8A8A8A]">
-              <span>ADD A CITY</span>
-              <span>{selectedCities.length} / 5 CITIES</span>
+          <div className="border-t border-line px-3 py-3 sm:px-5">
+            <div className="mb-2 flex items-center justify-between text-[13px] text-ink-soft">
+              <span>Add a city</span>
+              <span>{selectedCities.length} of 5 cities</span>
             </div>
             <div className="grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)_auto] gap-1.5 sm:gap-2">
               <label className="sr-only" htmlFor={countrySelectId}>
@@ -515,7 +515,7 @@ export function AirportMatrixClock({
                     ) ?? "new-york";
                   setSelectedCity(firstAvailable ?? firstInCountry);
                 }}
-                className="text-text-primary focus-visible:border-accent-blue min-w-0 rounded-md border border-border bg-white px-2 py-2 font-sans text-[10px] transition-colors outline-none dark:border-[#363636] dark:bg-[#242424] dark:text-[#F5F5F5]"
+                className="min-w-0 rounded-[10px] border border-line bg-paper px-2 py-2 text-sm text-ink transition-colors focus-visible:border-neel"
               >
                 {SUPPORTED_COUNTRIES.map((country) => (
                   <option key={country} value={country}>
@@ -531,7 +531,7 @@ export function AirportMatrixClock({
                 aria-label="City"
                 value={selectedCity}
                 onChange={(event) => setSelectedCity(event.target.value as AirportMatrixCityId)}
-                className="text-text-primary focus-visible:border-accent-blue min-w-0 rounded-md border border-border bg-white px-2 py-2 font-sans text-[10px] transition-colors outline-none dark:border-[#363636] dark:bg-[#242424] dark:text-[#F5F5F5]"
+                className="min-w-0 rounded-[10px] border border-line bg-paper px-2 py-2 text-sm text-ink transition-colors focus-visible:border-neel"
               >
                 {countryCityIds.map((id) => (
                   <option key={id} value={id}>
@@ -543,7 +543,7 @@ export function AirportMatrixClock({
                 type="button"
                 onClick={handleAddCity}
                 disabled={selectedCities.length >= 5 || selectedCities.includes(selectedCity)}
-                className="rounded-md bg-[#242424] px-3 py-2 font-sans text-[10px] font-medium text-white transition-colors hover:bg-[#363636] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#F5F5F5] dark:text-[#151515] dark:hover:bg-white"
+                className="rounded-[10px] bg-neel px-3 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-neel/90 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Add
               </button>
@@ -551,8 +551,8 @@ export function AirportMatrixClock({
           </div>
         )}
         {!controlsVisible && (
-          <footer className="border-t border-[#363636] px-3 py-2 font-mono text-[9px] tracking-[0.12em] text-[#8A8A8A] sm:px-5">
-            {rows.length} CITIES <span className="px-1.5 opacity-50">/</span> IANA TIME ZONES
+          <footer className="border-t border-line px-3 py-2 text-[13px] text-ink-soft sm:px-5">
+            Local time in {rows.length} {rows.length === 1 ? "city" : "cities"}
           </footer>
         )}
       </div>

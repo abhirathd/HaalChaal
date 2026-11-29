@@ -1,15 +1,14 @@
+// Restyled to HaalChaal tokens from React Bits.
 "use client";
 
 import { useEffect, useRef, type CSSProperties } from "react";
-
-const DEFAULT_SRC =
-  "https://images.unsplash.com/photo-1693250707557-a846a014b321?q=80&w=1400&auto=format&fit=crop";
 
 export type HalftoneRevealMode = "mono" | "duotone" | "color";
 
 export type HalftoneRevealShape = "dot" | "ellipse" | "square" | "diamond" | "line" | "cross";
 
 export interface HalftoneRevealProps {
+  /** A data URI or a same-origin URL. Without one the canvas shows plain paper. */
   src?: string;
   fit?: "contain" | "cover";
   mode?: HalftoneRevealMode;
@@ -17,6 +16,7 @@ export interface HalftoneRevealProps {
   cellSize?: number;
   angle?: number;
   dotScale?: number;
+  /** Any CSS colour, or a variable such as "var(--ink)", read again when the theme changes. */
   inkColor?: string;
   accentColor?: string;
   paperColor?: string;
@@ -66,6 +66,8 @@ type MaskTarget = {
   width: number;
   height: number;
 };
+
+type MaskPair = [MaskTarget, MaskTarget];
 
 const VERTEX = `#version 300 es
 in vec2 aPosition;
@@ -390,8 +392,13 @@ const link = (gl: WebGL2RenderingContext, fragmentSource: string) => {
   return null;
 };
 
-const locate = (gl: WebGL2RenderingContext, program: WebGLProgram, names: string[]) => {
-  const result: Record<string, WebGLUniformLocation | null> = {};
+const locate = <Name extends string>(
+  gl: WebGL2RenderingContext,
+  program: WebGLProgram,
+  names: readonly Name[],
+) => {
+  // Filled for every name below, so the cast only tells TypeScript what the loop guarantees.
+  const result = {} as Record<Name, WebGLUniformLocation | null>;
   for (const name of names) result[name] = gl.getUniformLocation(program, name);
   return result;
 };
@@ -416,35 +423,35 @@ const measureEdge = (context: CanvasRenderingContext2D, image: HTMLImageElement)
     for (let x = 0; x < size; x++) {
       if (x > 0 && y > 0 && x < size - 1 && y < size - 1) continue;
       const i = (y * size + x) * 4;
-      if (data[i + 3] < 250) clear++;
+      if ((data[i + 3] ?? 255) < 250) clear++;
       for (let c = 0; c < 3; c++) {
-        const v = data[i + c] / 255;
-        sum[c] += v;
-        squares[c] += v * v;
+        const v = (data[i + c] ?? 0) / 255;
+        sum[c] = (sum[c] ?? 0) + v;
+        squares[c] = (squares[c] ?? 0) + v * v;
       }
       count++;
     }
   }
-  const matte = [sum[0] / count, sum[1] / count, sum[2] / count];
+  const matte = sum.map((total) => total / count);
   const spread =
     matte.reduce(
-      (total, mean, c) => total + Math.sqrt(Math.max(0, squares[c] / count - mean * mean)),
+      (total, mean, c) => total + Math.sqrt(Math.max(0, (squares[c] ?? 0) / count - mean * mean)),
       0,
     ) / 3;
   return { matte, plain: clear < count * 0.5 && spread < 0.06 };
 };
 
 const HalftoneReveal = ({
-  src = DEFAULT_SRC,
+  src = "",
   fit = "cover",
   mode = "mono",
   shape = "dot",
   cellSize = 6,
   angle = 45,
   dotScale = 1,
-  inkColor = "#120f17",
-  accentColor = "#ff4f2a",
-  paperColor = "#ffffff",
+  inkColor = "var(--ink)",
+  accentColor = "var(--sindoor)",
+  paperColor = "var(--paper)",
   contrast = 1.1,
   brightness = 0,
   invert = false,
@@ -585,7 +592,7 @@ const HalftoneReveal = ({
       gl.deleteFramebuffer(target.framebuffer);
       gl.deleteTexture(target.texture);
     };
-    let masks = [createMask(2, 2), createMask(2, 2)];
+    let masks: MaskPair = [createMask(2, 2), createMask(2, 2)];
 
     const probe = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
@@ -611,7 +618,14 @@ const HalftoneReveal = ({
     let visible = true;
     let alive = true;
 
-    const toRgb = (value: string): number[] => {
+    const styles = getComputedStyle(container);
+    const resolveColor = (value: string) => {
+      const variable = /^var\(\s*(--[\w-]+)\s*\)$/.exec(value.trim());
+      return variable?.[1] ? styles.getPropertyValue(variable[1]).trim() : value;
+    };
+
+    const toRgb = (input: string): number[] => {
+      const value = resolveColor(input);
       const cached = colorCache.get(value);
       if (cached) return cached;
       let rgb = [0, 0, 0];
@@ -620,14 +634,14 @@ const HalftoneReveal = ({
         probe.fillStyle = "#000000";
         probe.fillStyle = /^[0-9a-f]{3,8}$/i.test(value) ? `#${value}` : value;
         probe.fillRect(0, 0, 1, 1);
-        const [r, g, b] = probe.getImageData(0, 0, 1, 1).data;
-        rgb = [r / 255, g / 255, b / 255];
+        const pixel = probe.getImageData(0, 0, 1, 1).data;
+        rgb = [(pixel[0] ?? 0) / 255, (pixel[1] ?? 0) / 255, (pixel[2] ?? 0) / 255];
       }
       colorCache.set(value, rgb);
       return rgb;
     };
 
-    const frameRect = (s: Settings) => {
+    const frameRect = (s: Settings): [number, number, number, number] => {
       const { image, width, height } = state;
       if (!image) return [0, 0, width, height];
       const scale = (s.fit === "cover" ? Math.max : Math.min)(
@@ -787,7 +801,8 @@ const HalftoneReveal = ({
 
       burstData.fill(0);
       for (let i = bursts.length - 1; i >= 0; i--) {
-        if ((now - bursts[i].start) / 1000 >= BURST_SECONDS) bursts.splice(i, 1);
+        const burst = bursts[i];
+        if (burst && (now - burst.start) / 1000 >= BURST_SECONDS) bursts.splice(i, 1);
       }
       bursts.forEach((b, i) => {
         const k = Math.max(0, (now - b.start) / 1000 / BURST_SECONDS);
@@ -845,7 +860,7 @@ const HalftoneReveal = ({
       state.introStart = performance.now();
       wake();
     };
-    image.src = src;
+    if (src) image.src = src;
 
     const locatePointer = (event: PointerEvent) => {
       const rect = container.getBoundingClientRect();
@@ -893,6 +908,12 @@ const HalftoneReveal = ({
       }
     });
     intersection.observe(container);
+    // Redraw when the theme flips, since the colours may come from CSS variables.
+    const themeObserver = new MutationObserver(() => wakeRef.current?.());
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
     resize();
 
     wakeRef.current = () => {
@@ -909,6 +930,7 @@ const HalftoneReveal = ({
       image.onload = null;
       resizeObserver.disconnect();
       intersection.disconnect();
+      themeObserver.disconnect();
       container.removeEventListener("pointermove", onMove);
       container.removeEventListener("pointerenter", onMove);
       container.removeEventListener("pointerdown", onDown);

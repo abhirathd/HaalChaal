@@ -1,7 +1,8 @@
+// Restyled to HaalChaal tokens from EasyUI.
 "use client";
 
 import React, { useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { ChevronDown } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { motionTransitions } from "../../lib/motion-tokens";
@@ -27,6 +28,9 @@ export const SmoothAccordion: React.FC<SmoothAccordionProps> = ({
   className,
 }) => {
   const [openIds, setOpenIds] = useState<string[]>(defaultOpen);
+  const isReducedMotion = useReducedMotion() ?? false;
+  const indicatorTransition = isReducedMotion ? { duration: 0 } : motionTransitions.springSnappy;
+  const panelTransition = isReducedMotion ? { duration: 0 } : motionTransitions.springGentle;
 
   const toggle = (id: string) => {
     if (allowMultiple) {
@@ -41,7 +45,7 @@ export const SmoothAccordion: React.FC<SmoothAccordionProps> = ({
   return (
     <div
       className={cn(
-        "flex flex-col divide-y divide-[#1F1F1F] overflow-hidden rounded-xl border border-[#1F1F1F] bg-[#0E0E0E]",
+        "flex flex-col divide-y divide-line overflow-hidden rounded-[14px] border border-line bg-paper",
         className,
       )}
     >
@@ -50,20 +54,21 @@ export const SmoothAccordion: React.FC<SmoothAccordionProps> = ({
         return (
           <div key={item.id} className="transition-colors">
             <button
+              type="button"
               onClick={() => toggle(item.id)}
-              className="focus-ring flex w-full cursor-pointer items-center justify-between p-4 text-left font-medium text-[#FAFAFA] transition-colors hover:bg-[#141414]"
+              className="flex w-full cursor-pointer items-center justify-between p-4 text-left font-medium text-ink transition-colors hover:bg-wall"
               aria-expanded={isOpen}
             >
               <div>
-                <div className="text-sm font-medium text-[#FAFAFA]">{item.title}</div>
+                <div className="text-base font-medium text-ink">{item.title}</div>
                 {item.subtitle && (
-                  <div className="mt-0.5 text-xs text-[#6B6B6B]">{item.subtitle}</div>
+                  <div className="mt-0.5 text-sm text-ink-soft">{item.subtitle}</div>
                 )}
               </div>
               <motion.div
                 animate={{ rotate: isOpen ? 180 : 0 }}
-                transition={motionTransitions.springSnappy}
-                className="ml-2 shrink-0 text-[#525252]"
+                transition={indicatorTransition}
+                className="ml-2 shrink-0 text-ink-soft"
               >
                 <ChevronDown className="h-4 w-4" />
               </motion.div>
@@ -76,10 +81,10 @@ export const SmoothAccordion: React.FC<SmoothAccordionProps> = ({
                   initial={{ height: 0, opacity: 0 }}
                   animate={{ height: "auto", opacity: 1 }}
                   exit={{ height: 0, opacity: 0 }}
-                  transition={motionTransitions.springGentle}
+                  transition={panelTransition}
                   className="overflow-hidden"
                 >
-                  <div className="px-4 pt-1 pb-4 text-xs leading-relaxed text-[#A1A1A1] sm:text-sm">
+                  <div className="px-4 pt-1 pb-4 text-base leading-relaxed text-ink-soft">
                     {item.content}
                   </div>
                 </motion.div>

@@ -1,3 +1,4 @@
+// Restyled to HaalChaal tokens from React Bits.
 "use client";
 
 import {
@@ -6,6 +7,7 @@ import {
   isValidElement,
   useLayoutEffect,
   useRef,
+  useState,
   type CSSProperties,
   type ReactNode,
 } from "react";
@@ -31,6 +33,10 @@ export interface ScrollStackProps {
   holdDistance?: number;
   smoothScroll?: boolean;
   snap?: boolean;
+  /**
+   * Scroll with the page (true) or inside the component (false). Left unset, it follows the
+   * page whenever its parent has no fixed height, and scrolls inside otherwise.
+   */
   useWindowScroll?: boolean;
   onStackComplete?: () => void;
 }
@@ -80,21 +86,15 @@ const scrollsInside = (node: Element | null, stop: Element, delta: number) => {
   return false;
 };
 
-const CARD_SHADOW = [
-  "0 0 0 1px light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.08))",
-  "0 -12px 40px -16px rgb(0 0 0 / 0.35)",
-  "0 24px 48px -24px rgb(0 0 0 / 0.4)",
-].join(", ");
-
 export const ScrollStackItem = ({ children, itemClassName = "", style }: ScrollStackItemProps) => (
   <div
-    className={`relative box-border h-80 w-full origin-top rounded-[28px] p-10 [color:light-dark(#18181b,#fafafa)] will-change-transform [background:light-dark(#ffffff,#18181b)] ${itemClassName}`.trim()}
-    style={{ boxShadow: CARD_SHADOW, ...style }}
+    className={`relative box-border h-80 w-full origin-top rounded-[20px] border border-line bg-paper p-8 text-ink sm:p-10 ${itemClassName}`.trim()}
+    style={style}
   >
     {children}
     <span
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 rounded-[inherit] bg-black opacity-[var(--scroll-stack-dim,0)]"
+      className="pointer-events-none absolute inset-0 rounded-[inherit] bg-wall opacity-[var(--scroll-stack-dim,0)]"
     />
   </div>
 );
@@ -114,7 +114,7 @@ const ScrollStack = ({
   holdDistance = 200,
   smoothScroll = true,
   snap = false,
-  useWindowScroll = false,
+  useWindowScroll,
   onStackComplete,
 }: ScrollStackProps) => {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -122,6 +122,8 @@ const ScrollStack = ({
   const endRef = useRef<HTMLDivElement>(null);
   const settingsRef = useRef<StackSettings | null>(null);
   const scheduleRef = useRef<(() => void) | null>(null);
+  const [isAutoWindowed, setIsAutoWindowed] = useState(false);
+  const isWindowed = useWindowScroll ?? isAutoWindowed;
   const items = Children.toArray(children);
 
   useLayoutEffect(() => {
@@ -143,15 +145,22 @@ const ScrollStack = ({
     scheduleRef.current?.();
   });
 
+  // With no explicit mode, a parent that does not constrain our height means the page scrolls.
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (useWindowScroll !== undefined || !root) return;
+    setIsAutoWindowed(root.scrollHeight - root.clientHeight <= 1);
+  }, [isWindowed]);
+
   useLayoutEffect(() => {
     const root = rootRef.current;
     const inner = innerRef.current;
     const end = endRef.current;
     if (!root || !inner || !end) return undefined;
 
-    const windowed = useWindowScroll;
+    const windowed = isWindowed;
     const target = windowed ? window : root;
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const cache = new Map<string, string | number>();
     let frame = 0;
     let glide = 0;
@@ -197,11 +206,11 @@ const ScrollStack = ({
       const offset = settings.itemStackDistance;
       const heights = slots.map((slot) => slot.offsetHeight);
       const tops = slots.map((slot) => slot.getBoundingClientRect().top);
+      const lastHeight = heights[heights.length - 1] ?? 0;
       const lastPin = stackTop + (slots.length - 1) * offset;
       const padTop = windowed ? 0 : stackTop;
       const endHeight =
-        settings.holdDistance +
-        (windowed ? 0 : Math.max(0, viewHeight - lastPin - heights[heights.length - 1]));
+        settings.holdDistance + (windowed ? 0 : Math.max(0, viewHeight - lastPin - lastHeight));
 
       let moved = write("padTop", padTop, (value) => {
         inner.style.paddingTop = `${value}px`;
@@ -217,16 +226,18 @@ const ScrollStack = ({
         flow += height + settings.itemDistance;
         return point;
       });
-      reach = Math.max(40, (heights[0] + settings.itemDistance - offset) / 2);
+      reach = Math.max(40, ((heights[0] ?? 0) + settings.itemDistance - offset) / 2);
 
       const depths = slots.map(() => 0);
       let lastCover = 0;
       for (let j = 1; j < slots.length; j++) {
         const pinBefore = viewTop + stackTop + (j - 1) * offset;
-        const start = pinBefore + heights[j - 1];
+        const start = pinBefore + (heights[j - 1] ?? 0);
         const span = Math.max(1, start - pinBefore - offset);
-        const cover = Math.min(1, Math.max(0, (start - tops[j]) / span));
-        for (let i = 0; i < j; i++) depths[i] += cover;
+        const cover = reducedMotion.matches
+          ? 0
+          : Math.min(1, Math.max(0, (start - (tops[j] ?? start)) / span));
+        for (let i = 0; i < j; i++) depths[i] = (depths[i] ?? 0) + cover;
         lastCover = cover;
       }
 
@@ -234,7 +245,7 @@ const ScrollStack = ({
       slots.forEach((slot, i) => {
         const card = slot.firstElementChild as HTMLElement | null;
         if (!card) return;
-        const depth = depths[i];
+        const depth = depths[i] ?? 0;
         const lean = Math.min(depth, 1);
         const scale = Math.max(Math.min(settings.baseScale, 1), 1 - depth * settings.itemScale);
         const tilt = -lean * settings.tiltAmount;
@@ -256,7 +267,7 @@ const ScrollStack = ({
         });
       });
 
-      const done = slots.length > 1 && lastCover >= 0.999;
+      const done = slots.length > 1 && (reducedMotion.matches || lastCover >= 0.999);
       if (done !== complete) {
         complete = done;
         if (done) settings.onStackComplete?.();
@@ -292,7 +303,7 @@ const ScrollStack = ({
 
     const glideTo = (value: number) => {
       goal = Math.min(Math.max(value, 0), maxScroll());
-      if (motion.matches) {
+      if (reducedMotion.matches) {
         writeScroll(goal);
         return;
       }
@@ -329,7 +340,7 @@ const ScrollStack = ({
       const event = input as WheelEvent;
       if (
         !settingsRef.current?.smoothScroll ||
-        motion.matches ||
+        reducedMotion.matches ||
         event.defaultPrevented ||
         event.ctrlKey
       )
@@ -369,6 +380,7 @@ const ScrollStack = ({
     window.addEventListener("pointerup", onRelease, { passive: true });
     window.addEventListener("pointercancel", onRelease, { passive: true });
     window.addEventListener("resize", schedule);
+    reducedMotion.addEventListener("change", schedule);
     scheduleRef.current = schedule;
     update();
 
@@ -383,14 +395,15 @@ const ScrollStack = ({
       window.removeEventListener("pointerup", onRelease);
       window.removeEventListener("pointercancel", onRelease);
       window.removeEventListener("resize", schedule);
+      reducedMotion.removeEventListener("change", schedule);
       scheduleRef.current = null;
     };
-  }, [useWindowScroll]);
+  }, [isWindowed]);
 
   return (
     <div
       ref={rootRef}
-      className={`relative w-full ${useWindowScroll ? "" : "h-full overflow-x-hidden overflow-y-auto"} ${className}`.trim()}
+      className={`relative w-full ${isWindowed ? "" : "h-full overflow-x-hidden overflow-y-auto"} ${className}`.trim()}
     >
       <div ref={innerRef} className="relative px-[clamp(1rem,6%,5rem)]">
         {items.map((child, index) => {

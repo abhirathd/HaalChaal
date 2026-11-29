@@ -1,7 +1,8 @@
+// Restyled to HaalChaal tokens from EasyUI.
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { ArrowUp, ChevronRight } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { motionTransitions } from "../../lib/motion-tokens";
@@ -33,10 +34,10 @@ export interface ScrollProgressNavProps {
 
 const defaultSections: NavSectionItem[] = [
   { id: "overview", index: "01", label: "Overview" },
-  { id: "features", index: "02", label: "Features" },
-  { id: "components", index: "03", label: "Components" },
-  { id: "documentation", index: "04", label: "Documentation" },
-  { id: "pricing", index: "05", label: "Pricing" },
+  { id: "how-it-works", index: "02", label: "How it works" },
+  { id: "medicines", index: "03", label: "Medicines" },
+  { id: "alerts", index: "04", label: "Alerts" },
+  { id: "help", index: "05", label: "Help" },
 ];
 
 export const ScrollProgressNav: React.FC<ScrollProgressNavProps> = ({
@@ -50,6 +51,8 @@ export const ScrollProgressNav: React.FC<ScrollProgressNavProps> = ({
   className,
 }) => {
   const uniqueId = React.useId();
+  const isReducedMotion = useReducedMotion() ?? false;
+  const scrollBehavior = isReducedMotion ? "auto" : "smooth";
   const [isFloating, setIsFloating] = useState(mode !== "inline");
   const [scrollProgress, setScrollProgress] = useState(0);
   const [activeSection, setActiveSection] = useState<string>(
@@ -89,24 +92,22 @@ export const ScrollProgressNav: React.FC<ScrollProgressNavProps> = ({
       if (containerRef && containerRef.current) {
         const containerRect = containerRef.current.getBoundingClientRect();
         for (let i = sections.length - 1; i >= 0; i--) {
-          const el = containerRef.current.querySelector(`#${sections[i].id}`) as HTMLElement | null;
-          if (el) {
-            const rect = el.getBoundingClientRect();
-            if (rect.top - containerRect.top <= 120) {
-              setActiveSection(sections[i].id);
-              break;
-            }
+          const section = sections[i];
+          if (!section) continue;
+          const el = containerRef.current.querySelector<HTMLElement>(`#${section.id}`);
+          if (el && el.getBoundingClientRect().top - containerRect.top <= 120) {
+            setActiveSection(section.id);
+            break;
           }
         }
       } else if (mode === "fixed") {
         for (let i = sections.length - 1; i >= 0; i--) {
-          const el = document.getElementById(sections[i].id);
-          if (el) {
-            const rect = el.getBoundingClientRect();
-            if (rect.top <= window.innerHeight * 0.4) {
-              setActiveSection(sections[i].id);
-              break;
-            }
+          const section = sections[i];
+          if (!section) continue;
+          const el = document.getElementById(section.id);
+          if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.4) {
+            setActiveSection(section.id);
+            break;
           }
         }
       }
@@ -125,19 +126,19 @@ export const ScrollProgressNav: React.FC<ScrollProgressNavProps> = ({
     setActiveSection(id);
     onSectionClick?.(id);
     if (containerRef && containerRef.current) {
-      const target = containerRef.current.querySelector(`#${id}`) as HTMLElement | null;
+      const target = containerRef.current.querySelector<HTMLElement>(`#${id}`);
       if (target) {
         const containerTop = containerRef.current.getBoundingClientRect().top;
         const targetTop = target.getBoundingClientRect().top;
         containerRef.current.scrollBy({
           top: targetTop - containerTop - 20,
-          behavior: "smooth",
+          behavior: scrollBehavior,
         });
       }
     } else {
       const target = document.getElementById(id);
       if (target) {
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
+        target.scrollIntoView({ behavior: scrollBehavior, block: "start" });
       }
     }
     setIsExpanded(false);
@@ -145,9 +146,9 @@ export const ScrollProgressNav: React.FC<ScrollProgressNavProps> = ({
 
   const scrollToTop = () => {
     if (containerRef && containerRef.current) {
-      containerRef.current.scrollTo({ top: 0, behavior: "smooth" });
+      containerRef.current.scrollTo({ top: 0, behavior: scrollBehavior });
     } else {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: scrollBehavior });
     }
   };
 
@@ -167,35 +168,33 @@ export const ScrollProgressNav: React.FC<ScrollProgressNavProps> = ({
         : "relative w-fit mx-auto";
 
   return (
-    <div
-      className={cn("font-sans transition-all duration-300 select-none", wrapperClass, className)}
-    >
+    <div className={cn("select-none", wrapperClass, className)}>
       <motion.nav
         layout
-        transition={motionTransitions.springMorph}
+        transition={isReducedMotion ? { duration: 0 } : motionTransitions.springMorph}
         className={cn(
-          "relative flex items-center gap-1 rounded-full border border-[#1F1F1F] bg-[#0E0E0E]/95 p-1 shadow-[0_10px_30px_rgba(0,0,0,0.6)] backdrop-blur-md",
-          isFloating ? "ring-1 ring-white/5" : "",
+          "relative flex items-center gap-1 rounded-[14px] border bg-paper p-1",
+          isFloating ? "border-neel" : "border-line",
         )}
         role="navigation"
         aria-label="Table of contents"
       >
         {/* Ambient progress line */}
-        <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-full">
+        <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[14px]">
           <div
-            className="absolute top-0 left-0 h-[1.5px] bg-[#FAFAFA] transition-all duration-150"
+            className="absolute top-0 left-0 h-[2px] bg-neel"
             style={{ width: `${scrollProgress}%` }}
           />
         </div>
 
         {/* Floating compact indicator (mobile or compact state) */}
         <div className="flex items-center gap-2 px-2 py-1 md:hidden">
-          <span className="font-mono text-[10px] text-white/50">{currentActiveItem?.index}</span>
-          <span className="text-xs font-medium text-[#FAFAFA]">{currentActiveItem?.label}</span>
+          <span className="text-sm text-ink-soft">{currentActiveItem?.index}</span>
+          <span className="text-sm font-medium text-ink">{currentActiveItem?.label}</span>
           <button
             type="button"
             onClick={() => setIsExpanded(!isExpanded)}
-            className="cursor-pointer rounded-full p-1 text-[#6B6B6B] transition-colors hover:text-white"
+            className="cursor-pointer rounded-[10px] p-1 text-ink-soft transition-colors hover:text-ink"
             aria-label="Toggle section menu"
           >
             <ChevronRight
@@ -209,7 +208,7 @@ export const ScrollProgressNav: React.FC<ScrollProgressNavProps> = ({
           className={cn(
             "hidden items-center gap-0.5 md:flex",
             isExpanded
-              ? "absolute top-12 right-0 left-0 !flex flex-col rounded-2xl border border-[#1F1F1F] bg-[#0E0E0E] p-2 md:relative md:top-auto md:flex-row md:border-none md:bg-transparent md:p-0"
+              ? "absolute top-12 right-0 left-0 !flex flex-col rounded-[14px] border border-line bg-paper p-2 md:relative md:top-auto md:flex-row md:border-none md:bg-transparent md:p-0"
               : "",
           )}
         >
@@ -223,25 +222,18 @@ export const ScrollProgressNav: React.FC<ScrollProgressNavProps> = ({
                 type="button"
                 onClick={() => scrollToSection(section.id)}
                 className={cn(
-                  "focus-ring relative inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors",
-                  isActive ? "text-[#FAFAFA]" : "text-[#6B6B6B] hover:text-[#A1A1A1]",
+                  "relative inline-flex cursor-pointer items-center gap-1.5 rounded-[10px] px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors",
+                  isActive ? "text-neel" : "text-ink-soft hover:text-ink",
                 )}
               >
                 {isActive && (
                   <motion.div
                     layoutId={`active-scroll-pill-${uniqueId}`}
-                    transition={motionTransitions.springMorph}
-                    className="absolute inset-0 z-0 rounded-full border border-[#1F1F1F] bg-[#141414] shadow-xs"
+                    transition={isReducedMotion ? { duration: 0 } : motionTransitions.springMorph}
+                    className="absolute inset-0 z-0 rounded-[10px] border border-line bg-neel-soft"
                   />
                 )}
-                <span
-                  className={cn(
-                    "relative z-10 font-mono text-[10px]",
-                    isActive ? "text-[#FAFAFA]/80" : "text-[#6B6B6B]",
-                  )}
-                >
-                  {indexStr}
-                </span>
+                <span className="relative z-10 text-[13px] text-ink-soft">{indexStr}</span>
                 <span className="relative z-10">{section.label}</span>
               </button>
             );
@@ -253,8 +245,7 @@ export const ScrollProgressNav: React.FC<ScrollProgressNavProps> = ({
           <button
             type="button"
             onClick={scrollToTop}
-            className="focus-ring ml-0.5 flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#1F1F1F] bg-[#141414] text-[#525252] transition-colors hover:border-[#4A4A4A] hover:bg-[#0E0E0E] hover:text-[#FAFAFA]"
-            title="Scroll to top"
+            className="ml-0.5 flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[10px] border border-line bg-wall text-ink-soft transition-colors hover:border-neel hover:text-ink"
             aria-label="Scroll back to top"
           >
             <ArrowUp className="h-3 w-3" />
