@@ -38,6 +38,7 @@
     "@shaderscn": "https://www.shaderscn.com/r/{name}.json",
     "@hazeglow": "https://hazeglow.dev/r/{name}.json",
     "@dotgrain": "https://dotgrain.space/r/{name}.json",
-    "@soundcn": "https://soundcn.xyz/r/{name}.json"
+    "@soundcn": "https://soundcn.xyz/r/{name}.json",
+    "@elevenlabs-ui": "https://ui.elevenlabs.io/r/{name}.json"
   }
 }

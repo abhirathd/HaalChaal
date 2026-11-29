@@ -3,6 +3,7 @@ import { defineEndpoint } from "./define";
 import { AgentContext, AgentContextQuery } from "./schemas/agent";
 import { Alert, AlertListQuery, AlertParams, ResolveAlertBody } from "./schemas/alerts";
 import { Admin, Session, SignInBody, SignUpBody } from "./schemas/auth";
+import { Billing } from "./schemas/billing";
 import { CallDetail, CallParams, CallSummary, StartCallResult, Story } from "./schemas/calls";
 import {
   CreateTopicBody,
@@ -62,6 +63,14 @@ export const endpoints = {
     owner: "api",
     requestedBy: "web",
     response: Admin,
+  }),
+  "billing.get": defineEndpoint({
+    method: "GET",
+    path: "/billing",
+    summary: "The signed-in admin's plan, minutes used this month and credit left",
+    owner: "api",
+    requestedBy: "web",
+    response: Billing,
   }),
 
   // ---- Parents ----

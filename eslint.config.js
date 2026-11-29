@@ -12,6 +12,11 @@ export default tseslint.config(
       "**/coverage/**",
       "apps/web/public/mockServiceWorker.js",
       "apps/web/src/components/ui/**",
+      // Vendored from component registries (docs/design/UI_SOURCES.md), like components/ui.
+      "apps/web/src/components/{easyui,evilcharts,animate-ui,paceui}/**",
+      "apps/web/src/lib/{motion-tokens,dashboard-chart-utils}.ts",
+      "apps/web/src/lib/{chart-primitives,get-strict-context}.tsx",
+      "apps/web/src/hooks/{use-auto-height,use-controlled-state}.tsx",
     ],
   },
   js.configs.recommended,

@@ -7,6 +7,7 @@ import { CallDetailPage } from "@/features/calls/CallDetailPage";
 import { CallsPage } from "@/features/calls/CallsPage";
 import { LandingPage } from "@/features/landing/LandingPage";
 import { MemoriesPage } from "@/features/memories/MemoriesPage";
+import { StoryPage } from "@/features/memories/StoryPage";
 import { OnboardingPage } from "@/features/onboarding/OnboardingPage";
 import { OrdersPage } from "@/features/orders/OrdersPage";
 import { SettingsPage } from "@/features/settings/SettingsPage";
@@ -38,6 +39,7 @@ export const router = createBrowserRouter([
           { path: "alerts", element: <AlertsPage /> },
           { path: "orders", element: <OrdersPage /> },
           { path: "memories", element: <MemoriesPage /> },
+          { path: "memories/:storyId", element: <StoryPage /> },
           { path: "calls", element: <CallsPage /> },
           { path: "calls/:callId", element: <CallDetailPage /> },
           { path: "settings", element: <SettingsPage /> },

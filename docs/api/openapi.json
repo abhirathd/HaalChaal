@@ -357,6 +357,117 @@
         }
       }
     },
+    "/api/billing": {
+      "get": {
+        "operationId": "billing.get",
+        "summary": "The signed-in admin's plan, minutes used this month and credit left",
+        "tags": [
+          "api"
+        ],
+        "x-requested-by": "web",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "planName": {
+                      "type": "string"
+                    },
+                    "monthlyPricePaise": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "periodStart": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    "periodEnd": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    "minutesUsed": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "minutesIncluded": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "creditsPaise": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "planName",
+                    "monthlyPricePaise",
+                    "periodStart",
+                    "periodEnd",
+                    "minutesUsed",
+                    "minutesIncluded",
+                    "creditsPaise"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "BAD_REQUEST",
+                            "NOT_FOUND",
+                            "NOT_IMPLEMENTED",
+                            "UNAUTHORIZED",
+                            "CONFLICT",
+                            "INTERNAL"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/parents": {
       "get": {
         "operationId": "parents.list",
@@ -591,12 +702,16 @@
                         "phone": {
                           "type": "string",
                           "minLength": 8
+                        },
+                        "notifyOnUrgent": {
+                          "type": "boolean"
                         }
                       },
                       "required": [
                         "name",
                         "relation",
-                        "phone"
+                        "phone",
+                        "notifyOnUrgent"
                       ]
                     }
                   },
@@ -851,12 +966,16 @@
                           "phone": {
                             "type": "string",
                             "minLength": 8
+                          },
+                          "notifyOnUrgent": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
                           "name",
                           "relation",
-                          "phone"
+                          "phone",
+                          "notifyOnUrgent"
                         ],
                         "additionalProperties": false
                       }
@@ -1128,12 +1247,16 @@
                           "phone": {
                             "type": "string",
                             "minLength": 8
+                          },
+                          "notifyOnUrgent": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
                           "name",
                           "relation",
-                          "phone"
+                          "phone",
+                          "notifyOnUrgent"
                         ],
                         "additionalProperties": false
                       }
@@ -1397,12 +1520,16 @@
                         "phone": {
                           "type": "string",
                           "minLength": 8
+                        },
+                        "notifyOnUrgent": {
+                          "type": "boolean"
                         }
                       },
                       "required": [
                         "name",
                         "relation",
-                        "phone"
+                        "phone",
+                        "notifyOnUrgent"
                       ]
                     }
                   },
@@ -1559,12 +1686,16 @@
                           "phone": {
                             "type": "string",
                             "minLength": 8
+                          },
+                          "notifyOnUrgent": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
                           "name",
                           "relation",
-                          "phone"
+                          "phone",
+                          "notifyOnUrgent"
                         ],
                         "additionalProperties": false
                       }

@@ -3,7 +3,7 @@ import { endpoints } from "../endpoints";
 import type { EndpointId } from "../types";
 import { CallDetail } from "../schemas/calls";
 import { CreateParentBody } from "../schemas/parent";
-import { DEMO_ADMIN } from "./demo-admin";
+import { createDemoBilling, DEMO_ADMIN } from "./demo-admin";
 import { createSunitaFixtures } from "./sunita";
 
 const fixtures = createSunitaFixtures(new Date("2026-11-29T03:00:00Z"));
@@ -23,6 +23,7 @@ const responses: Record<EndpointId, unknown> = {
   "auth.signUp": session,
   "auth.signIn": session,
   "auth.me": DEMO_ADMIN,
+  "billing.get": createDemoBilling(new Date("2026-11-29T03:00:00Z")),
   "parents.list": [fixtures.parentSummary],
   "parents.get": fixtures.parent,
   "parents.create": { ...fixtures.parent, status: "onboarding" },

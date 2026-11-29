@@ -33,8 +33,18 @@ export function createSunitaFixtures(now: Date) {
     maxCallMinutes: 10,
     persona: { name: "Maya", gender: "female", tone: "calm" },
     emergencyContacts: [
-      { name: "Meena Kulkarni", relation: "Neighbour, flat 4B", phone: "+91 98201 11111" },
-      { name: "Dr. Deshpande", relation: "Family doctor", phone: "+91 22 2541 2222" },
+      {
+        name: "Meena Kulkarni",
+        relation: "Neighbour, flat 4B",
+        phone: "+91 98201 11111",
+        notifyOnUrgent: true,
+      },
+      {
+        name: "Dr. Deshpande",
+        relation: "Family doctor",
+        phone: "+91 22 2541 2222",
+        notifyOnUrgent: false,
+      },
     ],
     features: { affirmations: true, moodRemedies: true, whatsapp: false },
     transcriptsVisible: true,

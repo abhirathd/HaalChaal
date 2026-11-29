@@ -13,6 +13,8 @@ export const EmergencyContact = z.object({
   /** How they know the parent: "Neighbour", "Daughter-in-law". */
   relation: z.string().min(1),
   phone: z.string().min(8),
+  /** Gets a call or message when an urgent alert is raised (Settings: who gets urgent alerts). */
+  notifyOnUrgent: z.boolean(),
 });
 export type EmergencyContact = z.infer<typeof EmergencyContact>;
 

@@ -1,3 +1,4 @@
+import { createDemoBilling, DEMO_ADMIN } from "@haalchaal/contracts/fixtures";
 import { MockError } from "../mock-error";
 import { newId, requireAdmin, tokenFor, type MockDatabase } from "../db/database";
 import type { MockResolvers } from "./types";
@@ -26,5 +27,11 @@ export function authResolvers(db: MockDatabase) {
       return { token: tokenFor(admin), admin };
     },
     "auth.me": (_request, context) => requireAdmin(db, context),
+    "billing.get": (_request, context) => {
+      const admin = requireAdmin(db, context);
+      const demo = createDemoBilling(context.now);
+      // A new account has used nothing yet and has no credit, so Billing can show its empty state.
+      return admin.id === DEMO_ADMIN.id ? demo : { ...demo, minutesUsed: 0, creditsPaise: 0 };
+    },
   } satisfies Partial<MockResolvers>;
 }
