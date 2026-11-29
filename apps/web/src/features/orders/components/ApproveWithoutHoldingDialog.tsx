@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { playClick } from "@/lib/sound";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -31,7 +32,12 @@ export function ApproveWithoutHoldingDialog({
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button type="button" variant="link" className="min-h-11" disabled={disabled}>
+        <Button
+          type="button"
+          variant="link"
+          className="min-h-11 rounded-[10px]"
+          disabled={disabled}
+        >
           Approve without holding
         </Button>
       </DialogTrigger>
@@ -44,13 +50,14 @@ export function ApproveWithoutHoldingDialog({
         </DialogHeader>
         <DialogFooter>
           <DialogClose asChild>
-            <Button variant="outline" className="min-h-11">
+            <Button variant="outline" className="min-h-11 rounded-[10px]">
               Not yet
             </Button>
           </DialogClose>
           <Button
-            className="min-h-11"
+            className="min-h-11 rounded-[10px]"
             onClick={() => {
+              playClick();
               setIsOpen(false);
               onApprove();
             }}

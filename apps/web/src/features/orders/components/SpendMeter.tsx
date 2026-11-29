@@ -1,30 +1,29 @@
 import { Progress } from "@/components/ui/progress";
-import { formatRupees } from "@/lib/format";
+import { formatWholeRupees } from "@/lib/format";
 
 interface SpendMeterProps {
   spentPaise: number;
   limitPaise: number;
 }
 
-/** This week's spend against the limit, as a bar and one plain sentence. */
+/** This week's spend against the limit: the amount, a bar on a fixed 0 to limit scale, one sentence. */
 export function SpendMeter({ spentPaise, limitPaise }: SpendMeterProps) {
   const percent = limitPaise === 0 ? 0 : Math.min(100, Math.round((spentPaise / limitPaise) * 100));
-  const sentence = `${formatRupees(spentPaise)} of ${formatRupees(limitPaise)} spent this week.`;
+  const leftPaise = Math.max(0, limitPaise - spentPaise);
+  const sentence =
+    spentPaise > limitPaise
+      ? `Spent this week, over the ${formatWholeRupees(limitPaise)} limit.`
+      : `Spent this week. ${formatWholeRupees(leftPaise)} left before the ${formatWholeRupees(limitPaise)} limit.`;
 
   return (
-    <section
-      aria-labelledby="weekly-spend-heading"
-      className="max-w-2xl space-y-3 rounded-xl border border-line bg-paper p-5"
-    >
-      <h2 id="weekly-spend-heading" className="text-lg font-bold">
-        This week
-      </h2>
+    <div className="space-y-3">
+      <p className="font-display text-3xl font-bold">{formatWholeRupees(spentPaise)}</p>
       <Progress
         value={percent}
         aria-label="Spent this week against your weekly limit"
-        className="h-3 bg-wall [&>*]:bg-neel"
+        className="h-3 rounded-[10px] bg-wall [&>*]:bg-neel"
       />
-      <p>{sentence}</p>
-    </section>
+      <p className="text-ink-soft">{sentence}</p>
+    </div>
   );
 }

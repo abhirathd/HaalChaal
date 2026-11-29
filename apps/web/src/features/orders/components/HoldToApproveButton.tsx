@@ -2,6 +2,7 @@ import { useId } from "react";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useHoldToConfirm } from "../use-hold-to-confirm";
+import { playClick } from "@/lib/sound";
 
 const holdMs = 1200;
 
@@ -13,7 +14,11 @@ interface HoldToApproveButtonProps {
 /** Approve by holding for 1.2 seconds, with a bar that fills as you hold. Enter and Space work too. */
 export function HoldToApproveButton({ onApprove, disabled = false }: HoldToApproveButtonProps) {
   const hintId = useId();
-  const { progress, isHolding, handlers } = useHoldToConfirm(holdMs, onApprove);
+  const approveWithClick = () => {
+    playClick();
+    onApprove();
+  };
+  const { progress, isHolding, handlers } = useHoldToConfirm(holdMs, approveWithClick);
 
   return (
     <div className="space-y-1">
@@ -22,7 +27,7 @@ export function HoldToApproveButton({ onApprove, disabled = false }: HoldToAppro
         size="lg"
         disabled={disabled}
         aria-describedby={hintId}
-        className="relative min-h-11 touch-none overflow-hidden select-none"
+        className="relative min-h-11 touch-none overflow-hidden rounded-[10px] select-none"
         {...handlers}
       >
         <span

@@ -13,7 +13,7 @@ interface MetricTableProps {
 /** The same numbers as a metric chart, as a table for screen readers and anyone who prefers it. */
 export function MetricTable({ caption, metric, points, valueSuffix }: MetricTableProps) {
   return (
-    <div className="max-h-72 overflow-auto rounded-lg border border-line">
+    <div className="max-h-72 overflow-auto rounded-[14px] border border-line">
       <table className="w-full text-left text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead className="sticky top-0 bg-paper">

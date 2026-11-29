@@ -1,19 +1,19 @@
 import { DotTracker, type DotMetric } from "@/components/signature/DotTracker";
-import { Tabs, TabsList, TabsTrigger } from "@/components/animate-ui/components/radix/tabs";
 import {
   averageAdherence,
   averageRecall,
   callsAnsweredPercent,
   previousWindowLabel,
-  windowOptions,
   type TrendWindows,
   type WindowDays,
 } from "../trend-windows";
+import { TrendPanel, type TrendsFeed } from "./TrendPanel";
 
 interface TrendsHeaderProps {
   days: WindowDays;
-  onDaysChange: (days: WindowDays) => void;
   windows: TrendWindows;
+  feed: TrendsFeed;
+  addressAs: string;
 }
 
 function buildMetrics({ current, previous }: TrendWindows): DotMetric[] {
@@ -45,33 +45,21 @@ function buildMetrics({ current, previous }: TrendWindows): DotMetric[] {
   return candidates.flatMap(({ value, ...rest }) => (value === null ? [] : [{ ...rest, value }]));
 }
 
-function isWindowDays(value: string): value is `${WindowDays}` {
-  return windowOptions.some((option) => String(option.days) === value);
-}
-
-/** The screen's focal element: window tabs and the dot tracker cycling the three headline numbers. */
-export function TrendsHeader({ days, onDaysChange, windows }: TrendsHeaderProps) {
+/** The screen's focal element: the dot tracker cycling the three headline numbers. */
+export function TrendsHeader({ days, windows, feed, addressAs }: TrendsHeaderProps) {
   const metrics = buildMetrics(windows);
 
   return (
-    <div className="space-y-6">
-      <Tabs
-        value={String(days)}
-        onValueChange={(value) => {
-          if (isWindowDays(value)) onDaysChange(Number(value) as WindowDays);
-        }}
-      >
-        <TabsList aria-label="Time window" className="h-10 w-full max-w-md">
-          {windowOptions.map((option) => (
-            <TabsTrigger key={option.days} value={String(option.days)}>
-              {option.label}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </Tabs>
-      {metrics.length > 0 && (
-        <DotTracker metrics={metrics} previousLabel={previousWindowLabel(days)} />
-      )}
-    </div>
+    <TrendPanel title="At a glance" feed={feed} className="h-full">
+      {() =>
+        metrics.length === 0 ? (
+          <p className="text-ink-soft">
+            The medicine, memory and call numbers for {addressAs} will show here after a few calls.
+          </p>
+        ) : (
+          <DotTracker metrics={metrics} previousLabel={previousWindowLabel(days)} />
+        )
+      }
+    </TrendPanel>
   );
 }

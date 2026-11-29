@@ -1,19 +1,17 @@
-import { ShoppingBasket } from "lucide-react";
 import { useCallback } from "react";
 import { toast } from "sonner";
+import { PageGrid } from "@/components/layout/PageGrid";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { EmptyState } from "@/components/states/EmptyState";
-import { LoadError } from "@/components/states/LoadError";
 import { useParentId } from "@/hooks/use-parent-id";
-import { useApiMutation, useApiQuery } from "@/lib/api/hooks";
 import { describeApiError } from "@/lib/api/error-message";
+import { useApiMutation, useApiQuery } from "@/lib/api/hooks";
+import { sortOrders } from "@/lib/order-logic";
 import { OrderHistoryList } from "./components/OrderHistoryList";
 import { OrderModeLine } from "./components/OrderModeLine";
 import { OrdersOnTheirWay } from "./components/OrdersOnTheirWay";
-import { OrdersSkeleton } from "./components/OrdersSkeleton";
+import { OrdersPanel, type OrdersFeed } from "./components/OrdersPanel";
 import { PendingOrderCard } from "./components/PendingOrderCard";
 import { SpendMeter } from "./components/SpendMeter";
-import { sortOrders } from "@/lib/order-logic";
 
 const decisionMessages = {
   approve: "Order approved",
@@ -21,7 +19,10 @@ const decisionMessages = {
   cancel: "Order cancelled",
 } as const;
 
-/** The pending order first, then spend, orders in transit and history. */
+/**
+ * Orders on a 12-column grid: the pending order (the focal panel) beside this week's spend, then
+ * orders on their way and history. Each panel loads and fails on its own.
+ */
 export function OrdersPage() {
   const parentId = useParentId();
   const request = { params: { parentId } };
@@ -40,18 +41,13 @@ export function OrdersPage() {
 
   const refreshOrders = useCallback(() => void refetch(), [refetch]);
 
-  if (orders.isPending) return <OrdersSkeleton />;
-  if (orders.isError) {
-    return (
-      <LoadError
-        title="Orders could not load"
-        error={orders.error}
-        onRetry={() => void orders.refetch()}
-      />
-    );
-  }
-
-  const { pending, onTheirWay, history } = sortOrders(orders.data.orders);
+  const feed: OrdersFeed = {
+    data: orders.data,
+    isError: orders.isError,
+    error: orders.error,
+    onRetry: refreshOrders,
+  };
+  const { pending, onTheirWay, history } = sortOrders(orders.data?.orders ?? []);
   const addressAs = parent.data?.addressAs ?? "her";
   const aiName = parent.data?.persona.name ?? "Your helper";
 
@@ -62,39 +58,44 @@ export function OrdersPage() {
     );
 
   return (
-    <div className="space-y-10">
+    <>
       <PageHeader
         title="Orders"
         description={settings.data ? <OrderModeLine settings={settings.data} /> : undefined}
       />
-
-      {orders.data.orders.length === 0 ? (
-        <EmptyState
-          icon={ShoppingBasket}
-          title="No orders yet"
-          description={`When ${addressAs} asks for a refill, ${aiName} puts the order here first.`}
-        />
-      ) : (
-        <>
-          {pending && (
-            <PendingOrderCard
-              order={pending}
-              isDeciding={decide.isPending}
-              onApprove={() => decideOrder(pending.id, "approve")}
-              onTurnDown={() =>
-                decideOrder(pending.id, pending.mode === "buffer" ? "cancel" : "reject")
-              }
-              onBufferEnded={refreshOrders}
-            />
+      <PageGrid>
+        <OrdersPanel title="Waiting for you" feed={feed} className="md:col-span-8">
+          {() =>
+            pending ? (
+              <PendingOrderCard
+                order={pending}
+                isDeciding={decide.isPending}
+                onApprove={() => decideOrder(pending.id, "approve")}
+                onTurnDown={() =>
+                  decideOrder(pending.id, pending.mode === "buffer" ? "cancel" : "reject")
+                }
+                onBufferEnded={refreshOrders}
+              />
+            ) : (
+              <p className="text-ink-soft">
+                No order is waiting. When {addressAs} asks for a refill, {aiName} puts the order
+                here first.
+              </p>
+            )
+          }
+        </OrdersPanel>
+        <OrdersPanel title="This week" feed={feed} className="md:col-span-4">
+          {({ weeklySpend }) => (
+            <SpendMeter spentPaise={weeklySpend.spentPaise} limitPaise={weeklySpend.limitPaise} />
           )}
-          <SpendMeter
-            spentPaise={orders.data.weeklySpend.spentPaise}
-            limitPaise={orders.data.weeklySpend.limitPaise}
-          />
-          <OrdersOnTheirWay orders={onTheirWay} />
-          <OrderHistoryList orders={history} />
-        </>
-      )}
-    </div>
+        </OrdersPanel>
+        <OrdersPanel title="On their way" feed={feed} className="md:col-span-5">
+          {() => <OrdersOnTheirWay orders={onTheirWay} />}
+        </OrdersPanel>
+        <OrdersPanel title="History" feed={feed} className="md:col-span-7">
+          {() => <OrderHistoryList orders={history} />}
+        </OrdersPanel>
+      </PageGrid>
+    </>
   );
 }

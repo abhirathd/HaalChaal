@@ -3,9 +3,9 @@ import { useEffect } from "react";
 import { Hourglass, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useNow } from "@/hooks/use-now";
 import { formatRupees } from "@/lib/format";
 import { describeCountdown, describeItem, secondsUntil, sourceName } from "@/lib/order-logic";
-import { useNow } from "@/hooks/use-now";
 import { ApproveWithoutHoldingDialog } from "./ApproveWithoutHoldingDialog";
 import { HoldToApproveButton } from "./HoldToApproveButton";
 
@@ -44,22 +44,17 @@ export function PendingOrderCard({
   const amountText = formatRupees(order.amountPaise);
 
   return (
-    <section
-      aria-labelledby="pending-order-heading"
-      className="max-w-2xl space-y-5 rounded-xl border-2 border-haldi bg-paper p-5 shadow-sm md:p-6"
-    >
+    <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Badge variant="attention">
+        <Badge variant="attention" className="rounded-[10px]">
           <Hourglass aria-hidden />
           Waiting for you
         </Badge>
         <span className="text-sm text-ink-soft">From {sourceName(order.source)}</span>
       </div>
 
-      <div className="space-y-2">
-        <h2 id="pending-order-heading" className="font-display text-2xl font-bold">
-          {amountText}
-        </h2>
+      <div className="space-y-3">
+        <p className="font-display text-3xl font-bold">{amountText}</p>
         <ul className="space-y-1">
           {order.items.map((item) => (
             <li key={item.name}>{describeItem(item)}</li>
@@ -79,7 +74,7 @@ export function PendingOrderCard({
           type="button"
           variant="outline"
           size="lg"
-          className="min-h-11"
+          className="min-h-11 rounded-[10px]"
           disabled={isDeciding}
           onClick={onTurnDown}
         >
@@ -94,6 +89,6 @@ export function PendingOrderCard({
         onApprove={onApprove}
         disabled={isDeciding}
       />
-    </section>
+    </div>
   );
 }

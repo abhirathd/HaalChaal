@@ -3,8 +3,8 @@ import { Check } from "lucide-react";
 import { motion } from "motion/react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { cn } from "cn";
 import { formatMoment, presentSeverity } from "@/lib/alert-presentation";
+import { cn } from "@/lib/utils";
 
 interface AlertCardProps {
   alert: Alert;
@@ -21,17 +21,16 @@ export function AlertCard({ alert, isFocal, onResolve }: AlertCardProps) {
   return (
     <motion.li
       layout
-      initial={{ opacity: 0, y: -16 }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={false}
       exit={{ opacity: 0, x: 48 }}
       transition={{ type: "spring", stiffness: 380, damping: 34 }}
       className={cn(
-        "space-y-4 rounded-xl border bg-paper p-5 md:p-6",
-        isFocal ? cn("border-2 shadow-sm", severity.borderClass) : "border-line",
+        "space-y-4 rounded-[14px] border bg-paper p-4 md:p-5",
+        isFocal ? cn("border-2", severity.borderClass) : "border-line",
       )}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Badge variant={severity.badgeVariant}>
+        <Badge variant={severity.badgeVariant} className="rounded-[10px]">
           <SeverityIcon aria-hidden />
           {severity.word}
         </Badge>
@@ -60,7 +59,11 @@ export function AlertCard({ alert, isFocal, onResolve }: AlertCardProps) {
         {alert.suggestedAction}
       </p>
 
-      <Button variant="outline" className="min-h-11" onClick={() => onResolve(alert)}>
+      <Button
+        variant={isFocal ? "default" : "outline"}
+        className="min-h-11 rounded-[10px]"
+        onClick={() => onResolve(alert)}
+      >
         <Check aria-hidden />
         Mark resolved
       </Button>

@@ -1,17 +1,18 @@
 import type { TrendPoint } from "@haalchaal/contracts";
-import { useId, useState } from "react";
+import { useState } from "react";
 import { DotTracker } from "@/components/signature/DotTracker";
 import { Button } from "@/components/ui/button";
 import { toDotDay, type TrendMetric } from "../day-status";
 import { MetricChart } from "./MetricChart";
 import { MetricTable } from "./MetricTable";
+import { TrendPanel, type TrendsFeed } from "./TrendPanel";
 
 interface MetricCardProps {
   title: string;
   /** One plain sentence on what the chart shows. */
   description: string;
   metric: TrendMetric;
-  points: TrendPoint[];
+  feed: TrendsFeed;
   /** "last 30 days": names the window in the tracker label. */
   windowName: string;
   colour: string;
@@ -19,45 +20,40 @@ interface MetricCardProps {
   yTicks: number[];
   formatYTick: (tick: number) => string;
   valueSuffix: string;
+  className?: string;
 }
 
-/** One metric on paper: a chart with a table alternative and a dot for every day under it. */
+/** One metric in a panel: a chart with a table alternative and a dot for every day under it. */
 export function MetricCard({
   title,
   description,
   metric,
-  points,
+  feed,
   windowName,
   colour,
   yDomain,
   yTicks,
   formatYTick,
   valueSuffix,
+  className,
 }: MetricCardProps) {
   const [isTableShown, setIsTableShown] = useState(false);
-  const headingId = useId();
 
-  return (
-    <section
-      aria-labelledby={headingId}
-      className="space-y-4 rounded-xl border border-line bg-paper p-5"
+  const toggle = (
+    <Button
+      variant="outline"
+      size="sm"
+      className="min-h-11 rounded-[10px]"
+      aria-pressed={isTableShown}
+      onClick={() => setIsTableShown((current) => !current)}
     >
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <h2 id={headingId} className="font-display text-xl font-bold">
-            {title}
-          </h2>
-          <p className="text-sm text-ink-soft">{description}</p>
-        </div>
-        <Button
-          variant="outline"
-          size="sm"
-          aria-pressed={isTableShown}
-          onClick={() => setIsTableShown((current) => !current)}
-        >
-          {isTableShown ? "Show as chart" : "Show as table"}
-        </Button>
-      </header>
+      {isTableShown ? "Show as chart" : "Show as table"}
+    </Button>
+  );
+
+  const body = (points: TrendPoint[]) => (
+    <div className="space-y-4">
+      <p className="text-sm text-ink-soft">{description}</p>
       {isTableShown ? (
         <MetricTable
           caption={`${title}, ${windowName}`}
@@ -81,6 +77,12 @@ export function MetricCard({
         label={`${title}, ${windowName}`}
         days={points.map((point) => toDotDay(point, metric))}
       />
-    </section>
+    </div>
+  );
+
+  return (
+    <TrendPanel title={title} feed={feed} action={toggle} className={className}>
+      {body}
+    </TrendPanel>
   );
 }
