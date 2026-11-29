@@ -21,19 +21,26 @@ export function DotTrackerPercent({
   const [ownIndex, setOwnIndex] = useState(0);
   const [hasReaderPicked, setHasReaderPicked] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
+  // One full round, then it rests on the first metric: moving forever would never let it be read.
+  const [stepsLeft, setStepsLeft] = useState(metrics.length);
 
   const isControlled = selectedIndex !== undefined;
   const activeIndex = isControlled ? selectedIndex : ownIndex;
   const metric = metrics[activeIndex] ?? metrics[0];
   const isCycling =
-    !shouldReduceMotion && !isControlled && !hasReaderPicked && !isPaused && metrics.length > 1;
+    !shouldReduceMotion &&
+    !isControlled &&
+    !hasReaderPicked &&
+    !isPaused &&
+    stepsLeft > 0 &&
+    metrics.length > 1;
 
   useEffect(() => {
     if (!isCycling) return;
-    const timer = window.setInterval(
-      () => setOwnIndex((current) => (current + 1) % metrics.length),
-      CYCLE_MILLISECONDS,
-    );
+    const timer = window.setInterval(() => {
+      setOwnIndex((current) => (current + 1) % metrics.length);
+      setStepsLeft((left) => left - 1);
+    }, CYCLE_MILLISECONDS);
     return () => window.clearInterval(timer);
   }, [isCycling, metrics.length]);
 

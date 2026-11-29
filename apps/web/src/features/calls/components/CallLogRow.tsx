@@ -32,7 +32,7 @@ export function CallLogRow({ call }: CallLogRowProps) {
           {call.durationSeconds > 0 && `, ${formatDuration(call.durationSeconds)}`}
           {call.languages.length > 0 && `, ${call.languages.map(languageName).join(" and ")}`}
         </p>
-        {call.summary && <p className="line-clamp-2">{call.summary}</p>}
+        {call.summary && <p>{call.summary}</p>}
       </Link>
     </li>
   );

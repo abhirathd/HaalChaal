@@ -2,7 +2,8 @@ export type TilePattern = "lines" | "dots" | "waves" | "checks";
 export type TileTint = "neel" | "tulsi" | "haldi" | "sindoor";
 
 const patterns: TilePattern[] = ["lines", "dots", "waves", "checks"];
-const tints: TileTint[] = ["neel", "tulsi", "haldi", "sindoor"];
+// Tulsi, haldi and sindoor carry meaning (fine, look, urgent), so story art stays neel.
+const tints: TileTint[] = ["neel"];
 
 /** A stable non-negative hash (FNV-1a) so the same topic always looks the same. */
 export function hashTopic(topic: string): number {

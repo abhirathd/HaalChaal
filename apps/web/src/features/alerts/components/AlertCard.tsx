@@ -2,6 +2,7 @@ import type { Alert } from "@haalchaal/contracts";
 import { Check } from "lucide-react";
 import { motion } from "motion/react";
 import { Badge } from "@/components/ui/badge";
+import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
 import { formatMoment, presentSeverity } from "@/lib/alert-presentation";
 import { cn } from "@/lib/utils";
@@ -59,14 +60,23 @@ export function AlertCard({ alert, isFocal, onResolve }: AlertCardProps) {
         {alert.suggestedAction}
       </p>
 
-      <Button
-        variant={isFocal ? "default" : "outline"}
-        className="min-h-11 rounded-[10px]"
-        onClick={() => onResolve(alert)}
-      >
-        <Check aria-hidden />
-        Mark resolved
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button
+          variant={isFocal ? "default" : "outline"}
+          className="min-h-11 rounded-[10px]"
+          onClick={() => onResolve(alert)}
+        >
+          <Check aria-hidden />
+          Mark resolved
+        </Button>
+        {alert.type === "order_pending" && (
+          <Button asChild variant="outline" className="min-h-11 rounded-[10px]">
+            <Link to="../orders" relative="path">
+              Review the order
+            </Link>
+          </Button>
+        )}
+      </div>
     </motion.li>
   );
 }

@@ -18,7 +18,15 @@ export function StoryTileGrid({ stories, storyHref, className }: StoryTileGridPr
   if (stories.length === 0) return null;
 
   return (
-    <ul className={cn("grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3", className)}>
+    <ul
+      className={cn(
+        "grid grid-cols-1 gap-4",
+        // As many columns as stories, up to three, so no column stands empty.
+        stories.length >= 2 && "md:grid-cols-2",
+        stories.length >= 3 && "lg:grid-cols-3",
+        className,
+      )}
+    >
       {stories.map((story, index) => (
         <InView
           key={story.id}

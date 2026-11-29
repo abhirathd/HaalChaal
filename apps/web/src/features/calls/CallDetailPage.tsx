@@ -62,6 +62,9 @@ export function CallDetailPage() {
   const outcome = callOutcome(data.status);
   const OutcomeIcon = outcome.icon;
   const hasSidePanels = Boolean(data.longSummary || data.familyMessage);
+  // No recording means no player: a disabled player would be the first thing on the page.
+  const hasRecording = data.recordingUrl !== null;
+  const contentRow = hasRecording ? "md:row-start-3" : "md:row-start-2";
 
   return (
     <PageGrid>
@@ -82,20 +85,23 @@ export function CallDetailPage() {
           {data.languages.length > 0 && (
             <span className="text-ink-soft">{data.languages.map(languageName).join(" and ")}</span>
           )}
+          {!hasRecording && <span className="text-ink-soft">No recording for this call</span>}
         </p>
       </header>
-      <div className="md:col-span-12">
-        <WaveformPlayer callId={data.id} recordingUrl={data.recordingUrl} />
-      </div>
+      {hasRecording && (
+        <div className="md:col-span-12">
+          <WaveformPlayer callId={data.id} recordingUrl={data.recordingUrl} />
+        </div>
+      )}
       {hasSidePanels && (
-        <div className="min-w-0 md:col-span-4 md:col-start-9 md:row-start-3">
+        <div className={`min-w-0 md:col-span-4 md:col-start-9 ${contentRow}`}>
           <CallSidePanels longSummary={data.longSummary} familyMessage={data.familyMessage} />
         </div>
       )}
       <div
         className={
           hasSidePanels
-            ? "min-w-0 md:col-span-8 md:col-start-1 md:row-start-3"
+            ? `min-w-0 md:col-span-8 md:col-start-1 ${contentRow}`
             : "min-w-0 md:col-span-12"
         }
       >

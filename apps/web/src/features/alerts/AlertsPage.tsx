@@ -49,7 +49,7 @@ export function AlertsPage() {
           isError={resolved.isError}
           error={resolved.error}
           onRetry={() => void resolved.refetch()}
-          className="md:col-span-4"
+          className="md:col-span-4 md:self-start"
         />
       </PageGrid>
 
