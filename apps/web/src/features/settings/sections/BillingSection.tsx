@@ -1,4 +1,4 @@
-import { LoadError } from "@/components/states/LoadError";
+import { PanelError } from "@/components/layout/Panel";
 import { MoneyCard } from "@/components/ui/money-card";
 import { Progress } from "@/components/ui/progress";
 import { useApiQuery } from "@/lib/api/hooks";
@@ -18,13 +18,7 @@ export function BillingSection() {
       description="Calls are billed by the minute. Your plan includes some every month; credit covers the rest."
     >
       {query.isPending && <SectionSkeleton label="Loading billing" rows={2} />}
-      {query.isError && (
-        <LoadError
-          title="Billing could not load"
-          error={query.error}
-          onRetry={() => void query.refetch()}
-        />
-      )}
+      {query.isError && <PanelError error={query.error} onRetry={() => void query.refetch()} />}
       {query.data && (
         <div className="grid max-w-3xl gap-6 md:grid-cols-[minmax(0,22rem)_1fr]">
           <MoneyCard

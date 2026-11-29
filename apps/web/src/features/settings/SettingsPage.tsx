@@ -1,3 +1,4 @@
+import { PageGrid } from "@/components/layout/PageGrid";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { LoadError } from "@/components/states/LoadError";
 import { PageSkeleton } from "@/components/states/PageSkeleton";
@@ -12,6 +13,7 @@ import { MedicinesSection } from "./sections/MedicinesSection";
 import { OrderingSection } from "./sections/OrderingSection";
 import { ProfileSection } from "./sections/ProfileSection";
 import { ScheduleSection } from "./sections/ScheduleSection";
+import { SoundsSection } from "./sections/SoundsSection";
 import { TopicsSection } from "./sections/TopicsSection";
 import { TourSection } from "./sections/TourSection";
 import { UrgentAlertsSection } from "./sections/UrgentAlertsSection";
@@ -40,9 +42,9 @@ export function SettingsPage() {
         title="Settings"
         description={`Everything about how Maya looks after ${parent.addressAs}. Each section saves on its own.`}
       />
-      <div className="gap-10 lg:grid lg:grid-cols-[13rem_minmax(0,1fr)]">
+      <PageGrid>
         <SectionIndex />
-        <div className="space-y-10 pt-4 lg:pt-0">
+        <div className="space-y-8 md:col-span-9 md:space-y-10">
           <ProfileSection parent={parent} />
           <UrgentAlertsSection parent={parent} />
           <MedicinesSection parentId={parentId} />
@@ -50,12 +52,13 @@ export function SettingsPage() {
           <ScheduleSection parent={parent} />
           <TopicsSection parentId={parentId} />
           <FeaturesSection parent={parent} />
+          <SoundsSection />
           <OrderingSection parentId={parentId} />
           <FactsSection parentId={parentId} />
           <BillingSection />
           <TourSection parentId={parentId} />
         </div>
-      </div>
+      </PageGrid>
     </>
   );
 }

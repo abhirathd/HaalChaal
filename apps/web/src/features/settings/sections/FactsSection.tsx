@@ -3,7 +3,7 @@ import { BookOpen } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { EmptyState } from "@/components/states/EmptyState";
-import { LoadError } from "@/components/states/LoadError";
+import { PanelError } from "@/components/layout/Panel";
 import { describeApiError } from "@/lib/api/error-message";
 import { useApiMutation, useApiQuery } from "@/lib/api/hooks";
 import { ConfirmDialog } from "../components/ConfirmDialog";
@@ -55,13 +55,7 @@ export function FactsSection({ parentId }: { parentId: string }) {
       description="Things she picked up in conversation. Maya only relies on a fact fully once you confirm it."
     >
       {query.isPending && <SectionSkeleton label="Loading what Maya learned" />}
-      {query.isError && (
-        <LoadError
-          title="What Maya learned could not load"
-          error={query.error}
-          onRetry={() => void query.refetch()}
-        />
-      )}
+      {query.isError && <PanelError error={query.error} onRetry={() => void query.refetch()} />}
       {query.data &&
         (query.data.length === 0 ? (
           <EmptyState
@@ -74,7 +68,7 @@ export function FactsSection({ parentId }: { parentId: string }) {
             {groupFacts(query.data).map((group) => (
               <div key={group.category} className="space-y-2">
                 <h3 className="text-lg font-bold">{group.label}</h3>
-                <ul className="divide-y divide-line rounded-lg border border-line bg-paper">
+                <ul className="divide-y divide-line rounded-[14px] border border-line bg-paper">
                   {group.facts.map((fact) => (
                     <FactRow
                       key={fact.id}

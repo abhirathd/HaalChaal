@@ -14,8 +14,12 @@ export function StepHeading({ title, children }: StepHeadingProps) {
   }, []);
 
   return (
-    <div className="mb-6 space-y-2">
-      <h2 ref={headingRef} tabIndex={-1} className="font-display text-2xl font-bold outline-none">
+    <div className="mb-8 space-y-2">
+      <h2
+        ref={headingRef}
+        tabIndex={-1}
+        className="font-display text-[1.6rem] leading-tight font-bold outline-none md:text-[2rem]"
+      >
         {title}
       </h2>
       {children && <p className="max-w-prose text-ink-soft">{children}</p>}

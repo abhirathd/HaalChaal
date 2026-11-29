@@ -156,7 +156,7 @@ export function ProfileSection({ parent }: { parent: Parent }) {
             </div>
           )}
         </FormField>
-        <div className="flex min-h-11 items-start gap-3 rounded-lg border border-line bg-paper p-3">
+        <div className="flex min-h-11 items-start gap-3 rounded-[14px] border border-line bg-paper p-3">
           <Checkbox
             id="profile-dementia"
             className="mt-1"

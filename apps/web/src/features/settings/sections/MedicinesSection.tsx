@@ -3,7 +3,7 @@ import { Pill, Plus } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { EmptyState } from "@/components/states/EmptyState";
-import { LoadError } from "@/components/states/LoadError";
+import { PanelError } from "@/components/layout/Panel";
 import { Button } from "@/components/ui/button";
 import { describeApiError } from "@/lib/api/error-message";
 import { useApiMutation, useApiQuery } from "@/lib/api/hooks";
@@ -43,13 +43,7 @@ export function MedicinesSection({ parentId }: { parentId: string }) {
       description="Maya reminds her at each time and asks whether she took it. A missed critical medicine raises an urgent alert."
     >
       {query.isPending && <SectionSkeleton label="Loading medicines" />}
-      {query.isError && (
-        <LoadError
-          title="Medicines could not load"
-          error={query.error}
-          onRetry={() => void query.refetch()}
-        />
-      )}
+      {query.isError && <PanelError error={query.error} onRetry={() => void query.refetch()} />}
       {query.data &&
         (query.data.length === 0 ? (
           <EmptyState
@@ -58,7 +52,7 @@ export function MedicinesSection({ parentId }: { parentId: string }) {
             description="Add each medicine with its dose and times, and Maya will start asking."
           />
         ) : (
-          <ul className="max-w-3xl divide-y divide-line rounded-lg border border-line bg-paper">
+          <ul className="max-w-3xl divide-y divide-line rounded-[14px] border border-line bg-paper">
             {query.data.map((medicine) => (
               <MedicineRow
                 key={medicine.id}

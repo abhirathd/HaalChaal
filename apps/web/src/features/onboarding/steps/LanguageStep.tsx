@@ -85,7 +85,7 @@ export function LanguageStep({ state, dispatch, errors }: StepProps) {
           onChange={(value) => dispatch({ type: "set", field: "conditions", value })}
         />
 
-        <div className="flex items-start justify-between gap-4 rounded-lg border border-line bg-paper p-4">
+        <div className="flex items-start justify-between gap-4 rounded-[14px] border border-line bg-paper p-4">
           <div className="space-y-1">
             <Label htmlFor="dementia-flag">They sometimes forget things</Label>
             <p id="dementia-flag-hint" className="text-sm text-ink-soft">

@@ -39,7 +39,7 @@ export function OptionCheckboxGroup<Value extends string>({
           return (
             <div
               key={option.value}
-              className="flex min-h-11 items-center gap-2 rounded-lg border border-line bg-paper px-3"
+              className="flex min-h-11 items-center gap-2 rounded-[14px] border border-line bg-paper px-3"
             >
               <Checkbox
                 id={id}

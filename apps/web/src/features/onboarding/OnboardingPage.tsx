@@ -1,6 +1,7 @@
 import type { Parent } from "@haalchaal/contracts";
 import { MotionConfig } from "motion/react";
 import { useReducer, useState } from "react";
+import { PageGrid } from "@/components/layout/PageGrid";
 import { Button } from "@/components/ui/button";
 import { StepPanels, Stepper } from "@/components/ui/stepper";
 import { describeApiError } from "@/lib/api/error-message";
@@ -61,18 +62,22 @@ export function OnboardingPage() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <main className="min-h-dvh bg-wall px-5 py-10">
-        <div className="mx-auto max-w-2xl space-y-8">
-          <p className="font-display text-2xl font-bold text-neel">HaalChaal</p>
+      <main className="min-h-dvh bg-wall px-5 py-10 md:px-10">
+        <PageGrid className="gap-y-8">
+          <p className="font-display text-2xl font-bold text-neel md:col-span-8 md:col-start-3">
+            HaalChaal
+          </p>
           {createdParent ? (
-            <div className="rounded-xl border border-line bg-paper p-6 sm:p-8">
+            <div className="rounded-[20px] border border-line bg-paper p-5 md:col-span-8 md:col-start-3 md:p-6">
               <DoneStep parent={createdParent} />
             </div>
           ) : (
             <>
-              <Stepper steps={WIZARD_STEPS} current={state.step} onStepChange={goTo} />
+              <div className="md:col-span-8 md:col-start-3">
+                <Stepper steps={WIZARD_STEPS} current={state.step} onStepChange={goTo} />
+              </div>
               <form
-                className="rounded-xl border border-line bg-paper p-6 sm:p-8"
+                className="rounded-[20px] border border-line bg-paper p-5 md:col-span-8 md:col-start-3 md:p-6"
                 noValidate
                 onSubmit={(event) => {
                   event.preventDefault();
@@ -93,24 +98,28 @@ export function OnboardingPage() {
                     {describeApiError(createParent.error)}
                   </p>
                 )}
-                <div className="mt-8 flex items-center justify-between gap-3">
+                <div className="mt-8 flex items-center justify-between gap-3 border-t border-line pt-5">
                   <Button
                     type="button"
                     variant="ghost"
-                    className="h-11 px-5"
+                    className="h-11 rounded-[10px] px-5"
                     disabled={state.step === 0 || createParent.isPending}
                     onClick={() => goTo(state.step - 1)}
                   >
                     Back
                   </Button>
-                  <Button type="submit" className="h-11 px-6" disabled={createParent.isPending}>
+                  <Button
+                    type="submit"
+                    className="h-11 rounded-[10px] px-6"
+                    disabled={createParent.isPending}
+                  >
                     {isReviewStep ? submitLabel(state.name, createParent) : "Continue"}
                   </Button>
                 </div>
               </form>
             </>
           )}
-        </div>
+        </PageGrid>
       </main>
     </MotionConfig>
   );

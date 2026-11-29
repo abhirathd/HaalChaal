@@ -1,29 +1,42 @@
 import type { ReactNode } from "react";
+import { Panel } from "@/components/layout/Panel";
+import { SmoothAccordion } from "@/components/ui/smooth-accordion";
+import { useIsPhone } from "../logic/useIsPhone";
 
 interface SettingsSectionProps {
   /** Matches an entry in the section index, so its link scrolls here. */
   id: string;
   title: string;
-  description: ReactNode;
+  description: string;
   children: ReactNode;
 }
 
-/** One block of Settings: a heading, a sentence about it, and its own controls. */
+/** One block of Settings: a panel on a laptop, a folding accordion item on a phone. */
 export function SettingsSection({ id, title, description, children }: SettingsSectionProps) {
-  return (
-    <section
-      id={id}
-      aria-labelledby={`${id}-title`}
-      tabIndex={-1}
-      className="scroll-mt-24 space-y-5 border-t border-line pt-8 outline-none first:border-t-0 first:pt-0"
-    >
-      <header className="max-w-prose space-y-1">
-        <h2 id={`${id}-title`} className="text-xl font-bold">
-          {title}
-        </h2>
-        <p className="text-ink-soft">{description}</p>
-      </header>
+  const isPhone = useIsPhone();
+
+  const body = (
+    <div className="space-y-4">
+      <p className="max-w-prose text-ink-soft">{description}</p>
       {children}
-    </section>
+    </div>
+  );
+
+  return (
+    <div id={id} tabIndex={-1} className="scroll-mt-6 outline-none">
+      {isPhone ? (
+        <SmoothAccordion
+          items={[
+            {
+              id,
+              title,
+              content: body,
+            },
+          ]}
+        />
+      ) : (
+        <Panel title={title}>{body}</Panel>
+      )}
+    </div>
   );
 }

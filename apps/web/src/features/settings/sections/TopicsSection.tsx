@@ -3,7 +3,7 @@ import { MessageCircle, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { EmptyState } from "@/components/states/EmptyState";
-import { LoadError } from "@/components/states/LoadError";
+import { PanelError } from "@/components/layout/Panel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { describeApiError } from "@/lib/api/error-message";
@@ -58,13 +58,7 @@ export function TopicsSection({ parentId }: { parentId: string }) {
       description="Things Maya can bring up in conversation. They give her something to talk about besides health."
     >
       {query.isPending && <SectionSkeleton label="Loading topics" />}
-      {query.isError && (
-        <LoadError
-          title="Topics could not load"
-          error={query.error}
-          onRetry={() => void query.refetch()}
-        />
-      )}
+      {query.isError && <PanelError error={query.error} onRetry={() => void query.refetch()} />}
       {query.data &&
         (query.data.length === 0 ? (
           <EmptyState
@@ -73,7 +67,7 @@ export function TopicsSection({ parentId }: { parentId: string }) {
             description="Add something she enjoys talking about, like her childhood or her garden."
           />
         ) : (
-          <ul className="max-w-xl divide-y divide-line rounded-lg border border-line bg-paper">
+          <ul className="max-w-xl divide-y divide-line rounded-[14px] border border-line bg-paper">
             {query.data.map((topic) => (
               <li key={topic.id} className="flex items-center justify-between gap-3 p-3">
                 <div>

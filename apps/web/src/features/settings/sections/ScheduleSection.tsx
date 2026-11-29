@@ -92,7 +92,7 @@ export function ScheduleSection({ parent }: { parent: Parent }) {
         <p className="max-w-prose text-ink-soft">
           A preview of the calls with the times above. Change the times in the list, then save.
         </p>
-        <div inert className="overflow-x-auto rounded-xl border border-line bg-paper">
+        <div inert className="overflow-x-auto rounded-[14px] border border-line bg-paper">
           <SchedulePlanner tasks={tasks} initialView="week" />
         </div>
       </div>

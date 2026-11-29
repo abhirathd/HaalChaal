@@ -7,6 +7,7 @@ export const SETTINGS_SECTIONS = [
   { id: "schedule", label: "Call schedule" },
   { id: "topics", label: "Topics" },
   { id: "features", label: "Features" },
+  { id: "sounds", label: "Sounds" },
   { id: "ordering", label: "Ordering rules" },
   { id: "facts", label: "What Maya learned" },
   { id: "billing", label: "Billing" },

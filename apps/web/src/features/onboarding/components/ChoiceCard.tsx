@@ -14,7 +14,7 @@ export function ChoiceCard({ id, value, title, children }: ChoiceCardProps) {
   return (
     <Label
       htmlFor={id}
-      className="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border border-line bg-paper p-4 has-[[data-state=checked]]:border-neel"
+      className="flex min-h-11 cursor-pointer items-start gap-3 rounded-[14px] border border-line bg-paper p-4 has-[[data-state=checked]]:border-neel"
     >
       <RadioGroupItem id={id} value={value} className="mt-1" />
       <span className="space-y-1">

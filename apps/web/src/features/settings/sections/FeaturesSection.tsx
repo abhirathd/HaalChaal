@@ -2,6 +2,7 @@ import type { Parent } from "@haalchaal/contracts";
 import { useState } from "react";
 import { Switch } from "@/components/animate-ui/components/radix/switch";
 import { Label } from "@/components/ui/label";
+import { playToggle } from "@/lib/sound";
 import { SettingsSection } from "../components/SettingsSection";
 import { useUpdateParent } from "../components/useUpdateParent";
 import { FEATURE_ROWS, featureBody, featureValue, type FeatureKey } from "../logic/features";
@@ -12,6 +13,7 @@ export function FeaturesSection({ parent }: { parent: Parent }) {
   const [flipped, setFlipped] = useState<{ key: FeatureKey; value: boolean } | null>(null);
 
   function flip(key: FeatureKey, value: boolean) {
+    playToggle();
     setFlipped({ key, value });
     save(featureBody(parent, key, value), "Saved.", { onSettled: () => setFlipped(null) });
   }
@@ -22,7 +24,7 @@ export function FeaturesSection({ parent }: { parent: Parent }) {
       title="Features"
       description="Switch parts of Maya's calls on or off. Changes apply from the next call."
     >
-      <ul className="max-w-xl divide-y divide-line rounded-lg border border-line bg-paper">
+      <ul className="max-w-xl divide-y divide-line rounded-[14px] border border-line bg-paper">
         {FEATURE_ROWS.map((row) => {
           const checked = flipped?.key === row.key ? flipped.value : featureValue(parent, row.key);
           return (

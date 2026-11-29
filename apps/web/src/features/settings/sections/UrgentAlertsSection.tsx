@@ -46,7 +46,7 @@ export function UrgentAlertsSection({ parent }: { parent: Parent }) {
               save({ emergencyContacts: setAlerted(contacts, phone, alerted) }, "Alert list saved.")
             }
           />
-          <ul className="max-w-xl divide-y divide-line rounded-lg border border-line bg-paper">
+          <ul className="max-w-xl divide-y divide-line rounded-[14px] border border-line bg-paper">
             {contacts.map((contact) => (
               <li key={contact.phone} className="flex items-center justify-between gap-3 p-3">
                 <div>
