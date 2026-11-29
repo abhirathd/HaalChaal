@@ -1,4 +1,8 @@
 import type { Meal, MedicineDose } from "@haalchaal/contracts";
+import { LayoutGroup } from "motion/react";
+import { cn } from "@/lib/utils";
+import { DayBoardLane } from "./day-board-lane";
+import { buildDayLanes } from "./day-board-lanes";
 
 export interface DayBoardProps {
   /** Today's doses; a dose with status "pending" sits under Due, every other status under Done. */
@@ -15,14 +19,19 @@ export interface DayBoardProps {
 /**
  * Today at a glance in three lanes (Morning, Afternoon, Evening). Doses and meals are cards
  * that move from Due to Done with a layout animation when a call reports them.
- * Placeholder: the S1 agent builds the real board against these props.
  */
-export function DayBoard({ medicines, meals, className }: DayBoardProps) {
+export function DayBoard({ medicines, meals, aiName, addressAs, className }: DayBoardProps) {
+  const lanes = buildDayLanes(medicines, meals);
   return (
-    <section aria-label="Today's medicines and meals" className={className}>
-      <p className="text-ink-soft">
-        {medicines.length} doses and {meals.length} meals today.
-      </p>
+    <section
+      aria-label="Today's medicines and meals"
+      className={cn("grid grid-cols-1 gap-6 md:grid-cols-3", className)}
+    >
+      <LayoutGroup>
+        {lanes.map((lane) => (
+          <DayBoardLane key={lane.id} lane={lane} aiName={aiName} addressAs={addressAs} />
+        ))}
+      </LayoutGroup>
     </section>
   );
 }

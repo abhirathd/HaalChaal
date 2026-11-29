@@ -1,3 +1,6 @@
+import { DotTrackerDays } from "./dot-tracker-days";
+import { DotTrackerPercent } from "./dot-tracker-percent";
+
 /** Palette tone for filled dots. Empty dots are always `line`. */
 export type DotTone = "neel" | "tulsi" | "haldi" | "sindoor";
 
@@ -47,22 +50,9 @@ export interface DotTrackerDaysProps extends DotTrackerBase {
 export type DotTrackerProps = DotTrackerPercentProps | DotTrackerDaysProps;
 
 /**
- * Dot-matrix tracker for Trends. Placeholder: the S1 agent builds the ripple fill,
- * slot-machine digits, metric cycling and days mode against these props.
+ * Dot-matrix tracker for Trends: a 10x10 percentage grid that cycles through metrics,
+ * or one dot per day with a tooltip.
  */
 export function DotTracker(props: DotTrackerProps) {
-  if (props.mode === "days") {
-    return (
-      <p role="img" aria-label={props.label} className={props.className}>
-        {props.label}: {props.days.length} days
-      </p>
-    );
-  }
-  const metric = props.metrics[props.selectedIndex ?? 0];
-  if (!metric) return null;
-  return (
-    <p role="img" aria-label={`${metric.label}: ${metric.value}%`} className={props.className}>
-      {metric.value}% {metric.label}
-    </p>
-  );
+  return props.mode === "days" ? <DotTrackerDays {...props} /> : <DotTrackerPercent {...props} />;
 }

@@ -1,5 +1,7 @@
 import type { Story } from "@haalchaal/contracts";
-import { Link } from "react-router";
+import { InView } from "@/components/ui/in-view";
+import { cn } from "@/lib/utils";
+import { StoryTileCard } from "./story-tile-card";
 
 export interface StoryTileGridProps {
   stories: Story[];
@@ -11,15 +13,26 @@ export interface StoryTileGridProps {
 /**
  * The memory archive as tiles: each tile has a pattern tinted by its topic, reveals as it
  * scrolls into view, and draws its border on hover or focus.
- * Placeholder: the S2 agent builds the real grid against these props.
  */
 export function StoryTileGrid({ stories, storyHref, className }: StoryTileGridProps) {
+  if (stories.length === 0) return null;
+
   return (
-    <ul className={className}>
-      {stories.map((story) => (
-        <li key={story.id}>
-          <Link to={storyHref(story)}>{story.topic}</Link>
-        </li>
+    <ul className={cn("grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3", className)}>
+      {stories.map((story, index) => (
+        <InView
+          key={story.id}
+          as="li"
+          once
+          viewOptions={{ once: true, margin: "0px 0px -10% 0px" }}
+          variants={{
+            hidden: { opacity: 0, y: 12 },
+            visible: { opacity: 1, y: 0 },
+          }}
+          transition={{ duration: 0.4, delay: Math.min(index % 3, 2) * 0.08 }}
+        >
+          <StoryTileCard story={story} href={storyHref(story)} />
+        </InView>
       ))}
     </ul>
   );
