@@ -1,7 +1,12 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useLocation } from "react-router";
-import { ProductTour, type TourStep } from "@/components/ui/product-tour";
+import type { TourStep } from "@/components/ui/product-tour";
 import { isTourPending, markTourSeen, onTourRequested, TOUR_TARGETS } from "@/lib/tour";
+
+// The tour runs once after onboarding or on request, so its code loads only then.
+const ProductTour = lazy(() =>
+  import("@/components/ui/product-tour").then((module) => ({ default: module.ProductTour })),
+);
 
 const selector = (target: string) => `[data-tour="${target}"]`;
 
@@ -61,14 +66,17 @@ export function AppTour() {
 
   useEffect(() => onTourRequested(() => setRequested(true)), []);
 
+  if (!requested) return null;
   return (
-    <ProductTour
-      steps={STEPS}
-      open={requested && onToday && ready}
-      onClose={() => {
-        markTourSeen();
-        setRequested(false);
-      }}
-    />
+    <Suspense fallback={null}>
+      <ProductTour
+        steps={STEPS}
+        open={requested && onToday && ready}
+        onClose={() => {
+          markTourSeen();
+          setRequested(false);
+        }}
+      />
+    </Suspense>
   );
 }

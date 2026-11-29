@@ -1,16 +1,26 @@
-import { z } from "zod";
+const API_MODES = ["auto", "mock", "live"] as const;
+export type ApiMode = (typeof API_MODES)[number];
 
-const ApiEnv = z.object({
-  VITE_API_MODE: z.enum(["auto", "mock", "live"]).default("auto"),
-  VITE_API_BASE_URL: z.url().default("http://localhost:8787/api"),
-});
+const DEFAULT_BASE_URL = "http://localhost:8787/api";
 
-const env = ApiEnv.parse(import.meta.env);
+// Checked by hand rather than with Zod, so the first load does not carry a schema library.
+function readMode(value: unknown): ApiMode {
+  if (value === undefined || value === "") return "auto";
+  const mode = API_MODES.find((candidate) => candidate === value);
+  if (!mode) throw new Error(`VITE_API_MODE must be one of ${API_MODES.join(", ")}`);
+  return mode;
+}
 
-export type ApiMode = z.infer<typeof ApiEnv>["VITE_API_MODE"];
+function readBaseUrl(value: unknown): string {
+  if (value === undefined || value === "") return DEFAULT_BASE_URL;
+  if (typeof value !== "string" || !URL.canParse(value)) {
+    throw new Error("VITE_API_BASE_URL must be a full URL, e.g. http://localhost:8787/api");
+  }
+  return value;
+}
 
 export const apiConfig = {
   /** auto: real API for built endpoints, mocks for the rest. mock: mocks only. live: no mocks. */
-  mode: env.VITE_API_MODE,
-  baseUrl: env.VITE_API_BASE_URL.replace(/\/$/, ""),
+  mode: readMode(import.meta.env.VITE_API_MODE),
+  baseUrl: readBaseUrl(import.meta.env.VITE_API_BASE_URL).replace(/\/$/, ""),
 } as const;

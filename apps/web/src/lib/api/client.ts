@@ -1,27 +1,43 @@
-import {
-  ApiError,
-  buildPath,
-  endpoints,
-  type EndpointId,
-  type RequestOf,
-  type ResponseOf,
-} from "@haalchaal/contracts";
+import type { ApiError, EndpointId, RequestOf, ResponseOf } from "@haalchaal/contracts";
+// The route table, not the registry: it keeps Zod and the schemas out of the first load.
+import { buildPath, routes } from "@haalchaal/contracts/routes";
 import { getSessionToken } from "../session";
 import { apiConfig } from "./config";
+
+type ErrorCode = ApiError["error"]["code"];
+const ERROR_CODES: readonly ErrorCode[] = [
+  "BAD_REQUEST",
+  "NOT_FOUND",
+  "NOT_IMPLEMENTED",
+  "UNAUTHORIZED",
+  "CONFLICT",
+  "INTERNAL",
+];
+
+/** The contract's error body, checked by hand so the client needs no schema library. */
+function readApiError(body: unknown): ApiError["error"] | null {
+  if (typeof body !== "object" || body === null || !("error" in body)) return null;
+  const { error } = body;
+  if (typeof error !== "object" || error === null) return null;
+  const code = "code" in error ? error.code : undefined;
+  const message = "message" in error ? error.message : undefined;
+  const knownCode = ERROR_CODES.find((candidate) => candidate === code);
+  return knownCode && typeof message === "string" ? { code: knownCode, message } : null;
+}
 
 /** Thrown for any non-2xx response, carrying the contract's error code. */
 export class ApiRequestError extends Error {
   readonly status: number;
-  readonly code: ApiError["error"]["code"] | "NETWORK";
+  readonly code: ErrorCode | "NETWORK";
   readonly endpoint: EndpointId;
 
   constructor(endpoint: EndpointId, status: number, body: unknown) {
-    const parsed = ApiError.safeParse(body);
-    super(parsed.success ? parsed.data.error.message : `Request failed with status ${status}`);
+    const parsed = readApiError(body);
+    super(parsed ? parsed.message : `Request failed with status ${status}`);
     this.name = "ApiRequestError";
     this.endpoint = endpoint;
     this.status = status;
-    this.code = parsed.success ? parsed.data.error.code : status === 0 ? "NETWORK" : "INTERNAL";
+    this.code = parsed ? parsed.code : status === 0 ? "NETWORK" : "INTERNAL";
   }
 }
 
@@ -57,7 +73,7 @@ export async function apiRequest<Id extends EndpointId>(
   id: Id,
   ...[request]: keyof RequestOf<Id> extends never ? [request?: RequestOf<Id>] : [RequestOf<Id>]
 ): Promise<ResponseOf<Id>> {
-  const endpoint = endpoints[id];
+  const endpoint = routes[id];
   const { params, query, body } = (request ?? {}) as RequestParts;
   const url = `${apiConfig.baseUrl}${buildPath(endpoint.path, params as Record<string, string>)}${toSearch(query)}`;
 
