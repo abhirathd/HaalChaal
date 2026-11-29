@@ -77,5 +77,6 @@ export function createEmptyParentRecord({
       festivalToday: null,
       voiceId: "default",
     },
+    liveCallId: null,
   };
 }

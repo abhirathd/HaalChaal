@@ -39,6 +39,7 @@ export function seedDatabase(now: Date): MockDatabase {
       festivalToday: agentContext.festivalToday,
       voiceId: agentContext.persona.voiceId,
     },
+    liveCallId: null,
   };
 
   return {

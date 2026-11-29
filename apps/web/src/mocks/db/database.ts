@@ -46,6 +46,8 @@ export interface ParentRecord {
   topics: Topic[];
   facts: ParentFact[];
   agentMemory: AgentMemory;
+  /** The call started with "Call now" that is still going; see live-call.ts. */
+  liveCallId: string | null;
 }
 
 export interface MockDatabase {

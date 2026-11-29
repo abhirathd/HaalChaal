@@ -1,5 +1,6 @@
 import type { MedicineDose } from "@haalchaal/contracts";
 import { doseKey, requireParent, type MockDatabase, type ParentRecord } from "../db/database";
+import { advanceLiveCall } from "../db/live-call";
 import type { MockResolvers } from "./types";
 
 /** Today's doses from the medicine list, so editing a medicine on Settings shows up on Today. */
@@ -22,8 +23,9 @@ function todaysDoses(record: ParentRecord): MedicineDose[] {
 
 export function todayResolvers(db: MockDatabase) {
   return {
-    "today.get": ({ params }) => {
+    "today.get": ({ params }, context) => {
       const record = requireParent(db, params.parentId);
+      advanceLiveCall(record, context.now);
       return {
         ...record.today,
         medicines: todaysDoses(record),
