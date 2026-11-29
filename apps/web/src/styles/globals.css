@@ -152,6 +152,20 @@
   background-repeat: repeat;
 }
 
+/* Dashboard page changes cross-fade for 150 ms (React Router viewTransition on the nav). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 150ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -55,7 +55,7 @@ function NavItemLink({ item, badge }: { item: NavItem; badge?: number }) {
 
   return (
     <SidebarMenuItem {...(item.tour ? tourTarget(item.tour) : {})}>
-      <SidebarMenuButton render={<NavLink to={item.to} />} isActive={isActive}>
+      <SidebarMenuButton render={<NavLink to={item.to} viewTransition />} isActive={isActive}>
         <Icon aria-hidden />
         <span>{item.label}</span>
       </SidebarMenuButton>
