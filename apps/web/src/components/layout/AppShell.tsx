@@ -1,47 +1,118 @@
-import { NavLink, Outlet } from "react-router";
-import { cn } from "@/lib/utils";
+import {
+  BellIcon,
+  BookHeartIcon,
+  ChartLineIcon,
+  PackageIcon,
+  PhoneIcon,
+  SettingsIcon,
+  SunIcon,
+} from "lucide-react";
+import { NavLink, Outlet, useMatch } from "react-router";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuBadge,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  SidebarTrigger,
+} from "@/components/paceui/sidebar";
+import { useParentId } from "@/hooks/use-parent-id";
+import { useApiQuery } from "@/lib/api/hooks";
+import { TOUR_TARGETS, tourTarget, type TourTarget } from "@/lib/tour";
+import { AppTour } from "./AppTour";
 import { ParentSwitcher } from "./ParentSwitcher";
 import { ThemeToggle } from "./ThemeToggle";
 
-const NAV_ITEMS = [
-  { to: "today", label: "Today" },
-  { to: "trends", label: "Trends" },
-  { to: "alerts", label: "Alerts" },
-  { to: "orders", label: "Orders" },
-  { to: "memories", label: "Memories" },
-  { to: "calls", label: "Calls" },
-  { to: "settings", label: "Settings" },
-] as const;
+interface NavItem {
+  to: string;
+  label: string;
+  icon: typeof SunIcon;
+  tour?: TourTarget;
+}
 
-/** Dashboard frame: a left rail on desktop, a row of tabs on top on phones. */
-export function AppShell() {
+const NAV_ITEMS: NavItem[] = [
+  { to: "today", label: "Today", icon: SunIcon },
+  { to: "trends", label: "Trends", icon: ChartLineIcon },
+  { to: "alerts", label: "Alerts", icon: BellIcon, tour: TOUR_TARGETS.alerts },
+  { to: "orders", label: "Orders", icon: PackageIcon, tour: TOUR_TARGETS.orders },
+  { to: "memories", label: "Memories", icon: BookHeartIcon },
+  { to: "calls", label: "Calls", icon: PhoneIcon },
+  { to: "settings", label: "Settings", icon: SettingsIcon },
+];
+
+/** One sidebar link; active for its section and anything under it (calls/:callId). */
+function NavItemLink({ item, badge }: { item: NavItem; badge?: number }) {
+  const parentId = useParentId();
+  const isActive = useMatch(`/p/${parentId}/${item.to}/*`) !== null;
+  const Icon = item.icon;
+
   return (
-    <div className="mx-auto flex min-h-dvh max-w-6xl flex-col gap-8 px-5 py-6 md:flex-row md:gap-12 md:px-8 md:py-10">
-      <aside className="space-y-4 md:sticky md:top-10 md:h-fit md:w-52 md:shrink-0">
-        <p className="font-display text-2xl font-bold text-neel">HaalChaal</p>
-        <ParentSwitcher />
-        <nav aria-label="Main" className="flex gap-1 overflow-x-auto md:flex-col">
-          {NAV_ITEMS.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              className={({ isActive }) =>
-                cn(
-                  "rounded-md px-3 py-1.5 whitespace-nowrap text-ink-soft transition-colors hover:bg-paper hover:text-ink",
-                  isActive && "bg-paper font-medium text-ink shadow-[inset_3px_0_0_var(--neel)]",
-                )
-              }
-            >
-              {item.label}
-            </NavLink>
-          ))}
-        </nav>
-        <ThemeToggle />
-      </aside>
+    <SidebarMenuItem {...(item.tour ? tourTarget(item.tour) : {})}>
+      <SidebarMenuButton render={<NavLink to={item.to} />} isActive={isActive}>
+        <Icon aria-hidden />
+        <span>{item.label}</span>
+      </SidebarMenuButton>
+      {badge !== undefined && badge > 0 && (
+        <SidebarMenuBadge aria-label={`${badge} open`}>{badge}</SidebarMenuBadge>
+      )}
+    </SidebarMenuItem>
+  );
+}
 
-      <main className="min-w-0 flex-1">
-        <Outlet />
-      </main>
-    </div>
+/** Dashboard frame: a sidebar on desktop (a sheet on phones) with the parent, nav and theme. */
+export function AppShell() {
+  const parentId = useParentId();
+  const openAlerts = useApiQuery("alerts.list", {
+    params: { parentId },
+    query: { status: "open" },
+  });
+
+  return (
+    <SidebarProvider>
+      <Sidebar>
+        <SidebarHeader className="gap-3 p-4">
+          <p className="font-display text-2xl font-bold text-neel">HaalChaal</p>
+          <ParentSwitcher />
+        </SidebarHeader>
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupContent>
+              <nav aria-label="Main">
+                <SidebarMenu>
+                  {NAV_ITEMS.map((item) => (
+                    <NavItemLink
+                      key={item.to}
+                      item={item}
+                      badge={item.to === "alerts" ? openAlerts.data?.length : undefined}
+                    />
+                  ))}
+                </SidebarMenu>
+              </nav>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </SidebarContent>
+        <SidebarFooter className="p-4">
+          <ThemeToggle />
+        </SidebarFooter>
+      </Sidebar>
+
+      <SidebarInset className="bg-wall">
+        <header className="flex items-center gap-3 px-5 pt-4 md:hidden">
+          <SidebarTrigger aria-label="Open the menu" />
+          <p className="font-display text-xl font-bold text-neel">HaalChaal</p>
+        </header>
+        <main className="mx-auto w-full max-w-5xl min-w-0 flex-1 px-5 py-6 md:px-10 md:py-10">
+          <Outlet />
+        </main>
+      </SidebarInset>
+      <AppTour />
+    </SidebarProvider>
   );
 }
