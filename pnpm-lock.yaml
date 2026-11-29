@@ -90,6 +90,9 @@ importers:
       '@haalchaal/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@paper-design/shaders-react':
+        specifier: 0.0.82
+        version: 0.0.82(@types/react@19.3.3)(react@19.3.1)
       '@tanstack/react-query':
         specifier: 5.108.4
         version: 5.108.4(@types/react@19.3.3)(react@19.3.1)
@@ -785,6 +788,18 @@ packages:
 
   '@oxc-project/types@0.160.0':
     resolution: {integrity: sha512-gw4k9syEmnckbOgw2A2FU1TBDdX9hfwV9jEn/uio65pguPzwWiXQS3OIJDMEhv9m06tj9XiEe6RoD0YA+LgreA==}
+
+  '@paper-design/shaders-react@0.0.82':
+    resolution: {integrity: sha512-DSPvsCgqagN23sYJP4vB9UpKj0IM6Aq9DOulI8c6ByHdDD6mIKRCNN6tqHK1FDdzCEQNz0dstlRtcdImAWcqqQ==}
+    peerDependencies:
+      '@types/react': ^18 || ^19
+      react: ^18 || ^19
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+
+  '@paper-design/shaders@0.0.82':
+    resolution: {integrity: sha512-eCxYQrrCxRVc4KG8sLSQecsq8Ymstbaq/FqZjq/fhOa6UiR1ZZfdMO5IJpHmwL0GYmfzvZVQ4l8ZOLux0uLVdg==}
 
   '@radix-ui/number@1.1.3':
     resolution: {integrity: sha512-Road2bidD0uu/1BGDOWNdPI06g0lIRy6IF9GZcIrDK2KGItfor8IQwQa+yM2ERgHM1MmHxaxpTzk0/Jp42lNfA==}
@@ -4233,6 +4248,15 @@ snapshots:
   '@open-draft/until@3.0.1': {}
 
   '@oxc-project/types@0.160.0': {}
+
+  '@paper-design/shaders-react@0.0.82(@types/react@19.3.3)(react@19.3.1)':
+    dependencies:
+      '@paper-design/shaders': 0.0.82
+      react: 19.3.1
+    optionalDependencies:
+      '@types/react': 19.3.3
+
+  '@paper-design/shaders@0.0.82': {}
 
   '@radix-ui/number@1.1.3': {}
 
