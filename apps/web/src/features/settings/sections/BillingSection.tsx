@@ -7,8 +7,6 @@ import { SectionSkeleton } from "../components/SectionSkeleton";
 import { SettingsSection } from "../components/SettingsSection";
 import { minutesUsedPercent } from "../logic/billing";
 
-const ADDING_CREDIT_UNAVAILABLE = "Adding credit is not available yet. Please try again later.";
-
 /** The plan, this month's call minutes and the credit left. */
 export function BillingSection() {
   const query = useApiQuery("billing.get", {});
@@ -35,8 +33,7 @@ export function BillingSection() {
             locale="en-IN"
             contacts={[]}
             transactions={[]}
-            onSend={() => Promise.reject(new Error(ADDING_CREDIT_UNAVAILABLE))}
-            onRequest={() => Promise.reject(new Error(ADDING_CREDIT_UNAVAILABLE))}
+            showActions={false}
           />
           <dl className="space-y-4">
             <div>
