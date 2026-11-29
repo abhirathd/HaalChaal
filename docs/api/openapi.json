@@ -3711,6 +3711,20 @@
                               "text": {
                                 "type": "string"
                               },
+                              "language": {
+                                "type": "string",
+                                "enum": [
+                                  "hi",
+                                  "en",
+                                  "mr",
+                                  "gu",
+                                  "ta",
+                                  "kn",
+                                  "te",
+                                  "ml",
+                                  "bn"
+                                ]
+                              },
                               "offsetSeconds": {
                                 "type": "integer",
                                 "minimum": 0,
@@ -3720,6 +3734,7 @@
                             "required": [
                               "speaker",
                               "text",
+                              "language",
                               "offsetSeconds"
                             ],
                             "additionalProperties": false

@@ -27,6 +27,8 @@ export const TranscriptTurn = z.object({
   /** "assistant" is the helper; the dashboard shows the persona's name instead. */
   speaker: z.enum(["parent", "assistant"]),
   text: z.string(),
+  /** The language this turn was spoken in; calls often mix two. */
+  language: LanguageCode,
   /** Seconds from the start of the call. */
   offsetSeconds: z.int().nonnegative(),
 });
