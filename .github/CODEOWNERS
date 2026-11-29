@@ -1,15 +1,6 @@
-# Who reviews what. scripts/setup-github.sh fills in the usernames.
-# Format: <path> <@github-username>
-
-# web lane
-# /apps/web/      @WEB_OWNER
-# /docs/design/   @WEB_OWNER
-
-# api lane
-# /apps/api/      @API_OWNER
-
-# voice lane
-# /apps/voice/    @VOICE_OWNER
-
-# shared: every lane reviews contract changes
-# /packages/contracts/  @WEB_OWNER @API_OWNER @VOICE_OWNER
+# Who reviews what. Re-run scripts/setup-github.sh to change.
+/apps/web/              @Rishi-Saraf
+/docs/design/           @Rishi-Saraf
+/apps/api/              @ritwik-mukherjee
+/apps/voice/            @abhirathd
+/packages/contracts/    @Rishi-Saraf @ritwik-mukherjee @abhirathd
