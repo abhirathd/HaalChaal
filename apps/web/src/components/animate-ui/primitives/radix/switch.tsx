@@ -26,17 +26,24 @@ const [SwitchProvider, useSwitch] = getStrictContext<SwitchContextType>("SwitchC
 type SwitchProps = Omit<React.ComponentProps<typeof SwitchPrimitives.Root>, "asChild"> &
   HTMLMotionProps<"button">;
 
-function Switch(props: SwitchProps) {
+function Switch({ checked, defaultChecked, onCheckedChange, ...buttonProps }: SwitchProps) {
   const [isPressed, setIsPressed] = React.useState(false);
   const [isChecked, setIsChecked] = useControlledState({
-    value: props.checked,
-    defaultValue: props.defaultChecked,
-    onChange: props.onCheckedChange,
+    value: checked,
+    defaultValue: defaultChecked,
+    onChange: onCheckedChange,
   });
 
+  // The checked props go to Radix only; spreading them onto the <button> leaks unknown DOM props.
   return (
     <SwitchProvider value={{ isChecked, setIsChecked, isPressed, setIsPressed }}>
-      <SwitchPrimitives.Root {...props} onCheckedChange={setIsChecked} asChild>
+      <SwitchPrimitives.Root
+        {...buttonProps}
+        checked={checked}
+        defaultChecked={defaultChecked}
+        onCheckedChange={setIsChecked}
+        asChild
+      >
         <motion.button
           data-slot="switch"
           whileTap="tap"
@@ -44,7 +51,7 @@ function Switch(props: SwitchProps) {
           onTapStart={() => setIsPressed(true)}
           onTapCancel={() => setIsPressed(false)}
           onTap={() => setIsPressed(false)}
-          {...props}
+          {...buttonProps}
         />
       </SwitchPrimitives.Root>
     </SwitchProvider>

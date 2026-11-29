@@ -36,3 +36,13 @@ export function formatDuration(seconds: number): string {
   const rest = seconds % 60;
   return minutes === 0 ? `${rest} s` : `${minutes} min ${rest} s`;
 }
+
+const wholeRupeeFormatter = new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: "INR",
+  maximumFractionDigits: 0,
+});
+
+/** Integer paise to whole rupees for summaries: 4250 to "₹43", 200000 to "₹2,000". */
+export const formatWholeRupees = (paise: number) =>
+  wholeRupeeFormatter.format(Math.round(paise / 100));

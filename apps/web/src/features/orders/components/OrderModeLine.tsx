@@ -1,6 +1,6 @@
 import type { OrderSettings } from "@haalchaal/contracts";
 import { Link } from "react-router";
-import { describeOrderMode } from "../order-logic";
+import { describeOrderMode } from "@/lib/order-logic";
 
 interface OrderModeLineProps {
   settings: OrderSettings;

@@ -1,7 +1,7 @@
 // Restyled to HaalChaal tokens from the shadcn registries.
 "use client";
 
-import React, { type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
+import React, { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import {
   animate,
   motion,
@@ -50,6 +50,10 @@ export interface StatCardProps {
   format?: (n: number) => string;
   color?: string;
   animated?: boolean;
+  /** Fixed y-range [min, max] for the sparkline instead of fitting to the data; values are clamped into it */
+  domain?: [number, number];
+  /** Show the change chip next to the label (default true) */
+  showDelta?: boolean;
   className?: string;
 }
 
@@ -65,11 +69,12 @@ export function StatCard({
   format = defaultFormat,
   color = CHART_COLORS[0],
   animated = true,
+  domain,
+  showDelta = true,
   className = "",
 }: StatCardProps) {
   const reduce = useReducedMotion();
   const anim = animated && !reduce;
-  const uid = useId().replace(/:/g, "");
   const [boxRef, width] = useElementWidth<HTMLDivElement>(220);
   const svgRef = useRef<SVGSVGElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -85,19 +90,20 @@ export function StatCard({
     padX = 0,
     padT = 8,
     padB = 6;
-  const min = n ? Math.min(...trend) : 0;
-  const span = (n ? Math.max(...trend) : 1) - min || 1;
+  const min = domain ? domain[0] : n ? Math.min(...trend) : 0;
+  const span = (domain ? domain[1] : n ? Math.max(...trend) : 1) - min || 1;
   const stepX = n > 1 ? (width - padX * 2) / (n - 1) : 0;
   const pts = trend.map(
     (v, i) =>
-      [padX + i * stepX, padT + (1 - (v - min) / span) * (H - padT - padB)] as [number, number],
+      [padX + i * stepX, padT + (1 - clamp((v - min) / span, 0, 1)) * (H - padT - padB)] as [
+        number,
+        number,
+      ],
   );
   const line = monotonePath(pts);
-  const firstPt = pts[0] ?? [0, 0];
   const lastPt = pts[n - 1] ?? [0, 0];
   const firstTrend = trend[0] ?? 0;
   const lastTrend = trend[n - 1] ?? 0;
-  const area = n > 1 ? `${line}L${lastPt[0].toFixed(2)} ${H}L${firstPt[0].toFixed(2)} ${H}Z` : "";
 
   const pct =
     delta ??
@@ -173,33 +179,35 @@ export function StatCard({
       className={`group relative min-w-0 overflow-hidden rounded-xl bg-paper pt-4 text-ink transition-[box-shadow] duration-200 select-none ${ring} ${focus} [@media(hover:hover)]:hover:ring-ink/15 ${className}`}
     >
       <div className="flex items-start justify-between gap-3 px-4">
-        <p className={`truncate text-[12.5px] ${muted}`}>{label}</p>
-        <span
-          className={cx(
-            "inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] font-medium tabular-nums",
-            good === null && "bg-ink/[0.05] text-ink-soft",
-            good === true && "bg-tulsi/10 text-tulsi",
-            good === false && "bg-sindoor/10 text-sindoor",
-          )}
-        >
-          {rounded !== 0 && (
-            <svg
-              viewBox="0 0 10 10"
-              className={cx("h-2 w-2", rounded < 0 && "rotate-180")}
-              fill="currentColor"
-              aria-hidden
-            >
-              <path d="M5 1.5 9 7.5H1Z" />
-            </svg>
-          )}
-          {pctText(Math.abs(rounded))}
-        </span>
+        <p className={`truncate text-sm ${muted}`}>{label}</p>
+        {showDelta && (
+          <span
+            className={cx(
+              "inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] font-medium tabular-nums",
+              good === null && "bg-ink/[0.05] text-ink-soft",
+              good === true && "bg-tulsi/10 text-tulsi",
+              good === false && "bg-sindoor/10 text-sindoor",
+            )}
+          >
+            {rounded !== 0 && (
+              <svg
+                viewBox="0 0 10 10"
+                className={cx("h-2 w-2", rounded < 0 && "rotate-180")}
+                fill="currentColor"
+                aria-hidden
+              >
+                <path d="M5 1.5 9 7.5H1Z" />
+              </svg>
+            )}
+            {pctText(Math.abs(rounded))}
+          </span>
+        )}
       </div>
 
       <p className="mt-1.5 px-4 text-[28px] leading-none font-semibold tracking-[-0.035em] text-ink tabular-nums sm:text-[30px]">
         <motion.span>{text}</motion.span>
       </p>
-      <p className={`mt-1.5 truncate px-4 text-[12px] ${muted}`}>{sub}</p>
+      <p className={`mt-1.5 truncate px-4 text-sm ${muted}`}>{sub}</p>
 
       <div ref={boxRef} className="mt-3" style={{ height: H }}>
         {n > 1 && (
@@ -211,19 +219,6 @@ export function StatCard({
             aria-label={`${label} trend from ${format(firstTrend)} to ${format(lastTrend)}`}
             className="block overflow-visible"
           >
-            <defs>
-              <linearGradient id={`${uid}-g`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor={color} stopOpacity="0.28" />
-                <stop offset="1" stopColor={color} stopOpacity="0" />
-              </linearGradient>
-            </defs>
-            <motion.path
-              d={area}
-              fill={`url(#${uid}-g)`}
-              initial={anim ? { opacity: 0 } : false}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.8, delay: 0.5 }}
-            />
             <motion.path
               d={line}
               fill="none"

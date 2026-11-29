@@ -7,7 +7,7 @@ import { countDayStatuses, summariseDays } from "./dot-tracker-summary";
 const DAY_TONE_CLASS: Record<DotDay["status"], string> = {
   fine: "bg-tulsi",
   attention: "bg-haldi",
-  urgent: "bg-sindoor",
+  urgent: "bg-transparent ring-2 ring-sindoor ring-inset",
   none: "bg-line",
 };
 

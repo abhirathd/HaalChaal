@@ -4,8 +4,8 @@ import { Hourglass, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatRupees } from "@/lib/format";
-import { describeCountdown, describeItem, secondsUntil, sourceName } from "../order-logic";
-import { useNow } from "../use-now";
+import { describeCountdown, describeItem, secondsUntil, sourceName } from "@/lib/order-logic";
+import { useNow } from "@/hooks/use-now";
 import { ApproveWithoutHoldingDialog } from "./ApproveWithoutHoldingDialog";
 import { HoldToApproveButton } from "./HoldToApproveButton";
 

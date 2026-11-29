@@ -108,7 +108,7 @@ export function AppShell() {
           <SidebarTrigger aria-label="Open the menu" />
           <p className="font-display text-xl font-bold text-neel">HaalChaal</p>
         </header>
-        <main className="mx-auto w-full max-w-5xl min-w-0 flex-1 px-5 py-6 md:px-10 md:py-10">
+        <main className="mx-auto w-full max-w-[1280px] min-w-0 flex-1 px-5 py-5 md:px-10 md:py-10">
           <Outlet />
         </main>
       </SidebarInset>

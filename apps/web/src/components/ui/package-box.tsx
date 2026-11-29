@@ -74,8 +74,10 @@ export type PackageBoxProps = {
   symbols?: ReactNode | false;
   /** Packing tape across the top (default true) */
   tape?: boolean;
-  /** Caption button under the box (default true). Always present for screen readers */
+  /** Caption button under the box (default true). When false, no caption or button is rendered */
   hint?: boolean;
+  /** Purely visual use: hidden from assistive tech and inert, so nothing inside can be focused */
+  decorative?: boolean;
   openLabel?: string;
   closeLabel?: string;
   /** Keep the full height reserved while closed, so the page doesn't shift */
@@ -227,19 +229,15 @@ function Symbols() {
 
 const DEFAULT_SLIP: Required<PackageSlip> = {
   eyebrow: "Packing slip",
-  title: "Thank you, Ana.",
-  subtitle: "Your order is packed and on its way.",
-  reference: "№ 4821",
-  date: "Oct 15, 2026",
-  recipient: "Ana Rivera",
-  address: "24 Linden Street, Lisbon",
-  items: [
-    { name: "Oak desk lamp", qty: 1, price: "$89.00" },
-    { name: "Linen pouch", qty: 2, price: "$36.00" },
-    { name: "Dotted notebook", qty: 1, price: "$14.00" },
-  ],
-  total: "$139.00",
-  stamp: "Packed",
+  title: "Your order",
+  subtitle: "",
+  reference: "",
+  date: "",
+  recipient: "",
+  address: "",
+  items: [],
+  total: "",
+  stamp: "",
 };
 
 function Slip({ data }: { data: Required<PackageSlip> }) {
@@ -250,6 +248,7 @@ function Slip({ data }: { data: Required<PackageSlip> }) {
       style={{ borderColor: "color-mix(in srgb, var(--ink) 14%, transparent)" }}
     />
   );
+  const hasShipping = Boolean(data.recipient || data.address || data.date);
   return (
     <div className="flex h-full flex-col px-6 pt-6 pb-5">
       <div
@@ -263,25 +262,30 @@ function Slip({ data }: { data: Required<PackageSlip> }) {
       <h3 className="mt-4 font-display text-[22px] leading-[1.08] tracking-[-0.02em]">
         {data.title}
       </h3>
-      <p className="mt-1.5 text-[10.5px] leading-snug" style={soft}>
-        {data.subtitle}
-      </p>
+      {data.subtitle && (
+        <p className="mt-1.5 text-[10.5px] leading-snug" style={soft}>
+          {data.subtitle}
+        </p>
+      )}
 
-      {rule}
+      {hasShipping && (
+        <>
+          {rule}
+          <div className="grid grid-cols-[1fr_auto] gap-x-4 text-[10px] leading-snug">
+            <div>
+              <p style={soft}>Ship to</p>
+              <p className="mt-0.5 font-medium">{data.recipient}</p>
+              <p style={soft}>{data.address}</p>
+            </div>
+            <div className="text-right">
+              <p style={soft}>Date</p>
+              <p className="mt-0.5 font-medium tabular-nums">{data.date}</p>
+            </div>
+          </div>
+        </>
+      )}
 
-      <div className="grid grid-cols-[1fr_auto] gap-x-4 text-[10px] leading-snug">
-        <div>
-          <p style={soft}>Ship to</p>
-          <p className="mt-0.5 font-medium">{data.recipient}</p>
-          <p style={soft}>{data.address}</p>
-        </div>
-        <div className="text-right">
-          <p style={soft}>Date</p>
-          <p className="mt-0.5 font-medium tabular-nums">{data.date}</p>
-        </div>
-      </div>
-
-      {rule}
+      {data.items.length > 0 && rule}
 
       <ul className="space-y-1.5 text-[10.5px]">
         {data.items.map((it, i) => (
@@ -295,17 +299,19 @@ function Slip({ data }: { data: Required<PackageSlip> }) {
         ))}
       </ul>
 
-      <div
-        className="mt-3 flex items-baseline justify-between border-t pt-2.5"
-        style={{ borderColor: "color-mix(in srgb, var(--ink) 14%, transparent)" }}
-      >
-        <span className="text-[8.5px] font-medium tracking-[0.18em] uppercase" style={soft}>
-          Total
-        </span>
-        <span className="font-display text-[18px] leading-none tracking-[-0.02em] tabular-nums">
-          {data.total}
-        </span>
-      </div>
+      {data.total && (
+        <div
+          className="mt-3 flex items-baseline justify-between border-t pt-2.5"
+          style={{ borderColor: "color-mix(in srgb, var(--ink) 14%, transparent)" }}
+        >
+          <span className="text-[8.5px] font-medium tracking-[0.18em] uppercase" style={soft}>
+            Total
+          </span>
+          <span className="font-display text-[18px] leading-none tracking-[-0.02em] tabular-nums">
+            {data.total}
+          </span>
+        </div>
+      )}
 
       <div className="mt-auto flex items-end justify-between">
         <svg
@@ -421,6 +427,7 @@ export function PackageBox({
   symbols,
   tape = true,
   hint = true,
+  decorative = false,
   openLabel = "Click to open",
   closeLabel = "Close",
   reserveSpace = false,
@@ -535,7 +542,12 @@ export function PackageBox({
   const slipData = { ...DEFAULT_SLIP, ...slip };
 
   return (
-    <div className={`mx-auto w-full overflow-hidden ${className}`} style={{ maxWidth }}>
+    <div
+      className={`mx-auto w-full overflow-hidden ${className}`}
+      style={{ maxWidth }}
+      aria-hidden={decorative ? true : undefined}
+      inert={decorative}
+    >
       <div ref={wrapRef} className="relative w-full" style={{ ...theme, opacity: ready ? 1 : 0 }}>
         <motion.div className="relative w-full" style={{ height }}>
           {/* Stage: fixed design size, scaled to the container, anchored to the bottom */}
@@ -737,22 +749,19 @@ export function PackageBox({
         </motion.div>
       </div>
 
-      {/* Accessible, keyboard-friendly control (also the visible hint) */}
-      <div className="mt-1 flex justify-center">
-        <button
-          type="button"
-          onClick={toggle}
-          aria-expanded={isOpen}
-          aria-controls={paperId}
-          className={
-            hint
-              ? "inline-flex h-9 items-center rounded-full px-4 text-[12.5px] font-medium text-ink-soft transition-[color,background-color,transform] duration-150 outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97] [@media(hover:hover)]:hover:bg-ink/[0.04] [@media(hover:hover)]:hover:text-ink"
-              : "sr-only"
-          }
-        >
-          {isOpen ? closeLabel : openLabel}
-        </button>
-      </div>
+      {hint && (
+        <div className="mt-1 flex justify-center">
+          <button
+            type="button"
+            onClick={toggle}
+            aria-expanded={isOpen}
+            aria-controls={paperId}
+            className="inline-flex h-9 items-center rounded-full px-4 text-[12.5px] font-medium text-ink-soft transition-[color,background-color,transform] duration-150 outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97] [@media(hover:hover)]:hover:bg-ink/[0.04] [@media(hover:hover)]:hover:text-ink"
+          >
+            {isOpen ? closeLabel : openLabel}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

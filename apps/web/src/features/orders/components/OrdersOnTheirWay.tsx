@@ -2,7 +2,7 @@ import type { Order } from "@haalchaal/contracts";
 import { Check, Package, Truck } from "lucide-react";
 import { cn } from "cn";
 import { formatRupees } from "@/lib/format";
-import { describeItem, shipmentStageOf, shipmentStages, sourceName } from "../order-logic";
+import { describeItem, shipmentStageOf, shipmentStages, sourceName } from "@/lib/order-logic";
 
 interface OrdersOnTheirWayProps {
   orders: readonly Order[];

@@ -66,14 +66,14 @@ export function DotTrackerPercent({
           />
         </div>
         <div className="flex flex-col gap-1">
-          <p className="font-display text-5xl text-ink">
+          <div className="font-display text-5xl text-ink">
             {shouldReduceMotion ? (
               <span>{value}%</span>
             ) : (
               <AnimatedNumber value={value} suffix="%" className="font-display text-ink" />
             )}
-          </p>
-          <p className="text-lg text-ink">
+          </div>
+          <div className="text-lg text-ink">
             {shouldReduceMotion ? (
               metric.label
             ) : (
@@ -81,7 +81,7 @@ export function DotTrackerPercent({
                 {metric.label}
               </TextEffect>
             )}
-          </p>
+          </div>
           {metric.previous === null ? null : (
             <p className="text-sm text-ink-soft">
               vs {Math.round(metric.previous)}% {previousLabel}

@@ -5,7 +5,7 @@ import { DayBoardLane } from "./day-board-lane";
 import { buildDayLanes } from "./day-board-lanes";
 
 export interface DayBoardProps {
-  /** Today's doses; a dose with status "pending" sits under Due, every other status under Done. */
+  /** Today's doses; each card shows its status as a chip. */
   medicines: MedicineDose[];
   /** Meals reported today. Breakfast is morning, lunch and snacks afternoon, dinner evening. */
   meals: Meal[];
@@ -17,8 +17,8 @@ export interface DayBoardProps {
 }
 
 /**
- * Today at a glance in three lanes (Morning, Afternoon, Evening). Doses and meals are cards
- * that move from Due to Done with a layout animation when a call reports them.
+ * The day in three lanes (Morning, Afternoon, Evening). Each dose and meal is a card with its
+ * status as a chip; a card re-orders with a layout animation when a call changes its status.
  */
 export function DayBoard({ medicines, meals, aiName, addressAs, className }: DayBoardProps) {
   const lanes = buildDayLanes(medicines, meals);

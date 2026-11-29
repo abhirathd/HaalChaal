@@ -6,11 +6,11 @@ import { LoadError } from "@/components/states/LoadError";
 import { UndoToast } from "@/components/ui/undo-toast";
 import { useParentId } from "@/hooks/use-parent-id";
 import { useApiQuery } from "@/lib/api/hooks";
-import { newestFirst } from "./alert-presentation";
+import { newestFirst } from "@/lib/alert-presentation";
 import { AlertCard } from "./components/AlertCard";
 import { AlertsSkeleton } from "./components/AlertsSkeleton";
 import { ResolvedAlertList } from "./components/ResolvedAlertList";
-import { useUndoableResolve } from "./use-undoable-resolve";
+import { useUndoableResolve } from "@/hooks/use-undoable-resolve";
 
 /** Open alerts with the newest as the focal card, then a quiet list of resolved ones. */
 export function AlertsPage() {

@@ -1,6 +1,6 @@
 import type { Meal } from "@haalchaal/contracts";
 import { motion } from "motion/react";
-import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
 
 interface DayBoardMealCardProps {
   meal: Meal;
@@ -21,12 +21,14 @@ export function DayBoardMealCard({ meal, layoutId }: DayBoardMealCardProps) {
     <motion.li
       layout
       layoutId={layoutId}
-      className={cn(
-        "rounded-lg border border-l-4 border-line bg-paper p-3",
-        meal.dietFlag ? "border-l-haldi" : "border-l-line",
-      )}
+      className="rounded-[14px] border border-line bg-paper p-3"
     >
-      <p className="font-medium text-ink">{MEAL_NAMES[meal.meal]}</p>
+      <div className="flex min-w-0 items-center justify-between gap-2">
+        <p className="truncate font-medium whitespace-nowrap text-ink">{MEAL_NAMES[meal.meal]}</p>
+        <Badge variant={meal.dietFlag ? "attention" : "fine"} className="shrink-0 rounded-[10px]">
+          {meal.dietFlag ? "Diet note" : "Eaten"}
+        </Badge>
+      </div>
       {details ? <p className="text-sm text-ink-soft">{details}</p> : null}
       {meal.dietFlag ? <p className="text-sm font-medium text-haldi-ink">{meal.dietFlag}</p> : null}
     </motion.li>

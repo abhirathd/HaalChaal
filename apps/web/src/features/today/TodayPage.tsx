@@ -1,131 +1,177 @@
-import { useRef, useState } from "react";
-import { Link } from "react-router";
-import { toast } from "sonner";
-import { LoadError } from "@/components/states/LoadError";
-import { DayBoard } from "@/components/signature/DayBoard";
-import { Button } from "@/components/ui/button";
+import { useRef } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useParentId } from "@/hooks/use-parent-id";
-import { describeApiError } from "@/lib/api/error-message";
-import { useApiMutation, useApiQuery } from "@/lib/api/hooks";
-import { formatDate } from "@/lib/format";
-import { TOUR_TARGETS, tourTarget } from "@/lib/tour";
 import { CallStatusLine } from "./components/CallStatusLine";
+import { CallsThisMonth } from "./components/CallsThisMonth";
+import { FamilyNote } from "./components/FamilyNote";
+import { HerDayPanel } from "./components/HerDayPanel";
 import { LiveCallSheet } from "./components/LiveCallSheet";
-import { MoodNote } from "./components/MoodNote";
-import { SymptomSentences } from "./components/SymptomSentences";
+import { MoodPanel } from "./components/MoodPanel";
+import { NeedsYouLine } from "./components/NeedsYouLine";
+import { NeedsALook } from "./components/NeedsALook";
+import { RefillPanel } from "./components/RefillPanel";
+import { StatStrip } from "./components/StatStrip";
+import { StatusBar } from "./components/StatusBar";
+import { TodayDock } from "./components/TodayDock";
 import { TodayHeadline } from "./components/TodayHeadline";
-import { TodaySkeleton } from "./components/TodaySkeleton";
-import { useLiveCall } from "./use-live-call";
+import { PanelError } from "./components/TodayPanel";
+import { TodaysMemory } from "./components/TodaysMemory";
+import { useCallNow } from "./use-call-now";
+import { useTodayData } from "./use-today-data";
 
-/** Today: how the day is going, with the board of doses and meals and a way to call now. */
+/**
+ * Today, on a 12-column grid. On a laptop the first screen answers "Is she all right today?":
+ * status, headline, mood, the numbers and the start of her day. Phones get their own order.
+ */
 export function TodayPage() {
   const parentId = useParentId();
-  const request = { params: { parentId } };
-  const today = useApiQuery("today.get", request);
-  const parent = useApiQuery("parents.get", request);
-  const callNowButton = useRef<HTMLButtonElement>(null);
-  const [activeCallId, setActiveCallId] = useState<string | null>(null);
-  const [isSheetOpen, setIsSheetOpen] = useState(false);
-  const liveCall = useLiveCall(activeCallId);
-  const isActiveCallFinished = liveCall.isFinished;
-  const startCall = useApiMutation("calls.start", {
-    onSuccess: ({ callId }) => {
-      setActiveCallId(callId);
-      setIsSheetOpen(true);
-    },
-    onError: (error) => toast.error(describeApiError(error)),
-  });
-
-  if (today.isPending) return <TodaySkeleton />;
-  if (today.isError) {
-    return (
-      <LoadError
-        title="Today could not load"
-        error={today.error}
-        onRetry={() => void today.refetch()}
-      />
-    );
-  }
-
-  const snapshot = today.data;
-  const addressAs = parent.data?.addressAs ?? "your parent";
-  const aiName = parent.data?.persona.name ?? "Your helper";
-  const isFollowingCall = activeCallId !== null && !isActiveCallFinished;
-  const isCallInProgress = snapshot.call.status === "in_progress" && !isFollowingCall;
-
-  const closeSheet = () => {
-    setIsSheetOpen(false);
-    if (isActiveCallFinished) setActiveCallId(null);
-  };
-  const handleCallNow = () => {
-    if (isFollowingCall) setIsSheetOpen(true);
-    else startCall.mutate(request);
-  };
-  const buttonLabel = isFollowingCall
-    ? "Show the live call"
-    : startCall.isPending
-      ? "Starting the call"
-      : `Call ${addressAs} now`;
+  const data = useTodayData(parentId);
+  const call = useCallNow(parentId, data.addressAs);
+  const callButton = useRef<HTMLButtonElement>(null);
+  const { snapshot, today, trends, parent, calls } = data;
+  const retryToday = () => void today.refetch();
+  const retryTrends = () => void trends.refetch();
+  const isCallBusyElsewhere = snapshot?.call.status === "in_progress" && !call.activeCallId;
 
   return (
-    <article className="space-y-10">
-      <header className="space-y-4">
-        <p className="text-ink-soft">{formatDate(snapshot.date)}</p>
-        <TodayHeadline headline={snapshot.headline} />
-        <CallStatusLine call={snapshot.call} aiName={aiName} addressAs={addressAs} />
-        <Button
-          ref={callNowButton}
-          onClick={handleCallNow}
-          disabled={startCall.isPending || isCallInProgress}
-          className="min-h-11"
-          {...tourTarget(TOUR_TARGETS.callNow)}
-        >
-          {buttonLabel}
-        </Button>
+    <article className="mx-auto grid w-full max-w-[1200px] grid-cols-1 gap-x-6 gap-y-8 pb-24 md:grid-cols-12 md:gap-y-10 md:pb-0">
+      <div className="order-1 md:order-none md:col-span-12">
+        <StatusBar
+          date={snapshot?.date}
+          call={snapshot?.call}
+          liveCall={call.live.call.data}
+          elapsedSeconds={call.live.elapsedSeconds}
+          addressAs={data.addressAs}
+          buttonLabel={call.buttonLabel}
+          isButtonDisabled={call.isStarting || isCallBusyElsewhere}
+          callButtonRef={callButton}
+          onCallNow={call.callNow}
+          onListenIn={call.openSheet}
+        />
+      </div>
+
+      <header className="order-2 flex min-w-0 flex-col justify-center gap-3 md:order-none md:col-span-8">
+        {today.isError ? (
+          <PanelError error={today.error} onRetry={retryToday} />
+        ) : snapshot ? (
+          <>
+            <TodayHeadline headline={snapshot.headline} />
+            <CallStatusLine call={snapshot.call} aiName={data.aiName} addressAs={data.addressAs} />
+            <NeedsYouLine alerts={data.alerts.data} />
+          </>
+        ) : (
+          <div role="status" aria-busy="true" aria-label="Loading today" className="space-y-3">
+            <Skeleton className="h-10 w-full max-w-[28ch] rounded-[10px]" />
+            <Skeleton className="h-10 w-2/3 rounded-[10px]" />
+            <Skeleton className="h-5 w-1/2 rounded-[10px]" />
+          </div>
+        )}
       </header>
 
-      <div {...tourTarget(TOUR_TARGETS.dayBoard)}>
-        <DayBoard
-          medicines={snapshot.medicines}
-          meals={snapshot.meals}
-          aiName={aiName}
-          addressAs={addressAs}
+      <div className="order-8 md:order-none md:col-span-4">
+        <MoodPanel
+          mood={snapshot?.mood}
+          points={trends.data?.points}
+          isError={today.isError || trends.isError}
+          error={today.error ?? trends.error}
+          onRetry={today.isError ? retryToday : retryTrends}
         />
       </div>
 
-      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-        <MoodNote
-          mood={snapshot.mood}
-          familyMessage={snapshot.familyMessage}
-          addressAs={addressAs}
-          aiName={aiName}
+      <div className="order-3 min-w-0 md:order-none md:col-span-12">
+        <StatStrip
+          {...data.stats}
+          failures={{
+            medicines: today.isError
+              ? { error: today.error, onRetry: retryToday }
+              : trends.isError
+                ? { error: trends.error, onRetry: retryTrends }
+                : null,
+            calls: trends.isError ? { error: trends.error, onRetry: retryTrends } : null,
+            spend: data.orders.isError
+              ? { error: data.orders.error, onRetry: () => void data.orders.refetch() }
+              : null,
+          }}
         />
-        <div className="space-y-6">
-          <SymptomSentences symptoms={snapshot.symptoms} addressAs={addressAs} />
-          {snapshot.openAlertCount > 0 && (
-            <p>
-              <Link
-                to="../alerts"
-                relative="path"
-                className="inline-flex min-h-11 items-center font-medium text-neel underline underline-offset-4"
-              >
-                {snapshot.openAlertCount === 1
-                  ? "1 alert needs a look"
-                  : `${snapshot.openAlertCount} alerts need a look`}
-              </Link>
-            </p>
-          )}
-        </div>
       </div>
 
+      <div className="order-5 min-w-0 md:order-none md:col-span-8 md:h-full">
+        <HerDayPanel
+          entries={data.herDay}
+          isError={today.isError || calls.isError}
+          error={today.error ?? calls.error}
+          onRetry={today.isError ? retryToday : () => void calls.refetch()}
+        />
+      </div>
+
+      <div className="order-6 flex min-w-0 flex-col gap-6 md:order-none md:col-span-4">
+        <FamilyNote
+          message={snapshot?.familyMessage ?? null}
+          aiName={data.aiName}
+          addressAs={data.addressAs}
+          saidOn={data.saidOn}
+          whenDelivered={data.whenDelivered}
+        />
+        <TodaysMemory
+          stories={data.stories.data}
+          today={snapshot?.date}
+          isError={data.stories.isError}
+          error={data.stories.error}
+          onRetry={() => void data.stories.refetch()}
+        />
+      </div>
+
+      <div className="order-4 min-w-0 md:order-none md:col-span-7 md:h-full">
+        <NeedsALook
+          alerts={data.alerts.data}
+          isError={data.alerts.isError}
+          error={data.alerts.error}
+          onRetry={() => void data.alerts.refetch()}
+        />
+      </div>
+
+      <div className="order-7 min-w-0 md:order-none md:col-span-5">
+        <RefillPanel
+          orders={data.orders.data}
+          isError={data.orders.isError}
+          error={data.orders.error}
+          onRetry={() => void data.orders.refetch()}
+        />
+      </div>
+
+      <div className="order-9 min-w-0 md:order-none md:col-span-12">
+        <CallsThisMonth
+          points={trends.data?.points}
+          parent={parent.data}
+          isError={trends.isError}
+          error={trends.error}
+          onRetry={retryTrends}
+        />
+      </div>
+
+      <TodayDock
+        addressAs={data.addressAs}
+        hasOpenAlerts={(data.alerts.data?.length ?? 0) > 0}
+        alertTone={
+          data.alerts.data?.some((alert) => alert.severity === "urgent")
+            ? "urgent"
+            : data.alerts.data?.some((alert) => alert.severity === "high")
+              ? "attention"
+              : "neutral"
+        }
+        hasPendingOrder={
+          data.orders.data?.orders.some((order) => order.status === "pending") ?? false
+        }
+        onCallNow={call.callNow}
+      />
       <LiveCallSheet
-        isOpen={isSheetOpen}
-        callId={activeCallId}
-        live={liveCall}
-        aiName={aiName}
-        addressAs={addressAs}
-        onClose={closeSheet}
-        returnFocusTo={callNowButton}
+        isOpen={call.isSheetOpen}
+        callId={call.activeCallId}
+        live={call.live}
+        aiName={data.aiName}
+        addressAs={data.addressAs}
+        onClose={call.closeSheet}
+        returnFocusTo={callButton}
       />
     </article>
   );

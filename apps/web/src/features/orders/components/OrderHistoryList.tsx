@@ -1,6 +1,6 @@
 import type { Order } from "@haalchaal/contracts";
 import { formatRupees } from "@/lib/format";
-import { describeItem, formatShortDate, statusWord } from "../order-logic";
+import { describeItem, formatShortDate, statusWord } from "@/lib/order-logic";
 
 interface OrderHistoryListProps {
   orders: readonly Order[];

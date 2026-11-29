@@ -19,6 +19,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
+  /* Native controls and scrollbars follow the theme. */
+  color-scheme: light;
   --wall: #e6eee9;
   --paper: #fbfaf6;
   --ink: #1e2b2f;
@@ -60,6 +62,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   --wall: #121820;
   --paper: #1a222c;
   --ink: #e8ece6;

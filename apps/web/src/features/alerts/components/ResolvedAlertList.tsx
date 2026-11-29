@@ -1,6 +1,6 @@
 import type { Alert } from "@haalchaal/contracts";
 import { CheckCircle2 } from "lucide-react";
-import { formatMoment } from "../alert-presentation";
+import { formatMoment } from "@/lib/alert-presentation";
 
 interface ResolvedAlertListProps {
   alerts: readonly Alert[];

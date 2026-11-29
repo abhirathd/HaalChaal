@@ -4,7 +4,7 @@ import { motion } from "motion/react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "cn";
-import { formatMoment, presentSeverity } from "../alert-presentation";
+import { formatMoment, presentSeverity } from "@/lib/alert-presentation";
 
 interface AlertCardProps {
   alert: Alert;

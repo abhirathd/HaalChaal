@@ -13,7 +13,7 @@ import { OrdersOnTheirWay } from "./components/OrdersOnTheirWay";
 import { OrdersSkeleton } from "./components/OrdersSkeleton";
 import { PendingOrderCard } from "./components/PendingOrderCard";
 import { SpendMeter } from "./components/SpendMeter";
-import { sortOrders } from "./order-logic";
+import { sortOrders } from "@/lib/order-logic";
 
 const decisionMessages = {
   approve: "Order approved",
