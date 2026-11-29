@@ -6,6 +6,7 @@ import {
   type RequestOf,
   type ResponseOf,
 } from "@haalchaal/contracts";
+import { getSessionToken } from "../session";
 import { apiConfig } from "./config";
 
 /** Thrown for any non-2xx response, carrying the contract's error code. */
@@ -40,6 +41,14 @@ function toSearch(query: object | undefined): string {
   return text ? `?${text}` : "";
 }
 
+function requestHeaders(hasBody: boolean): Record<string, string> {
+  const headers: Record<string, string> = {};
+  if (hasBody) headers["Content-Type"] = "application/json";
+  const token = getSessionToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
+  return headers;
+}
+
 /**
  * Calls one endpoint from the contract. Inputs and outputs are typed from the registry,
  * so a wrong param or a misspelt field fails at compile time, not in the demo.
@@ -56,7 +65,7 @@ export async function apiRequest<Id extends EndpointId>(
   try {
     response = await fetch(url, {
       method: endpoint.method,
-      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+      headers: requestHeaders(body !== undefined),
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
