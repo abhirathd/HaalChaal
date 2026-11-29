@@ -1,20 +1,24 @@
 import { ArrowLeft, BookOpen } from "lucide-react";
 import { useReducedMotion } from "motion/react";
 import { Link, useParams } from "react-router";
+import { PageGrid } from "@/components/layout/PageGrid";
+import { PanelError, PanelSkeleton } from "@/components/layout/Panel";
 import { EmptyState } from "@/components/states/EmptyState";
-import { LoadError } from "@/components/states/LoadError";
-import { Skeleton } from "@/components/ui/skeleton";
 import { TextEffect } from "@/components/ui/text-effect";
 import { useParentId } from "@/hooks/use-parent-id";
 import { useApiQuery } from "@/lib/api/hooks";
 import { formatDate } from "@/lib/format";
 import { StoryTags } from "./components/StoryTags";
 
+const STORY_TEXT_CLASS = "font-display text-[1.25rem] leading-[1.8] md:text-[1.375rem]";
+const PAPER_CLASS =
+  "min-w-0 rounded-[20px] border border-line bg-paper paper-grain p-5 md:col-span-8 md:col-start-3 md:p-10";
+
 const BackToMemories = () => (
   <Link
     to=".."
     relative="path"
-    className="inline-flex min-h-11 items-center gap-2 text-neel underline-offset-4 hover:underline"
+    className="inline-flex min-h-11 items-center gap-2 rounded-[10px] text-neel underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
   >
     <ArrowLeft aria-hidden className="size-4" />
     All memories
@@ -30,19 +34,20 @@ export function StoryPage() {
 
   if (stories.isPending) {
     return (
-      <div role="status" aria-busy="true" aria-label="Loading story" className="space-y-4">
-        <Skeleton className="h-6 w-32" />
-        <Skeleton className="h-64 w-full max-w-3xl" />
-      </div>
+      <PageGrid>
+        <div className={PAPER_CLASS}>
+          <PanelSkeleton lines={6} label="Loading story" />
+        </div>
+      </PageGrid>
     );
   }
   if (stories.isError) {
     return (
-      <LoadError
-        title="This story could not load"
-        error={stories.error}
-        onRetry={() => void stories.refetch()}
-      />
+      <PageGrid>
+        <div className={PAPER_CLASS}>
+          <PanelError error={stories.error} onRetry={() => void stories.refetch()} />
+        </div>
+      </PageGrid>
     );
   }
 
@@ -61,32 +66,33 @@ export function StoryPage() {
   const told = formatDate(story.createdAt.slice(0, 10));
 
   return (
-    <div className="space-y-4">
-      <BackToMemories />
-      <article className="mx-auto max-w-3xl space-y-8 rounded-xl border border-line bg-paper paper-grain p-6 sm:p-10">
+    <PageGrid>
+      <div className="md:col-span-8 md:col-start-3">
+        <BackToMemories />
+      </div>
+      <article className={`${PAPER_CLASS} space-y-8`}>
         <header className="space-y-2">
-          <h1 className="font-display text-3xl leading-tight font-bold">{story.topic}</h1>
+          <h1 className="font-display text-[1.6rem] leading-tight font-bold md:text-[2rem]">
+            {story.topic}
+          </h1>
           <p className="text-ink-soft">
             {story.year ? `About ${story.year}. ` : ""}Told on {told}.
           </p>
         </header>
-        {prefersReducedMotion ? (
-          <p className="font-display text-xl leading-relaxed">{story.text}</p>
-        ) : (
-          <TextEffect
-            per="word"
-            preset="fade"
-            as="p"
-            className="font-display text-xl leading-relaxed"
-          >
-            {story.text}
-          </TextEffect>
-        )}
-        <div className="grid gap-6 sm:grid-cols-2">
+        <div className="max-w-[62ch]">
+          {prefersReducedMotion ? (
+            <p className={STORY_TEXT_CLASS}>{story.text}</p>
+          ) : (
+            <TextEffect per="word" preset="fade" as="p" className={STORY_TEXT_CLASS}>
+              {story.text}
+            </TextEffect>
+          )}
+        </div>
+        <div className="space-y-3">
           <StoryTags title="People" items={story.people} />
           <StoryTags title="Places" items={story.places} />
         </div>
       </article>
-    </div>
+    </PageGrid>
   );
 }

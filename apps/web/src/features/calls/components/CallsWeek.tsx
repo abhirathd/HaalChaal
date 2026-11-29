@@ -1,5 +1,6 @@
 import type { CallSummary } from "@haalchaal/contracts";
 import { useMemo } from "react";
+import { Panel } from "@/components/layout/Panel";
 import { SchedulePlanner } from "@/components/ui/schedule-planner";
 import { callsToWeekTasks, indiaDate } from "../lib/week-tasks";
 
@@ -13,17 +14,14 @@ export function CallsWeek({ calls }: CallsWeekProps) {
   const tasks = useMemo(() => callsToWeekTasks(calls, now), [calls, now]);
 
   return (
-    <section aria-labelledby="calls-week-heading" className="space-y-3">
-      <h2 id="calls-week-heading" className="text-xl font-bold">
-        This week
-      </h2>
-      <p className="text-sm text-ink-soft">Green blocks were answered, red were missed.</p>
+    <Panel title="This week">
+      <p className="mb-4 text-sm text-ink-soft">Green blocks were answered, red were missed.</p>
       <SchedulePlanner
         tasks={tasks}
         initialDate={indiaDate(now)}
         initialView="week"
         syncLabel="Up to date"
       />
-    </section>
+    </Panel>
   );
 }

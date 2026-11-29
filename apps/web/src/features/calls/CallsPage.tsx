@@ -1,7 +1,8 @@
 import { Phone } from "lucide-react";
+import { PageGrid } from "@/components/layout/PageGrid";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { Panel, PanelError } from "@/components/layout/Panel";
 import { EmptyState } from "@/components/states/EmptyState";
-import { LoadError } from "@/components/states/LoadError";
 import { useParentId } from "@/hooks/use-parent-id";
 import { useApiQuery } from "@/lib/api/hooks";
 import { CallLogRow } from "./components/CallLogRow";
@@ -18,11 +19,14 @@ export function CallsPage() {
   if (calls.isPending) return <CallsSkeleton />;
   if (calls.isError) {
     return (
-      <LoadError
-        title="Calls could not load"
-        error={calls.error}
-        onRetry={() => void calls.refetch()}
-      />
+      <>
+        <PageHeader title="Calls" />
+        <PageGrid>
+          <Panel title="All calls" className="md:col-span-12">
+            <PanelError error={calls.error} onRetry={() => void calls.refetch()} />
+          </Panel>
+        </PageGrid>
+      </>
     );
   }
 
@@ -47,19 +51,18 @@ export function CallsPage() {
         title="Calls"
         description={`Open a call to read what ${parent.data?.addressAs ?? "she"} and ${personaName} talked about.`}
       />
-      <div className="space-y-10">
-        <CallsWeek calls={calls.data} />
-        <section aria-labelledby="call-log-heading" className="space-y-3">
-          <h2 id="call-log-heading" className="text-xl font-bold">
-            All calls
-          </h2>
+      <PageGrid>
+        <div className="min-w-0 md:col-span-12">
+          <CallsWeek calls={calls.data} />
+        </div>
+        <Panel title="All calls" className="md:col-span-12">
           <ul className="space-y-3">
             {calls.data.map((call) => (
               <CallLogRow key={call.id} call={call} />
             ))}
           </ul>
-        </section>
-      </div>
+        </Panel>
+      </PageGrid>
     </>
   );
 }

@@ -1,9 +1,10 @@
 import { BookOpen } from "lucide-react";
 import { useMemo, useState } from "react";
+import { PageGrid } from "@/components/layout/PageGrid";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { Panel, PanelError } from "@/components/layout/Panel";
 import { StoryTileGrid } from "@/components/signature/StoryTileGrid";
 import { EmptyState } from "@/components/states/EmptyState";
-import { LoadError } from "@/components/states/LoadError";
 import { Button } from "@/components/ui/button";
 import { useParentId } from "@/hooks/use-parent-id";
 import { useApiQuery } from "@/lib/api/hooks";
@@ -26,22 +27,26 @@ export function MemoriesPage() {
     [allStories, query, topic],
   );
 
-  if (stories.isPending) return <MemoriesSkeleton />;
-  if (stories.isError) {
-    return (
-      <LoadError
-        title="Memories could not load"
-        error={stories.error}
-        onRetry={() => void stories.refetch()}
-      />
-    );
-  }
-
   const personaName = parent.data?.persona.name ?? "Maya";
+  const addressAs = parent.data?.addressAs ?? "she";
   const clearFilters = () => {
     setQuery("");
     setTopic(ALL_TOPICS);
   };
+
+  if (stories.isPending) return <MemoriesSkeleton />;
+  if (stories.isError) {
+    return (
+      <>
+        <PageHeader title="Memories" />
+        <PageGrid>
+          <Panel title="Her stories" className="md:col-span-12">
+            <PanelError error={stories.error} onRetry={() => void stories.refetch()} />
+          </Panel>
+        </PageGrid>
+      </>
+    );
+  }
 
   if (stories.data.length === 0) {
     return (
@@ -60,34 +65,38 @@ export function MemoriesPage() {
     <>
       <PageHeader
         title="Memories"
-        description={`Stories ${parent.data?.addressAs ?? "she"} has told ${personaName} on calls.`}
+        description={`Stories ${addressAs} has told ${personaName} on calls.`}
       />
-      <div className="space-y-6">
-        <StoryFilters
-          query={query}
-          onQueryChange={setQuery}
-          topic={topic}
-          onTopicChange={setTopic}
-          topics={topicsOf(stories.data)}
-        />
-        <p aria-live="polite" className="text-ink-soft">
-          {matches.length === 1 ? "1 story" : `${matches.length} stories`}
-        </p>
-        {matches.length === 0 ? (
-          <div className="flex flex-wrap items-center gap-3">
-            <p>No story matches that search.</p>
-            <Button variant="outline" onClick={clearFilters}>
-              Clear filters
-            </Button>
-          </div>
-        ) : (
-          <StoryTileGrid
-            stories={matches}
-            storyHref={(story) => story.id}
-            className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+      <PageGrid>
+        <Panel title="Find a story" className="md:col-span-12">
+          <StoryFilters
+            query={query}
+            onQueryChange={setQuery}
+            topic={topic}
+            onTopicChange={setTopic}
+            topics={topicsOf(stories.data)}
           />
-        )}
-      </div>
+          <p aria-live="polite" className="mt-4 text-ink-soft">
+            {matches.length === 1 ? "1 story" : `${matches.length} stories`}
+          </p>
+        </Panel>
+        <div className="min-w-0 md:col-span-12">
+          {matches.length === 0 ? (
+            <div className="flex flex-wrap items-center gap-3 rounded-[14px] border border-dashed border-line p-6">
+              <p>No story matches that search.</p>
+              <Button variant="outline" className="min-h-11 rounded-[10px]" onClick={clearFilters}>
+                Clear filters
+              </Button>
+            </div>
+          ) : (
+            <StoryTileGrid
+              stories={matches}
+              storyHref={(story) => story.id}
+              className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+            />
+          )}
+        </div>
+      </PageGrid>
     </>
   );
 }

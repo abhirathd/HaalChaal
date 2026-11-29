@@ -16,7 +16,7 @@ export function CallLogRow({ call }: CallLogRowProps) {
     <li>
       <Link
         to={call.id}
-        className="block min-h-11 space-y-1 rounded-lg border border-line bg-paper px-4 py-3 hover:border-neel focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        className="block min-h-11 space-y-1 rounded-[14px] border border-line bg-paper px-4 py-3 hover:border-neel focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <p className="font-semibold">
@@ -32,7 +32,7 @@ export function CallLogRow({ call }: CallLogRowProps) {
           {call.durationSeconds > 0 && `, ${formatDuration(call.durationSeconds)}`}
           {call.languages.length > 0 && `, ${call.languages.map(languageName).join(" and ")}`}
         </p>
-        {call.summary && <p className="line-clamp-1">{call.summary}</p>}
+        {call.summary && <p className="line-clamp-2">{call.summary}</p>}
       </Link>
     </li>
   );

@@ -1,5 +1,6 @@
 import type { TranscriptTurn } from "@haalchaal/contracts";
 import { Link } from "react-router";
+import { Panel } from "@/components/layout/Panel";
 import { TranscriptTurnItem } from "./TranscriptTurnItem";
 
 interface TranscriptViewProps {
@@ -12,10 +13,7 @@ interface TranscriptViewProps {
 /** The call as a conversation, or a plain line saying why there is none to show. */
 export function TranscriptView({ transcript, personaName, addressAs }: TranscriptViewProps) {
   return (
-    <section aria-labelledby="transcript-heading" className="space-y-4">
-      <h2 id="transcript-heading" className="text-xl font-bold">
-        What was said
-      </h2>
+    <Panel title="What was said">
       {transcript === null ? (
         <p className="text-ink-soft">
           Transcripts are turned off in Settings.{" "}
@@ -30,7 +28,7 @@ export function TranscriptView({ transcript, personaName, addressAs }: Transcrip
       ) : transcript.length === 0 ? (
         <p className="text-ink-soft">She did not pick up, so there is nothing to show.</p>
       ) : (
-        <ol className="space-y-3">
+        <ol className="space-y-4">
           {transcript.map((turn) => (
             <TranscriptTurnItem
               key={`${turn.offsetSeconds}-${turn.speaker}`}
@@ -40,6 +38,6 @@ export function TranscriptView({ transcript, personaName, addressAs }: Transcrip
           ))}
         </ol>
       )}
-    </section>
+    </Panel>
   );
 }

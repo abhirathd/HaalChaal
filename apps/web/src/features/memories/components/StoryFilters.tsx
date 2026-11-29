@@ -35,13 +35,13 @@ export function StoryFilters({
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
           placeholder="A name, a place or a word"
-          className="h-11"
+          className="h-11 rounded-[10px]"
         />
       </div>
       <div className="w-full max-w-60 space-y-1.5">
         <Label htmlFor="story-topic">Topic</Label>
         <Select value={topic} onValueChange={onTopicChange}>
-          <SelectTrigger id="story-topic" className="h-11 w-full">
+          <SelectTrigger id="story-topic" className="h-11 w-full rounded-[10px]">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

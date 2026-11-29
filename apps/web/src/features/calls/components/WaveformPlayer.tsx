@@ -32,7 +32,7 @@ export function WaveformPlayer({ callId, recordingUrl }: WaveformPlayerProps) {
   return (
     <section
       aria-label="Recording"
-      className="flex flex-wrap items-center gap-4 rounded-xl border border-line bg-paper p-4"
+      className="flex flex-wrap items-center gap-4 rounded-[20px] border border-line bg-paper p-5 md:p-6"
     >
       <Button
         onClick={togglePlayback}
