@@ -29,13 +29,13 @@ export function ScaleFigure({
 
   return (
     <div ref={ref} className={cn("flex flex-col gap-1", className)}>
-      <p className={cn("font-display font-bold text-neel", numberClassName)}>
+      <div className={cn("font-display font-bold text-neel", numberClassName)}>
         <span className="sr-only">{readable}</span>
         <span aria-hidden="true" className="inline-flex items-baseline gap-2">
           <AnimatedNumber value={shown} decimals={decimals} className="text-neel" />
           <span className="text-[0.45em]">{unit}</span>
         </span>
-      </p>
+      </div>
       <p className="max-w-[28ch] text-ink-soft">{description}</p>
     </div>
   );
