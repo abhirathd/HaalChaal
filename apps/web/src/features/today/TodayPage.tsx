@@ -14,7 +14,7 @@ import { StatStrip } from "./components/StatStrip";
 import { StatusBar } from "./components/StatusBar";
 import { TodayDock } from "./components/TodayDock";
 import { TodayHeadline } from "./components/TodayHeadline";
-import { PanelError } from "./components/TodayPanel";
+import { PanelError } from "@/components/layout/Panel";
 import { TodaysMemory } from "./components/TodaysMemory";
 import { useCallNow } from "./use-call-now";
 import { useTodayData } from "./use-today-data";

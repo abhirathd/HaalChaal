@@ -9,7 +9,7 @@ import { describeApiError } from "@/lib/api/error-message";
 import { useApiMutation } from "@/lib/api/hooks";
 import { formatWholeRupees } from "@/lib/format";
 import { describeCountdown, describeItem, secondsUntil } from "@/lib/order-logic";
-import { PanelError, PanelSkeleton, TodayPanel } from "./TodayPanel";
+import { PanelError, PanelSkeleton, Panel } from "@/components/layout/Panel";
 
 const STAGES = ["Waiting for you", "Packed", "On the way"] as const;
 const stageIndex = (status: Order["status"]) =>
@@ -89,7 +89,7 @@ export function RefillPanel({ orders, isError, error, onRetry }: RefillPanelProp
   const spend = orders?.weeklySpend;
 
   return (
-    <TodayPanel title="Refill" className="h-full">
+    <Panel title="Refill" className="h-full">
       {isError ? (
         <PanelError error={error} onRetry={onRetry} />
       ) : !orders || !spend ? (
@@ -151,6 +151,6 @@ export function RefillPanel({ orders, isError, error, onRetry }: RefillPanelProp
           </div>
         </div>
       )}
-    </TodayPanel>
+    </Panel>
   );
 }

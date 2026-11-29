@@ -1,7 +1,7 @@
 import type { Mood, TrendPoint } from "@haalchaal/contracts";
 import { InteractiveAreaChart } from "@/components/ui/interactive-area-chart";
 import { formatDate } from "@/lib/format";
-import { PanelError, PanelSkeleton, TodayPanel } from "./TodayPanel";
+import { PanelError, PanelSkeleton, Panel } from "@/components/layout/Panel";
 
 const MOOD_WORDS = ["", "Low", "Quiet", "Steady", "Good", "Cheerful"];
 const moodWord = (score: number) => MOOD_WORDS[Math.round(score)] ?? "";
@@ -26,7 +26,7 @@ export function MoodPanel({ mood, points, isError, error, onRetry }: MoodPanelPr
     );
 
   return (
-    <TodayPanel title="Mood" className="h-full">
+    <Panel title="Mood" className="h-full">
       {isError ? (
         <PanelError error={error} onRetry={onRetry} />
       ) : !mood || !points ? (
@@ -52,6 +52,6 @@ export function MoodPanel({ mood, points, isError, error, onRetry }: MoodPanelPr
           <p className="text-sm text-ink-soft">A trend, not a diagnosis.</p>
         </div>
       )}
-    </TodayPanel>
+    </Panel>
   );
 }

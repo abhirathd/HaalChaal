@@ -1,7 +1,7 @@
 import { StatCard } from "@/components/ui/stat-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { TodayStat } from "../today-stats";
-import { PanelError } from "./TodayPanel";
+import { PanelError } from "@/components/layout/Panel";
 
 const TONE_COLOR: Record<TodayStat["tone"], string> = {
   tulsi: "var(--tulsi)",

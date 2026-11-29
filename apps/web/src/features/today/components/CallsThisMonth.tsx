@@ -2,7 +2,7 @@ import type { Parent, TrendPoint } from "@haalchaal/contracts";
 import { DotTracker, type DotDay } from "@/components/signature/DotTracker";
 import { AvatarStack } from "@/components/ui/avatar-stack";
 import { formatDate } from "@/lib/format";
-import { PanelError, PanelSkeleton, TodayPanel } from "./TodayPanel";
+import { PanelError, PanelSkeleton, Panel } from "@/components/layout/Panel";
 
 const shortDay = (isoDate: string) => formatDate(isoDate).split(", ").at(-1) ?? isoDate;
 
@@ -54,7 +54,7 @@ export function CallsThisMonth({ points, parent, isError, error, onRetry }: Call
     : [];
 
   return (
-    <TodayPanel title="Calls this month">
+    <Panel title="Calls this month">
       {isError ? (
         <PanelError error={error} onRetry={onRetry} />
       ) : !points ? (
@@ -88,6 +88,6 @@ export function CallsThisMonth({ points, parent, isError, error, onRetry }: Call
           )}
         </div>
       )}
-    </TodayPanel>
+    </Panel>
   );
 }

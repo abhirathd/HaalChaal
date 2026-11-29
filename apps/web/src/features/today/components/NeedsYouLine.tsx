@@ -18,7 +18,7 @@ export function NeedsYouLine({ alerts }: { alerts: Alert[] | undefined }) {
     <p className="flex items-start gap-2 text-haldi-ink">
       <AlertTriangleIcon aria-hidden className="mt-1 size-4 shrink-0" />
       <span>
-        <a href="#today-needs-a-look" className="font-medium underline underline-offset-4">
+        <a href="#panel-needs-a-look" className="font-medium underline underline-offset-4">
           {count}
         </a>
         : {alerts.map((alert) => alert.title).join("; ")}.

@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { InteractiveTimeline, type TimelineItem } from "@/components/ui/interactive-timeline";
 import { TOUR_TARGETS, tourTarget } from "@/lib/tour";
 import type { HerDayEntry } from "../her-day";
-import { PanelError, PanelSkeleton, TodayPanel } from "./TodayPanel";
+import { PanelError, PanelSkeleton, Panel } from "@/components/layout/Panel";
 
 function toTimelineItem(entry: HerDayEntry): TimelineItem {
   return {
@@ -40,7 +40,7 @@ interface HerDayPanelProps {
 export function HerDayPanel({ entries, isError, error, onRetry }: HerDayPanelProps) {
   return (
     <div {...tourTarget(TOUR_TARGETS.dayBoard)} className="h-full">
-      <TodayPanel title="Her day" className="h-full">
+      <Panel title="Her day" className="h-full">
         {isError ? (
           <PanelError error={error} onRetry={onRetry} />
         ) : !entries ? (
@@ -54,7 +54,7 @@ export function HerDayPanel({ entries, isError, error, onRetry }: HerDayPanelPro
             className="rounded-none border-0 bg-transparent p-0"
           />
         )}
-      </TodayPanel>
+      </Panel>
     </div>
   );
 }

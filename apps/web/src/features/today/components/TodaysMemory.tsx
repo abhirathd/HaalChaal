@@ -3,7 +3,7 @@ import { StoryCards } from "@/components/ui/story-card";
 import { useParentId } from "@/hooks/use-parent-id";
 import { useTheme } from "@/hooks/use-theme";
 import { formatDate } from "@/lib/format";
-import { PanelError, PanelSkeleton, TodayPanel } from "./TodayPanel";
+import { PanelError, PanelSkeleton, Panel } from "@/components/layout/Panel";
 
 /**
  * A block-print stripe as an image URL. Story cards need an image, and a data URL cannot read
@@ -35,10 +35,7 @@ export function TodaysMemory({ stories, today, isError, error, onRetry }: Todays
   const isToday = newest !== undefined && newest.createdAt.slice(0, 10) === today;
 
   return (
-    <TodayPanel
-      title={isToday ? "Today's memory" : "A recent memory"}
-      className="flex flex-1 flex-col"
-    >
+    <Panel title={isToday ? "Today's memory" : "A recent memory"} className="flex flex-1 flex-col">
       {isError ? (
         <PanelError error={error} onRetry={onRetry} />
       ) : !stories ? (
@@ -67,6 +64,6 @@ export function TodaysMemory({ stories, today, isError, error, onRetry }: Todays
           ]}
         />
       )}
-    </TodayPanel>
+    </Panel>
   );
 }

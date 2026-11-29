@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { UndoToast } from "@/components/ui/undo-toast";
 import { useUndoableResolve } from "@/hooks/use-undoable-resolve";
 import { formatMoment, newestFirst, presentSeverity } from "@/lib/alert-presentation";
-import { PanelError, PanelSkeleton, TodayPanel } from "./TodayPanel";
+import { PanelError, PanelSkeleton, Panel } from "@/components/layout/Panel";
 
 const TONE: Record<Alert["severity"], StackNotification["tone"]> = {
   urgent: "urgent",
@@ -48,7 +48,7 @@ export function NeedsALook({ alerts, isError, error, onRetry }: NeedsALookProps)
   });
 
   return (
-    <TodayPanel
+    <Panel
       className="h-full"
       title="Needs a look"
       action={
@@ -88,6 +88,6 @@ export function NeedsALook({ alerts, isError, error, onRetry }: NeedsALookProps)
           onDismiss={closeToast}
         />
       )}
-    </TodayPanel>
+    </Panel>
   );
 }

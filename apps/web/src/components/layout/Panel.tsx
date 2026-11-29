@@ -4,7 +4,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { describeApiError } from "@/lib/api/error-message";
 import { cn } from "@/lib/utils";
 
-interface TodayPanelProps {
+interface PanelProps {
   title: string;
   /** Small link or button at the right of the title, e.g. "See all". */
   action?: ReactNode;
@@ -12,9 +12,12 @@ interface TodayPanelProps {
   className?: string;
 }
 
-/** A large panel on Today: 20px radius, 20/24px padding, title in Martel. */
-export function TodayPanel({ title, action, children, className }: TodayPanelProps) {
-  const headingId = `today-${title.toLowerCase().replace(/\W+/g, "-")}`;
+/**
+ * A large panel, as on Today: 20px radius, 20/24px padding, title in Martel. Its heading gets
+ * the id "panel-<title>" so other parts of the page can link to it.
+ */
+export function Panel({ title, action, children, className }: PanelProps) {
+  const headingId = `panel-${title.toLowerCase().replace(/\W+/g, "-")}`;
   return (
     <section
       aria-labelledby={headingId}

@@ -13,7 +13,7 @@ export function PageHeader({ title, description, actions }: PageHeaderProps) {
   return (
     <header className="mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
       <div className="max-w-prose space-y-2">
-        <h1 className="text-3xl leading-tight font-bold">{title}</h1>
+        <h1 className="text-[1.6rem] leading-tight font-bold md:text-[2rem]">{title}</h1>
         {description && <p className="text-ink-soft">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
