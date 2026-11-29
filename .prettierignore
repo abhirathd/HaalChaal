@@ -1,0 +1,6 @@
+dist
+coverage
+pnpm-lock.yaml
+apps/web/public/mockServiceWorker.js
+docs/spec/HAALCHAAL_SPEC.md
+docs/api/openapi.json

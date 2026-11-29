@@ -1,0 +1,23 @@
+name: Task
+description: A piece of work for one lane
+labels: [task]
+body:
+  - type: dropdown
+    id: lane
+    attributes:
+      label: Lane
+      options: [web, api, voice, contracts, design, repo]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What to build
+      description: Link the spec section. Say what "done" looks like.
+    validations:
+      required: true
+  - type: dropdown
+    id: milestone
+    attributes:
+      label: Milestone (spec §21)
+      options: [M0, M1, M2, M3, M4, M5, M6, M7, M8, M9, M10]

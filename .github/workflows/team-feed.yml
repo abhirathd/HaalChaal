@@ -1,0 +1,57 @@
+# Posts every merged PR to the pinned "Team feed" issue (and to Discord if a webhook is set),
+# so each teammate sees what landed on main without asking.
+name: Team feed
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+permissions:
+  issues: write
+  pull-requests: read
+
+jobs:
+  post:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    env:
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+    steps:
+      - name: Build the update
+        id: update
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          URL: ${{ github.event.pull_request.html_url }}
+          BODY: ${{ github.event.pull_request.body }}
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ', ') }}
+        run: |
+          handoff=$(printf '%s\n' "$BODY" | awk '/^## Handoff/{flag=1; next} /^## /{flag=0} flag' | head -n 20)
+          {
+            echo "text<<EOF"
+            echo "**Merged:** [$TITLE]($URL) by $AUTHOR"
+            [ -n "$LABELS" ] && echo "Labels: $LABELS"
+            if [ -n "$handoff" ]; then echo; echo "$handoff"; fi
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Comment on the Team feed issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TEXT: ${{ steps.update.outputs.text }}
+        run: |
+          issue=$(gh issue list --repo "$GITHUB_REPOSITORY" --label team-feed --state open --json number --jq '.[0].number')
+          if [ -z "$issue" ]; then
+            echo "No open issue labelled team-feed. Run scripts/setup-github.sh."
+            exit 0
+          fi
+          gh issue comment "$issue" --repo "$GITHUB_REPOSITORY" --body "$TEXT"
+
+      - name: Post to Discord
+        if: env.DISCORD_WEBHOOK_URL != ''
+        env:
+          TEXT: ${{ steps.update.outputs.text }}
+        run: |
+          jq -n --arg content "$TEXT" '{content: $content[0:1900]}' \
+            | curl -sS -H "Content-Type: application/json" -d @- "$DISCORD_WEBHOOK_URL"

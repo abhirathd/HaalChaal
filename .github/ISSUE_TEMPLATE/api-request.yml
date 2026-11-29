@@ -1,0 +1,38 @@
+name: API request
+description: Ask the api or voice lane to build an endpoint that is already in the contract
+title: "API: <endpoint id>"
+labels: [api-request]
+body:
+  - type: input
+    id: endpoint
+    attributes:
+      label: Endpoint id
+      description: As in packages/contracts/src/endpoints.ts
+      placeholder: orders.list
+    validations:
+      required: true
+  - type: dropdown
+    id: owner
+    attributes:
+      label: Owner lane
+      options: [api, voice]
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Which screen or flow needs it
+      placeholder: Orders screen shows pending orders with Approve and Reject (spec §15.2.6)
+    validations:
+      required: true
+  - type: textarea
+    id: rules
+    attributes:
+      label: Business rules the server must apply
+      description: Link spec sections. The mock shows the shape; describe the logic here.
+      placeholder: Buffer mode places the order at bufferUntil unless cancelled (spec §13.1)
+  - type: input
+    id: when
+    attributes:
+      label: Needed by
+      placeholder: Before demo rehearsal (M10)

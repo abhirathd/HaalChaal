@@ -1,0 +1,43 @@
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "new-york",
+  "rsc": false,
+  "tsx": true,
+  "tailwind": {
+    "config": "",
+    "css": "src/styles/globals.css",
+    "baseColor": "neutral",
+    "cssVariables": true,
+    "prefix": ""
+  },
+  "iconLibrary": "lucide",
+  "aliases": {
+    "components": "@/components",
+    "utils": "@/lib/utils",
+    "ui": "@/components/ui",
+    "lib": "@/lib",
+    "hooks": "@/hooks"
+  },
+  "registries": {
+    "@react-bits": "https://reactbits.dev/r/{name}.json",
+    "@motion-primitives": "https://motion-primitives.com/c/{name}.json",
+    "@magicui": "https://magicui.design/r/{name}",
+    "@aceternity": "https://ui.aceternity.com/registry/{name}.json",
+    "@animate-ui": "https://animate-ui.com/r/{name}.json",
+    "@paceui": "https://paceui.com/r/{name}.json",
+    "@paceui-gsap": "https://gsap.paceui.com/r/{name}.json",
+    "@kokonutui": "https://kokonutui.com/r/{name}.json",
+    "@cult-ui": "https://cult-ui.com/r/{name}.json",
+    "@smoothui": "https://smoothui.dev/r/{name}.json",
+    "@coss": "https://coss.com/ui/r/{name}.json",
+    "@kibo-ui": "https://www.kibo-ui.com/r/{name}.json",
+    "@tailark": "https://tailark.com/r/{name}.json",
+    "@skiper-ui": "https://skiper-ui.com/registry/{name}.json",
+    "@fancy": "https://fancycomponents.dev/r/{name}.json",
+    "@evilcharts": "https://evilcharts.com/r/{name}.json",
+    "@shaderscn": "https://www.shaderscn.com/r/{name}.json",
+    "@hazeglow": "https://hazeglow.dev/r/{name}.json",
+    "@dotgrain": "https://dotgrain.space/r/{name}.json",
+    "@soundcn": "https://soundcn.xyz/r/{name}.json"
+  }
+}

@@ -1,0 +1,15 @@
+# Who reviews what. scripts/setup-github.sh fills in the usernames.
+# Format: <path> <@github-username>
+
+# web lane
+# /apps/web/      @WEB_OWNER
+# /docs/design/   @WEB_OWNER
+
+# api lane
+# /apps/api/      @API_OWNER
+
+# voice lane
+# /apps/voice/    @VOICE_OWNER
+
+# shared: every lane reviews contract changes
+# /packages/contracts/  @WEB_OWNER @API_OWNER @VOICE_OWNER

@@ -1,0 +1,16 @@
+node_modules
+dist
+coverage
+*.log
+.DS_Store
+
+# Secrets: never commit these
+.env
+.env.local
+.env.*.local
+.claude/settings.local.json
+
+# Editor
+.vscode/*
+!.vscode/extensions.json
+.idea

@@ -1,0 +1,159 @@
+/*
+ * HaalChaal design tokens. Read docs/design/DESIGN_SYSTEM.md before changing anything here.
+ *
+ * The palette comes from an Indian home, not a SaaS kit:
+ *   wall    - pale limewash of a Thane or Pune flat
+ *   paper   - the inland letter and the diary page
+ *   neel    - indigo of block-print and Ujala-blue
+ *   haldi   - turmeric; attention, never alarm
+ *   tulsi   - the courtyard plant; "all is well"
+ *   sindoor - only for what is urgent
+ */
+@import "tailwindcss";
+@import "@fontsource/martel/400.css";
+@import "@fontsource/martel/700.css";
+@import "@fontsource/mukta/400.css";
+@import "@fontsource/mukta/500.css";
+@import "@fontsource/mukta/600.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --wall: #e6eee9;
+  --paper: #fbfaf6;
+  --ink: #1e2b2f;
+  --ink-soft: #4b5a5e;
+  --line: #c9d6cf;
+  --neel: #2b3f7a;
+  --neel-soft: #dfe4f2;
+  --haldi: #d99a1e;
+  --haldi-ink: #7f5300;
+  --haldi-soft: #f8ecd0;
+  --tulsi: #2f7350;
+  --tulsi-soft: #dcece2;
+  --sindoor: #b8382a;
+  --sindoor-soft: #f6dfdb;
+
+  /* shadcn semantic tokens, mapped onto the palette above */
+  --background: var(--wall);
+  --foreground: var(--ink);
+  --card: var(--paper);
+  --card-foreground: var(--ink);
+  --popover: var(--paper);
+  --popover-foreground: var(--ink);
+  --primary: var(--neel);
+  --primary-foreground: #f7f8fc;
+  --secondary: var(--neel-soft);
+  --secondary-foreground: var(--neel);
+  --muted: #dbe5df;
+  --muted-foreground: var(--ink-soft);
+  --accent: var(--haldi-soft);
+  --accent-foreground: var(--haldi-ink);
+  --destructive: var(--sindoor);
+  --border: var(--line);
+  --input: var(--line);
+  --ring: var(--neel);
+  --radius: 0.75rem;
+
+  /* Paper grain (effect 6). Tiny inline SVG noise, no network request. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.dark {
+  --wall: #121820;
+  --paper: #1a222c;
+  --ink: #e8ece6;
+  --ink-soft: #a7b3b0;
+  --line: #2c3845;
+  --neel: #9fb1ec;
+  --neel-soft: #222e4d;
+  --haldi: #e7b04a;
+  --haldi-ink: #f1c878;
+  --haldi-soft: #33290f;
+  --tulsi: #79c299;
+  --tulsi-soft: #173326;
+  --sindoor: #ef7a69;
+  --sindoor-soft: #3a1c18;
+  --primary-foreground: #121820;
+  --muted: #1f2933;
+}
+
+@theme inline {
+  --font-display: "Martel", "Noto Serif Devanagari", Georgia, serif;
+  --font-sans: "Mukta", "Noto Sans Devanagari", system-ui, sans-serif;
+
+  --color-wall: var(--wall);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-line: var(--line);
+  --color-neel: var(--neel);
+  --color-neel-soft: var(--neel-soft);
+  --color-haldi: var(--haldi);
+  --color-haldi-ink: var(--haldi-ink);
+  --color-haldi-soft: var(--haldi-soft);
+  --color-tulsi: var(--tulsi);
+  --color-tulsi-soft: var(--tulsi-soft);
+  --color-sindoor: var(--sindoor);
+  --color-sindoor-soft: var(--sindoor-soft);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 6px);
+
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background font-sans text-[17px] leading-relaxed text-foreground antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display tracking-tight text-balance;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+}
+
+@utility paper-grain {
+  background-image: var(--grain);
+  background-repeat: repeat;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
