@@ -1,7 +1,7 @@
 import { NavLink, Outlet } from "react-router";
-import { useParentId } from "@/hooks/use-parent-id";
-import { useApiQuery } from "@/lib/api/hooks";
 import { cn } from "@/lib/utils";
+import { ParentSwitcher } from "./ParentSwitcher";
+import { ThemeToggle } from "./ThemeToggle";
 
 const NAV_ITEMS = [
   { to: "today", label: "Today" },
@@ -13,20 +13,14 @@ const NAV_ITEMS = [
   { to: "settings", label: "Settings" },
 ] as const;
 
+/** Dashboard frame: a left rail on desktop, a row of tabs on top on phones. */
 export function AppShell() {
-  const parentId = useParentId();
-  const { data: parent } = useApiQuery("parents.get", { params: { parentId } });
-
   return (
     <div className="mx-auto flex min-h-dvh max-w-6xl flex-col gap-8 px-5 py-6 md:flex-row md:gap-12 md:px-8 md:py-10">
-      <aside className="md:sticky md:top-10 md:h-fit md:w-48 md:shrink-0">
+      <aside className="space-y-4 md:sticky md:top-10 md:h-fit md:w-52 md:shrink-0">
         <p className="font-display text-2xl font-bold text-neel">HaalChaal</p>
-        {parent && (
-          <p className="mt-1 text-sm text-ink-soft">
-            Looking after {parent.addressAs}, {parent.city}
-          </p>
-        )}
-        <nav aria-label="Main" className="mt-6 flex gap-1 overflow-x-auto md:flex-col">
+        <ParentSwitcher />
+        <nav aria-label="Main" className="flex gap-1 overflow-x-auto md:flex-col">
           {NAV_ITEMS.map((item) => (
             <NavLink
               key={item.to}
@@ -42,6 +36,7 @@ export function AppShell() {
             </NavLink>
           ))}
         </nav>
+        <ThemeToggle />
       </aside>
 
       <main className="min-w-0 flex-1">

@@ -1,26 +1,48 @@
-import { SUNITA_ID } from "@haalchaal/contracts/fixtures";
 import { createBrowserRouter, Navigate } from "react-router";
 import { AppShell } from "@/components/layout/AppShell";
-import { NotBuiltYet } from "@/features/placeholder/NotBuiltYet";
+import { AlertsPage } from "@/features/alerts/AlertsPage";
+import { SignInPage } from "@/features/auth/SignInPage";
+import { SignUpPage } from "@/features/auth/SignUpPage";
+import { CallDetailPage } from "@/features/calls/CallDetailPage";
+import { CallsPage } from "@/features/calls/CallsPage";
+import { LandingPage } from "@/features/landing/LandingPage";
+import { MemoriesPage } from "@/features/memories/MemoriesPage";
+import { OnboardingPage } from "@/features/onboarding/OnboardingPage";
+import { OrdersPage } from "@/features/orders/OrdersPage";
+import { SettingsPage } from "@/features/settings/SettingsPage";
 import { TodayPage } from "@/features/today/TodayPage";
+import { TrendsPage } from "@/features/trends/TrendsPage";
+import { ParentHomeRedirect } from "./ParentHomeRedirect";
+import { RequireSession } from "./RequireSession";
 
-/** Until sign-in exists, the app opens on the demo parent. */
-const DEFAULT_PARENT_ID = SUNITA_ID;
-
+/**
+ * Every route in the app. Screen agents own their feature folder, not this file;
+ * ask the web lane for a new route in your handoff note.
+ */
 export const router = createBrowserRouter([
-  { path: "/", element: <Navigate to={`/p/${DEFAULT_PARENT_ID}/today`} replace /> },
+  { path: "/", element: <LandingPage /> },
+  { path: "/sign-in", element: <SignInPage /> },
+  { path: "/sign-up", element: <SignUpPage /> },
   {
-    path: "/p/:parentId",
-    element: <AppShell />,
+    element: <RequireSession />,
     children: [
-      { index: true, element: <Navigate to="today" replace /> },
-      { path: "today", element: <TodayPage /> },
-      { path: "trends", element: <NotBuiltYet screen="Trends" endpoint="trends.get" /> },
-      { path: "alerts", element: <NotBuiltYet screen="Alerts" endpoint="alerts.list" /> },
-      { path: "orders", element: <NotBuiltYet screen="Orders" endpoint="orders.list" /> },
-      { path: "memories", element: <NotBuiltYet screen="Memories" endpoint="stories.list" /> },
-      { path: "calls", element: <NotBuiltYet screen="Calls" endpoint="calls.list" /> },
-      { path: "settings", element: <NotBuiltYet screen="Settings" endpoint="parents.get" /> },
+      { path: "/onboarding", element: <OnboardingPage /> },
+      { path: "/p", element: <ParentHomeRedirect /> },
+      {
+        path: "/p/:parentId",
+        element: <AppShell />,
+        children: [
+          { index: true, element: <Navigate to="today" replace /> },
+          { path: "today", element: <TodayPage /> },
+          { path: "trends", element: <TrendsPage /> },
+          { path: "alerts", element: <AlertsPage /> },
+          { path: "orders", element: <OrdersPage /> },
+          { path: "memories", element: <MemoriesPage /> },
+          { path: "calls", element: <CallsPage /> },
+          { path: "calls/:callId", element: <CallDetailPage /> },
+          { path: "settings", element: <SettingsPage /> },
+        ],
+      },
     ],
   },
 ]);
