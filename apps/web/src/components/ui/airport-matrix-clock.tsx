@@ -18,9 +18,15 @@ export const AIRPORT_MATRIX_CITIES = {
   lucknow: { name: "Lucknow", country: "India", timeZone: "Asia/Kolkata" },
   ahmedabad: { name: "Ahmedabad", country: "India", timeZone: "Asia/Kolkata" },
   pune: { name: "Pune", country: "India", timeZone: "Asia/Kolkata" },
+  thane: { name: "Thane", country: "India", timeZone: "Asia/Kolkata" },
   jaipur: { name: "Jaipur", country: "India", timeZone: "Asia/Kolkata" },
   varanasi: { name: "Varanasi", country: "India", timeZone: "Asia/Kolkata" },
   "new-york": { name: "New York", country: "United States", timeZone: "America/New_York" },
+  "san-francisco": {
+    name: "San Francisco",
+    country: "United States",
+    timeZone: "America/Los_Angeles",
+  },
   "los-angeles": { name: "Los Angeles", country: "United States", timeZone: "America/Los_Angeles" },
   "san-francisco": {
     name: "San Francisco",
