@@ -2,6 +2,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { describeApiError } from "@/lib/api/error-message";
 import { useApiMutation } from "@/lib/api/hooks";
+import { playClick } from "@/lib/sound";
 import { useLiveCall } from "./use-live-call";
 
 /**
@@ -23,6 +24,7 @@ export function useCallNow(parentId: string, addressAs: string) {
   const isFollowing = activeCallId !== null && !live.isFinished;
 
   const callNow = () => {
+    playClick();
     if (isFollowing) setIsSheetOpen(true);
     else start.mutate({ params: { parentId } });
   };

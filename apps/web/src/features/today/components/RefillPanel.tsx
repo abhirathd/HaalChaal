@@ -9,6 +9,7 @@ import { describeApiError } from "@/lib/api/error-message";
 import { useApiMutation } from "@/lib/api/hooks";
 import { formatWholeRupees } from "@/lib/format";
 import { describeCountdown, describeItem, secondsUntil } from "@/lib/order-logic";
+import { playClick } from "@/lib/sound";
 import { PanelError, PanelSkeleton, Panel } from "@/components/layout/Panel";
 
 const STAGES = ["Waiting for you", "Packed", "On the way"] as const;
@@ -24,8 +25,10 @@ function RefillDetails({ order }: { order: Order }) {
     onError: (error) => toast.error(describeApiError(error)),
   });
   const current = stageIndex(order.status);
-  const send = (decision: "approve" | "cancel") =>
+  const send = (decision: "approve" | "cancel") => {
+    if (decision === "approve") playClick();
     decide.mutate({ params: { orderId: order.id }, body: { decision } });
+  };
 
   return (
     <div className="min-w-0 space-y-3">
