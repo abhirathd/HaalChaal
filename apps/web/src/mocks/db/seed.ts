@@ -24,6 +24,7 @@ export function seedDatabase(now: Date): MockDatabase {
     alerts: fixtures.alerts,
     orders: fixtures.orders.orders,
     weeklySpentPaise: fixtures.orders.weeklySpend.spentPaise,
+    lastWeekSpentPaise: fixtures.orders.weeklySpend.lastWeekPaise,
     orderSettings: fixtures.orderSettings,
     calls: fixtures.calls,
     callDetails: fixtures.callDetails,
@@ -39,11 +40,12 @@ export function seedDatabase(now: Date): MockDatabase {
       festivalToday: agentContext.festivalToday,
       voiceId: agentContext.persona.voiceId,
     },
+    messages: [],
     liveCallId: null,
   };
 
   return {
-    version: 1,
+    version: 2,
     seededOn: istDate(now),
     admins: [DEMO_ADMIN],
     passwords: { [DEMO_CREDENTIALS.email]: DEMO_CREDENTIALS.password },

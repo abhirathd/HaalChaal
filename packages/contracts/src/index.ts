@@ -18,6 +18,7 @@ export * from "./schemas/billing";
 export * from "./schemas/calls";
 export * from "./schemas/care";
 export * from "./schemas/common";
+export * from "./schemas/messages";
 export * from "./schemas/orders";
 export * from "./schemas/parent";
 export * from "./schemas/today";

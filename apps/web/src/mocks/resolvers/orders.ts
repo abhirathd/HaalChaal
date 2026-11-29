@@ -14,6 +14,7 @@ export function orderResolvers(db: MockDatabase) {
         weeklySpend: {
           spentPaise: record.weeklySpentPaise,
           limitPaise: record.orderSettings.weeklyLimitPaise,
+          lastWeekPaise: record.lastWeekSpentPaise,
         },
       };
     },

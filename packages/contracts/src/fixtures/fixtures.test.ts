@@ -39,6 +39,13 @@ const responses: Record<EndpointId, unknown> = {
   "calls.list": fixtures.calls,
   "calls.get": firstCallDetail,
   "calls.start": { callId: "cal_new", status: "queued" },
+  "messages.create": {
+    id: "msg_diwali",
+    parentId: fixtures.parent.id,
+    text: "Tell Aai I am booking tickets for Diwali.",
+    createdAt: "2026-11-29T08:30:00+05:30",
+    status: "waiting",
+  },
   "stories.list": fixtures.stories,
   "medicines.list": fixtures.medicines,
   "medicines.create": firstMedicine,

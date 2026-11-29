@@ -193,7 +193,7 @@ export function createSunitaFixtures(now: Date) {
         createdAt: at("08:11"),
       },
     ],
-    weeklySpend: { spentPaise: 4_250, limitPaise: 200_000 },
+    weeklySpend: { spentPaise: 4_250, limitPaise: 200_000, lastWeekPaise: 31_800 },
   };
 
   const { calls, callDetails } = createSunitaCallFixtures(SUNITA_ID, at, todaySnapshot.headline);
@@ -207,7 +207,8 @@ export function createSunitaFixtures(now: Date) {
       people: ["Vasant (husband)"],
       places: ["Nashik", "Panchavati"],
       year: 1975,
-      createdAt: at("08:09", -3),
+      // Told on this morning's call, so Today can show it as today's memory.
+      createdAt: at("08:09"),
     },
     {
       id: "sto_ganpati",

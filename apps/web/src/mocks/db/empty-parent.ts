@@ -55,6 +55,7 @@ export function createEmptyParentRecord({
     alerts: [],
     orders: [],
     weeklySpentPaise: 0,
+    lastWeekSpentPaise: 0,
     orderSettings: {
       parentId: parent.id,
       mode: "approve_each",
@@ -77,6 +78,7 @@ export function createEmptyParentRecord({
       festivalToday: null,
       voiceId: "default",
     },
+    messages: [],
     liveCallId: null,
   };
 }

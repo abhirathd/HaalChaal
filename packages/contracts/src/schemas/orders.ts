@@ -54,7 +54,12 @@ export type Order = z.infer<typeof Order>;
 
 export const OrderList = z.object({
   orders: z.array(Order),
-  weeklySpend: z.object({ spentPaise: Paise, limitPaise: Paise }),
+  weeklySpend: z.object({
+    spentPaise: Paise,
+    limitPaise: Paise,
+    /** Spend in the seven days before this week, for the change shown on Today. */
+    lastWeekPaise: Paise,
+  }),
 });
 export type OrderList = z.infer<typeof OrderList>;
 

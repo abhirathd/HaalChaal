@@ -22,7 +22,7 @@ export function loadDatabase(storage: Storage | null, now: Date): MockDatabase {
     const raw = storage?.getItem(STORAGE_KEY);
     if (!raw) return seedDatabase(now);
     const saved = parseSaved(raw);
-    return saved?.version === 1 && saved.seededOn === istDate(now) ? saved : seedDatabase(now);
+    return saved?.version === 2 && saved.seededOn === istDate(now) ? saved : seedDatabase(now);
   } catch {
     return seedDatabase(now);
   }

@@ -8,6 +8,7 @@ import type {
   MedicineStatus,
   Order,
   OrderSettings,
+  ParentMessage,
   Parent,
   ParentFact,
   Story,
@@ -39,6 +40,7 @@ export interface ParentRecord {
   alerts: Alert[];
   orders: Order[];
   weeklySpentPaise: number;
+  lastWeekSpentPaise: number;
   orderSettings: OrderSettings;
   calls: CallSummary[];
   callDetails: CallDetail[];
@@ -46,12 +48,15 @@ export interface ParentRecord {
   topics: Topic[];
   facts: ParentFact[];
   agentMemory: AgentMemory;
+  /** Replies the admin sent through Maya, newest first. */
+  messages: ParentMessage[];
   /** The call started with "Call now" that is still going; see live-call.ts. */
   liveCallId: string | null;
 }
 
 export interface MockDatabase {
-  version: 1;
+  /** Bump when ParentRecord changes shape, so older saved data is replaced. */
+  version: 2;
   /** India date the seed data was made for; older saved data is replaced. */
   seededOn: string;
   admins: Admin[];

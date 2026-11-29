@@ -51,6 +51,18 @@ export function callResolvers(db: MockDatabase) {
       ];
       return { callId: call.id, status: "queued" as const };
     },
+    "messages.create": ({ params, body }, context) => {
+      const record = requireParent(db, params.parentId);
+      const message = {
+        id: newId("msg"),
+        parentId: record.parent.id,
+        text: body.text,
+        createdAt: istDateTimeAfter(context.now.toISOString(), 0),
+        status: "waiting" as const,
+      };
+      record.messages = [message, ...record.messages];
+      return message;
+    },
     "stories.list": ({ params }) => requireParent(db, params.parentId).stories,
   } satisfies Partial<MockResolvers>;
 }

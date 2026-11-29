@@ -18,6 +18,7 @@ import {
   UpdateMedicineBody,
 } from "./schemas/care";
 import { Deleted, ParentParams } from "./schemas/common";
+import { CreateMessageBody, ParentMessage } from "./schemas/messages";
 import {
   Order,
   OrderDecisionBody,
@@ -221,6 +222,16 @@ export const endpoints = {
     requestedBy: "web",
     params: ParentParams,
     response: StartCallResult,
+  }),
+  "messages.create": defineEndpoint({
+    method: "POST",
+    path: "/parents/:parentId/messages",
+    summary: "Reply through Maya: a message she passes on at the next call",
+    owner: "api",
+    requestedBy: "web",
+    params: ParentParams,
+    body: CreateMessageBody,
+    response: ParentMessage,
   }),
   "stories.list": defineEndpoint({
     method: "GET",
