@@ -1,3 +1,4 @@
+// Restyled to HaalChaal tokens from the shadcn registries.
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   AnimatePresence,
@@ -64,85 +65,70 @@ export interface SchedulePlannerProps extends Omit<HTMLMotionProps<"div">, "onCh
 
 /* ---------------- Color Tokens ---------------- */
 
+/** Task colours map onto the four HaalChaal accents; several names share one accent. */
 const TASK_COLORS: Record<
   ScheduleTaskColor,
   { label: string; event: string; swatch: string; dot: string }
 > = {
   sky: {
     label: "Blue",
-    event:
-      "bg-gradient-to-b from-sky-200 to-sky-50 text-sky-950 ring-1 ring-inset ring-sky-300/60 dark:from-sky-400/30 dark:to-sky-400/10 dark:text-sky-50 dark:ring-sky-400/25",
-    swatch: "bg-gradient-to-b from-sky-300 to-sky-100 dark:from-sky-400/70 dark:to-sky-400/25",
-    dot: "bg-sky-500",
+    event: "bg-neel-soft text-ink ring-1 ring-inset ring-neel/40",
+    swatch: "bg-neel",
+    dot: "bg-neel",
   },
   indigo: {
     label: "Indigo",
-    event:
-      "bg-gradient-to-b from-indigo-200 to-indigo-50 text-indigo-950 ring-1 ring-inset ring-indigo-300/60 dark:from-indigo-400/30 dark:to-indigo-400/10 dark:text-indigo-50 dark:ring-indigo-400/25",
-    swatch:
-      "bg-gradient-to-b from-indigo-300 to-indigo-100 dark:from-indigo-400/70 dark:to-indigo-400/25",
-    dot: "bg-indigo-500",
+    event: "bg-neel-soft text-ink ring-1 ring-inset ring-neel/40",
+    swatch: "bg-neel",
+    dot: "bg-neel",
   },
   violet: {
     label: "Violet",
-    event:
-      "bg-gradient-to-b from-violet-200 to-violet-50 text-violet-950 ring-1 ring-inset ring-violet-300/60 dark:from-violet-400/30 dark:to-violet-400/10 dark:text-violet-50 dark:ring-violet-400/25",
-    swatch:
-      "bg-gradient-to-b from-violet-300 to-violet-100 dark:from-violet-400/70 dark:to-violet-400/25",
-    dot: "bg-violet-500",
+    event: "bg-neel-soft text-ink ring-1 ring-inset ring-neel/40",
+    swatch: "bg-neel",
+    dot: "bg-neel",
   },
   pink: {
     label: "Pink",
-    event:
-      "bg-gradient-to-b from-pink-200 to-pink-50 text-pink-950 ring-1 ring-inset ring-pink-300/60 dark:from-pink-400/30 dark:to-pink-400/10 dark:text-pink-50 dark:ring-pink-400/25",
-    swatch: "bg-gradient-to-b from-pink-300 to-pink-100 dark:from-pink-400/70 dark:to-pink-400/25",
-    dot: "bg-pink-500",
+    event: "bg-sindoor-soft text-ink ring-1 ring-inset ring-sindoor/40",
+    swatch: "bg-sindoor",
+    dot: "bg-sindoor",
   },
   rose: {
-    label: "Red",
-    event:
-      "bg-gradient-to-b from-rose-200 to-rose-50 text-rose-950 ring-1 ring-inset ring-rose-300/60 dark:from-rose-400/30 dark:to-rose-400/10 dark:text-rose-50 dark:ring-rose-400/25",
-    swatch: "bg-gradient-to-b from-rose-300 to-rose-100 dark:from-rose-400/70 dark:to-rose-400/25",
-    dot: "bg-rose-500",
+    label: "Rose",
+    event: "bg-sindoor-soft text-ink ring-1 ring-inset ring-sindoor/40",
+    swatch: "bg-sindoor",
+    dot: "bg-sindoor",
   },
   orange: {
     label: "Orange",
-    event:
-      "bg-gradient-to-b from-orange-200 to-orange-50 text-orange-950 ring-1 ring-inset ring-orange-300/60 dark:from-orange-400/30 dark:to-orange-400/10 dark:text-orange-50 dark:ring-orange-400/25",
-    swatch:
-      "bg-gradient-to-b from-orange-300 to-orange-100 dark:from-orange-400/70 dark:to-orange-400/25",
-    dot: "bg-orange-500",
+    event: "bg-haldi-soft text-ink ring-1 ring-inset ring-haldi/40",
+    swatch: "bg-haldi",
+    dot: "bg-haldi",
   },
   amber: {
     label: "Amber",
-    event:
-      "bg-gradient-to-b from-amber-200 to-amber-50 text-amber-950 ring-1 ring-inset ring-amber-300/60 dark:from-amber-400/30 dark:to-amber-400/10 dark:text-amber-50 dark:ring-amber-400/25",
-    swatch:
-      "bg-gradient-to-b from-amber-300 to-amber-100 dark:from-amber-400/70 dark:to-amber-400/25",
-    dot: "bg-amber-500",
+    event: "bg-haldi-soft text-ink ring-1 ring-inset ring-haldi/40",
+    swatch: "bg-haldi",
+    dot: "bg-haldi",
   },
   emerald: {
     label: "Green",
-    event:
-      "bg-gradient-to-b from-emerald-200 to-emerald-50 text-emerald-950 ring-1 ring-inset ring-emerald-300/60 dark:from-emerald-400/30 dark:to-emerald-400/10 dark:text-emerald-50 dark:ring-emerald-400/25",
-    swatch:
-      "bg-gradient-to-b from-emerald-300 to-emerald-100 dark:from-emerald-400/70 dark:to-emerald-400/25",
-    dot: "bg-emerald-500",
+    event: "bg-tulsi-soft text-ink ring-1 ring-inset ring-tulsi/40",
+    swatch: "bg-tulsi",
+    dot: "bg-tulsi",
   },
   teal: {
     label: "Teal",
-    event:
-      "bg-gradient-to-b from-teal-200 to-teal-50 text-teal-950 ring-1 ring-inset ring-teal-300/60 dark:from-teal-400/30 dark:to-teal-400/10 dark:text-teal-50 dark:ring-teal-400/25",
-    swatch: "bg-gradient-to-b from-teal-300 to-teal-100 dark:from-teal-400/70 dark:to-teal-400/25",
-    dot: "bg-teal-500",
+    event: "bg-tulsi-soft text-ink ring-1 ring-inset ring-tulsi/40",
+    swatch: "bg-tulsi",
+    dot: "bg-tulsi",
   },
   slate: {
     label: "Gray",
-    event:
-      "bg-gradient-to-b from-slate-200 to-slate-50 text-slate-900 ring-1 ring-inset ring-slate-300/60 dark:from-slate-300/20 dark:to-slate-300/5 dark:text-slate-50 dark:ring-slate-300/20",
-    swatch:
-      "bg-gradient-to-b from-slate-300 to-slate-100 dark:from-slate-300/55 dark:to-slate-300/20",
-    dot: "bg-slate-400",
+    event: "bg-muted text-ink ring-1 ring-inset ring-line",
+    swatch: "bg-ink-soft",
+    dot: "bg-ink-soft",
   },
 };
 
@@ -162,7 +148,7 @@ const snap = (m: number, step = SNAP_MINUTES) => Math.round(m / step) * step;
 
 const toISO = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const fromISO = (iso: string) => {
-  const [y, m, d] = iso.split("-").map(Number);
+  const [y = 1970, m = 1, d = 1] = iso.split("-").map(Number);
   return new Date(y, m - 1, d);
 };
 
@@ -193,7 +179,7 @@ const monthGridDays = (iso: string) => {
 };
 
 const isoWeekNumber = (iso: string) => {
-  const [y, m, d] = iso.split("-").map(Number);
+  const [y = 1970, m = 1, d = 1] = iso.split("-").map(Number);
   const date = new Date(Date.UTC(y, m - 1, d));
   const dayNum = date.getUTCDay() || 7;
   date.setUTCDate(date.getUTCDate() + 4 - dayNum);
@@ -439,7 +425,8 @@ export const SchedulePlanner: React.FC<SchedulePlannerProps> = ({
       ? `Week ${weekNum} · ${formatWeekdayLong(cursor)}, ${formatMonthDay(cursor)}`
       : view === "week"
         ? (() => {
-            const [first, last] = [days[0], days[6]];
+            const first = days[0] ?? cursor;
+            const last = days[6] ?? cursor;
             const end = sameMonth(first, last)
               ? String(Number(last.slice(8)))
               : formatMonthDay(last);
@@ -447,7 +434,7 @@ export const SchedulePlanner: React.FC<SchedulePlannerProps> = ({
           })()
         : (() => {
             const inMonth = monthGridDays(cursor).filter((d) => sameMonth(d, cursor));
-            return `${formatMonthDay(inMonth[0])} – ${Number(inMonth[inMonth.length - 1].slice(8))}`;
+            return `${formatMonthDay(inMonth[0] ?? cursor)} – ${Number((inMonth[inMonth.length - 1] ?? cursor).slice(8))}`;
           })();
 
   return (
@@ -456,19 +443,19 @@ export const SchedulePlanner: React.FC<SchedulePlannerProps> = ({
       animate={{ opacity: 1, y: 0 }}
       transition={motionTransitions.springSnappy}
       className={cn(
-        "overflow-hidden rounded-2xl border border-neutral-200 bg-white text-neutral-900 shadow-sm dark:border-[#222222] dark:bg-[#0E0E0E] dark:text-[#F5F5F5]",
+        "overflow-hidden rounded-xl border border-line bg-paper text-ink shadow-sm",
         className,
       )}
       {...props}
     >
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center gap-3 border-b border-neutral-200 px-5 py-4 dark:border-[#222222]">
+      <div className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-4">
         <div className="mr-auto min-w-0">
           <h2 className="text-[19px] font-semibold tracking-tight">{formatMonthYear(cursor)}</h2>
           <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-1">
-            <p className="text-[13px] text-neutral-500 dark:text-[#8E8E8E]">{subtitle}</p>
+            <p className="text-[13px] text-ink-soft">{subtitle}</p>
             {syncLabel && (
-              <span className="inline-flex items-center gap-1 text-[11.5px] font-medium text-emerald-600 dark:text-emerald-400">
+              <span className="inline-flex items-center gap-1 text-[11.5px] font-medium text-tulsi">
                 <CloudCheck className="h-3.5 w-3.5" />
                 {syncLabel}
               </span>
@@ -479,19 +466,19 @@ export const SchedulePlanner: React.FC<SchedulePlannerProps> = ({
         <button
           type="button"
           onClick={goToday}
-          className="h-9 cursor-pointer rounded-lg border border-neutral-200 bg-white px-3.5 text-[13px] font-medium text-neutral-800 shadow-xs transition hover:bg-neutral-50 active:scale-[0.97] dark:border-[#222222] dark:bg-[#161616] dark:text-[#F5F5F5] dark:hover:bg-[#1F1F1F]"
+          className="h-9 cursor-pointer rounded-lg border border-line bg-paper px-3.5 text-[13px] font-medium text-ink shadow-xs transition hover:bg-wall active:scale-[0.97]"
         >
           Today
         </button>
 
-        <div className="flex h-9 overflow-hidden rounded-lg border border-neutral-200 dark:border-[#222222]">
+        <div className="flex h-9 overflow-hidden rounded-lg border border-line">
           {([-1, 1] as const).map((dir) => (
             <button
               key={dir}
               type="button"
               onClick={() => step(dir)}
               aria-label={dir < 0 ? `Previous ${view}` : `Next ${view}`}
-              className="flex w-9 cursor-pointer items-center justify-center bg-white text-neutral-500 transition first:border-r first:border-neutral-200 hover:bg-neutral-50 hover:text-neutral-900 dark:bg-[#161616] dark:text-[#8E8E8E] dark:first:border-[#222222] dark:hover:bg-[#1F1F1F] dark:hover:text-[#F5F5F5]"
+              className="flex w-9 cursor-pointer items-center justify-center bg-paper text-ink-soft transition first:border-r first:border-line hover:bg-wall hover:text-ink"
             >
               {dir < 0 ? <ArrowLeft className="h-4 w-4" /> : <ArrowRight className="h-4 w-4" />}
             </button>
@@ -501,7 +488,7 @@ export const SchedulePlanner: React.FC<SchedulePlannerProps> = ({
         <div
           role="tablist"
           aria-label="Calendar view"
-          className="flex h-9 gap-0.5 rounded-lg bg-neutral-100 p-[3px] dark:bg-[#161616]"
+          className="flex h-9 gap-0.5 rounded-lg bg-muted p-[3px]"
         >
           {VIEWS.map((v) => {
             const active = view === v.id;
@@ -514,16 +501,14 @@ export const SchedulePlanner: React.FC<SchedulePlannerProps> = ({
                 onClick={() => setView(v.id)}
                 className={cn(
                   "relative cursor-pointer rounded-md px-3 text-[13px] font-medium transition-colors",
-                  active
-                    ? "text-neutral-900 dark:text-[#F5F5F5]"
-                    : "text-neutral-500 hover:text-neutral-900 dark:text-[#8E8E8E] dark:hover:text-[#F5F5F5]",
+                  active ? "text-ink" : "text-ink-soft hover:text-ink",
                 )}
               >
                 {active && (
                   <motion.span
                     layoutId={`schedule-view-tab-${tabLayoutId}`}
                     transition={motionTransitions.springSnappy}
-                    className="absolute inset-0 rounded-md bg-white shadow-xs ring-1 ring-neutral-200/80 dark:bg-[#242424] dark:ring-[#333333]"
+                    className="absolute inset-0 rounded-md bg-paper shadow-xs ring-1 ring-line/80"
                   />
                 )}
                 <span className="relative z-10">{v.label}</span>
@@ -535,7 +520,7 @@ export const SchedulePlanner: React.FC<SchedulePlannerProps> = ({
         <button
           type="button"
           onClick={() => setComposer({ date: selected, start: 9 * 60 })}
-          className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-teal-600 px-3.5 text-[13px] font-medium text-white shadow-sm transition hover:bg-teal-700 active:scale-[0.97]"
+          className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-neel px-3.5 text-[13px] font-medium text-paper shadow-sm transition hover:bg-neel/90 active:scale-[0.97]"
         >
           <Plus className="h-4 w-4" />
           Add task
@@ -573,7 +558,7 @@ export const SchedulePlanner: React.FC<SchedulePlannerProps> = ({
           )}
         </div>
 
-        <aside className="border-t border-neutral-200 xl:w-[316px] xl:shrink-0 xl:border-t-0 xl:border-l dark:border-[#222222]">
+        <aside className="border-t border-line xl:w-[316px] xl:shrink-0 xl:border-t-0 xl:border-l">
           <AgendaPanel
             date={selected}
             today={today}
@@ -724,8 +709,8 @@ const TimeGrid: React.FC<{
   return (
     <div ref={scrollRef} className="max-h-[600px] overflow-y-auto">
       {/* Day Headers */}
-      <div className="sticky top-0 z-20 flex border-b border-neutral-200 bg-white dark:border-[#222222] dark:bg-[#0E0E0E]">
-        <div className="w-16 shrink-0 border-r border-neutral-200 dark:border-[#222222]" />
+      <div className="sticky top-0 z-20 flex border-b border-line bg-paper">
+        <div className="w-16 shrink-0 border-r border-line" />
         <div
           className="grid flex-1"
           style={{ gridTemplateColumns: `repeat(${days.length}, minmax(0, 1fr))` }}
@@ -739,18 +724,14 @@ const TimeGrid: React.FC<{
                 type="button"
                 onClick={() => onSelectDate(d)}
                 className={cn(
-                  "flex cursor-pointer items-center gap-2 border-l border-neutral-200 px-3 py-3 text-left transition-colors first:border-l-0 dark:border-[#222222]",
-                  isSelected
-                    ? "bg-teal-50/70 dark:bg-teal-950/25"
-                    : "hover:bg-neutral-50 dark:hover:bg-[#141414]",
+                  "flex cursor-pointer items-center gap-2 border-l border-line px-3 py-3 text-left transition-colors first:border-l-0",
+                  isSelected ? "bg-neel-soft/70" : "hover:bg-wall",
                 )}
               >
                 <span
                   className={cn(
                     "text-[11px] font-medium tracking-[0.06em]",
-                    isToday
-                      ? "text-teal-600 dark:text-teal-400"
-                      : "text-neutral-400 dark:text-[#737373]",
+                    isToday ? "text-neel" : "text-ink-soft",
                   )}
                 >
                   {formatWeekdayShort(d)}
@@ -758,9 +739,7 @@ const TimeGrid: React.FC<{
                 <span
                   className={cn(
                     "text-[15px] font-semibold tabular-nums",
-                    isToday
-                      ? "text-teal-700 dark:text-teal-300"
-                      : "text-neutral-900 dark:text-[#F5F5F5]",
+                    isToday ? "text-neel" : "text-ink",
                   )}
                 >
                   {dayOfMonth(d)}
@@ -772,8 +751,8 @@ const TimeGrid: React.FC<{
       </div>
 
       {/* ALL DAY Strip */}
-      <div className="flex border-b border-neutral-200 bg-neutral-50/60 dark:border-[#222222] dark:bg-[#121212]">
-        <div className="flex w-16 shrink-0 items-center justify-end border-r border-neutral-200 px-2 py-2 text-[10px] font-medium tracking-wider text-neutral-400 dark:border-[#222222] dark:text-[#737373]">
+      <div className="flex border-b border-line bg-wall/60">
+        <div className="flex w-16 shrink-0 items-center justify-end border-r border-line px-2 py-2 text-[10px] font-medium tracking-wider text-ink-soft">
           ALL DAY
         </div>
         <div
@@ -786,7 +765,7 @@ const TimeGrid: React.FC<{
               <div
                 key={d}
                 onClick={() => onCreateAt(d, null)}
-                className="min-h-[34px] cursor-pointer border-l border-neutral-200 p-1 first:border-l-0 dark:border-[#222222]"
+                className="min-h-[34px] cursor-pointer border-l border-line p-1 first:border-l-0"
               >
                 {allDay.map((t) => (
                   <button
@@ -814,12 +793,12 @@ const TimeGrid: React.FC<{
       {/* Hourly Grid */}
       <div className="relative flex" style={{ height: 24 * HOUR_PX }}>
         {/* Time Gutter */}
-        <div className="w-16 shrink-0 border-r border-neutral-200 dark:border-[#222222]">
+        <div className="w-16 shrink-0 border-r border-line">
           {hours.map((h) => (
             <div
               key={h}
               style={{ height: HOUR_PX }}
-              className="relative pr-2 text-right text-[11px] text-neutral-400 tabular-nums dark:text-[#737373]"
+              className="relative pr-2 text-right text-[11px] text-ink-soft tabular-nums"
             >
               <span className="relative -top-2">{h === 0 ? "" : `${pad(h)}:00`}</span>
             </div>
@@ -835,11 +814,7 @@ const TimeGrid: React.FC<{
           {/* Horizontal hour lines */}
           <div className="pointer-events-none absolute inset-0">
             {hours.map((h) => (
-              <div
-                key={h}
-                style={{ height: HOUR_PX }}
-                className="border-b border-neutral-100 dark:border-[#1B1B1B]"
-              />
+              <div key={h} style={{ height: HOUR_PX }} className="border-b border-line" />
             ))}
           </div>
 
@@ -867,8 +842,8 @@ const TimeGrid: React.FC<{
                   onCreateAt(d, mins, 60);
                 }}
                 className={cn(
-                  "relative border-l border-neutral-200 first:border-l-0 dark:border-[#222222]",
-                  d === selectedDate && "bg-teal-50/20 dark:bg-teal-950/10",
+                  "relative border-l border-line first:border-l-0",
+                  d === selectedDate && "bg-neel-soft/20",
                 )}
               >
                 {placed.map(({ task, col, cols }) => {
@@ -912,7 +887,7 @@ const TimeGrid: React.FC<{
                           className={cn(
                             "flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded-full transition",
                             task.done
-                              ? "bg-neutral-500/60 text-white dark:bg-white/25"
+                              ? "bg-ink-soft/60 text-paper"
                               : "border border-current/30 opacity-0 group-hover:opacity-100",
                           )}
                         >
@@ -956,11 +931,11 @@ const MonthGrid: React.FC<{
   const days = monthGridDays(cursor);
   return (
     <div className="flex flex-1 flex-col">
-      <div className="grid grid-cols-7 border-b border-neutral-200 dark:border-[#222222]">
+      <div className="grid grid-cols-7 border-b border-line">
         {days.slice(0, 7).map((d) => (
           <div
             key={d}
-            className="border-l border-neutral-200 px-3 py-2.5 text-[11px] font-medium tracking-[0.06em] text-neutral-400 first:border-l-0 dark:border-[#222222] dark:text-[#737373]"
+            className="border-l border-line px-3 py-2.5 text-[11px] font-medium tracking-[0.06em] text-ink-soft first:border-l-0"
           >
             {formatWeekdayShort(d)}
           </div>
@@ -976,9 +951,9 @@ const MonthGrid: React.FC<{
               onClick={() => onSelectDate(d)}
               onDoubleClick={() => onCreateAt(d, 9 * 60)}
               className={cn(
-                "min-h-[96px] cursor-pointer border-b border-l border-neutral-200 p-1.5 transition-colors first:border-l-0 dark:border-[#222222]",
-                !inMonth && "bg-neutral-50/60 opacity-50 dark:bg-[#121212]",
-                d === selectedDate && "bg-teal-50/50 dark:bg-teal-950/20",
+                "min-h-[96px] cursor-pointer border-b border-l border-line p-1.5 transition-colors first:border-l-0",
+                !inMonth && "bg-wall/60 opacity-50",
+                d === selectedDate && "bg-neel-soft/50",
               )}
             >
               <div className="mb-1 flex items-center justify-between">
@@ -990,9 +965,7 @@ const MonthGrid: React.FC<{
                   }}
                   className={cn(
                     "flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-[12px] font-medium tabular-nums",
-                    d === today
-                      ? "bg-teal-600 text-white"
-                      : "text-neutral-700 hover:bg-neutral-200/70 dark:text-[#D4D4D4] dark:hover:bg-[#222222]",
+                    d === today ? "bg-neel text-paper" : "text-ink hover:bg-muted/70",
                   )}
                 >
                   {dayOfMonth(d)}
@@ -1017,7 +990,7 @@ const MonthGrid: React.FC<{
                   </button>
                 ))}
                 {dayTasks.length > 3 && (
-                  <p className="px-1 text-[10.5px] text-neutral-400">+{dayTasks.length - 3} more</p>
+                  <p className="px-1 text-[10.5px] text-ink-soft">+{dayTasks.length - 3} more</p>
                 )}
               </div>
             </div>
@@ -1031,7 +1004,7 @@ const MonthGrid: React.FC<{
 /* ---------------- AgendaPanel & WeekInsights ---------------- */
 
 const STRIPES =
-  "repeating-linear-gradient(135deg, rgba(255,255,255,0.34) 0 2px, transparent 2px 7px)";
+  "repeating-linear-gradient(135deg, color-mix(in srgb, var(--paper) 34%, transparent) 0 2px, transparent 2px 7px)";
 
 const AgendaPanel: React.FC<{
   date: string;
@@ -1057,15 +1030,13 @@ const AgendaPanel: React.FC<{
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center justify-between gap-3 border-b border-neutral-200 px-5 py-4 dark:border-[#222222]">
+      <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
         <div className="min-w-0">
           <p className="text-[15px] font-semibold tracking-tight">
             {dayLabel}
-            <span className="font-normal text-neutral-500 dark:text-[#8E8E8E]">
-              , {formatMonthDay(date)}
-            </span>
+            <span className="font-normal text-ink-soft">, {formatMonthDay(date)}</span>
           </p>
-          <p className="mt-0.5 text-[12px] text-neutral-500 dark:text-[#8E8E8E]">
+          <p className="mt-0.5 text-[12px] text-ink-soft">
             {dayTasks.length === 0
               ? "Nothing planned"
               : `${dayTasks.length} planned · ${doneCount} done`}
@@ -1075,7 +1046,7 @@ const AgendaPanel: React.FC<{
           type="button"
           onClick={onAdd}
           aria-label="Add a task to this day"
-          className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-neutral-200 bg-neutral-50 text-neutral-500 transition hover:text-neutral-900 dark:border-[#222222] dark:bg-[#161616] dark:text-[#8E8E8E] dark:hover:text-[#F5F5F5]"
+          className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-line bg-wall text-ink-soft transition hover:text-ink"
         >
           <Plus className="h-4 w-4" />
         </button>
@@ -1084,11 +1055,11 @@ const AgendaPanel: React.FC<{
       <div className="min-h-0 flex-1 overflow-y-auto px-3 py-3">
         {dayTasks.length === 0 ? (
           <div className="flex flex-col items-center px-4 py-10 text-center">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-200 bg-neutral-50 text-neutral-400 dark:border-[#222222] dark:bg-[#161616]">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-wall text-ink-soft">
               <CalendarClock className="h-5 w-5" strokeWidth={1.6} />
             </span>
             <p className="mt-3 text-[13px] font-medium">A free day</p>
-            <p className="mt-1 text-[12px] text-neutral-500 dark:text-[#8E8E8E]">
+            <p className="mt-1 text-[12px] text-ink-soft">
               Click the + button or any slot on the grid to schedule a task.
             </p>
           </div>
@@ -1121,7 +1092,7 @@ const AgendaPanel: React.FC<{
               </Reorder.Group>
             </MotionConfig>
             {timed.length > 1 && (
-              <p className="mt-3 px-2 text-[11px] text-neutral-400 dark:text-[#737373]">
+              <p className="mt-3 px-2 text-[11px] text-ink-soft">
                 Drag by the handle to reorder; tasks swap time slots.
               </p>
             )}
@@ -1146,7 +1117,7 @@ const DraggableAgendaRow: React.FC<{
       dragListener={false}
       dragControls={controls}
       className="relative"
-      whileDrag={{ scale: 1.02, boxShadow: "0 12px 28px -10px rgba(0,0,0,0.25)", zIndex: 10 }}
+      whileDrag={{ scale: 1.02, zIndex: 10 }}
       transition={motionTransitions.springSnappy}
     >
       <AgendaRow {...props} onGrab={(e) => controls.start(e)} />
@@ -1162,13 +1133,13 @@ const AgendaRow: React.FC<{
 }> = ({ task, onOpenTask, onUpdateTask, onGrab }) => {
   const color = TASK_COLORS[task.color ?? "sky"];
   return (
-    <div className="flex items-center gap-2 rounded-xl border border-neutral-200 bg-white px-2 py-2 dark:border-[#222222] dark:bg-[#141414]">
+    <div className="flex items-center gap-2 rounded-xl border border-line bg-paper px-2 py-2">
       {onGrab ? (
         <button
           type="button"
           onPointerDown={onGrab}
           aria-label={`Reorder ${task.title}`}
-          className="flex h-7 w-4 shrink-0 cursor-grab touch-none items-center justify-center text-neutral-400 hover:text-neutral-700 active:cursor-grabbing dark:text-[#666666] dark:hover:text-[#F5F5F5]"
+          className="flex h-7 w-4 shrink-0 cursor-grab touch-none items-center justify-center text-ink-soft hover:text-ink active:cursor-grabbing"
         >
           <GripVertical className="h-4 w-4" />
         </button>
@@ -1181,9 +1152,7 @@ const AgendaRow: React.FC<{
         aria-label={task.done ? `Mark ${task.title} as not done` : `Mark ${task.title} as done`}
         className={cn(
           "flex h-[18px] w-[18px] shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors",
-          task.done
-            ? "bg-teal-600 text-white"
-            : "border border-neutral-300 hover:border-teal-500 dark:border-[#444444]",
+          task.done ? "bg-neel text-paper" : "border border-line hover:border-neel",
         )}
       >
         {task.done && <Check className="h-3 w-3" strokeWidth={3} />}
@@ -1196,16 +1165,16 @@ const AgendaRow: React.FC<{
         <p
           className={cn(
             "truncate text-[13px] font-medium",
-            task.done && "text-neutral-400 line-through dark:text-[#737373]",
+            task.done && "text-ink-soft line-through",
           )}
         >
           {task.title}
         </p>
-        <p className="mt-0.5 flex items-center gap-1.5 text-[11.5px] text-neutral-500 dark:text-[#8E8E8E]">
+        <p className="mt-0.5 flex items-center gap-1.5 text-[11.5px] text-ink-soft">
           <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", color.dot)} />
           {task.start === null ? "All day" : formatRange(task.start, task.duration)}
           {task.loggedMinutes ? (
-            <span className="inline-flex items-center gap-0.5 rounded bg-teal-500/10 px-1.5 py-px text-[10.5px] font-medium text-teal-600 tabular-nums dark:text-teal-400">
+            <span className="inline-flex items-center gap-0.5 rounded bg-neel/10 px-1.5 py-px text-[10.5px] font-medium text-neel tabular-nums">
               <Timer className="h-2.5 w-2.5" />
               {formatDuration(task.loggedMinutes)}
             </span>
@@ -1222,40 +1191,45 @@ const WeekOverview: React.FC<{
   tasks: ScheduleTask[];
 }> = ({ date, today, tasks }) => {
   const days = weekDays(date);
+  const weekStart = days[0] ?? date;
+  const weekEnd = days[6] ?? date;
   const week = new Set(days);
   const inWeek = tasks.filter((t) => week.has(t.date));
 
   const counts = useMemo(() => {
-    const statuses = [
-      { id: "todo", label: "Not started", color: "bg-sky-400", count: 0 },
-      { id: "doing", label: "In progress", color: "bg-violet-400", count: 0 },
-      { id: "late", label: "Overdue", color: "bg-amber-400", count: 0 },
-      { id: "done", label: "Completed", color: "bg-emerald-500", count: 0 },
-    ];
+    let notStarted = 0;
+    let inProgress = 0;
+    let overdue = 0;
+    let completed = 0;
     for (const t of inWeek) {
-      if (t.done) statuses[3].count++;
-      else if (t.overdue || t.date < today) statuses[2].count++;
-      else if (t.loggedMinutes) statuses[1].count++;
-      else statuses[0].count++;
+      if (t.done) completed++;
+      else if (t.overdue || t.date < today) overdue++;
+      else if (t.loggedMinutes) inProgress++;
+      else notStarted++;
     }
-    return statuses;
+    return [
+      { id: "todo", label: "Not started", color: "bg-neel", count: notStarted },
+      { id: "doing", label: "In progress", color: "bg-haldi", count: inProgress },
+      { id: "late", label: "Overdue", color: "bg-sindoor", count: overdue },
+      { id: "done", label: "Completed", color: "bg-tulsi", count: completed },
+    ];
   }, [inWeek, today]);
 
   return (
-    <div className="border-t border-neutral-200 p-3 dark:border-[#222222]">
-      <section className="rounded-xl border border-neutral-200 bg-white px-4 pt-3.5 pb-2 dark:border-[#222222] dark:bg-[#141414]">
+    <div className="border-t border-line p-3">
+      <section className="rounded-xl border border-line bg-paper px-4 pt-3.5 pb-2">
         <div className="flex items-baseline justify-between">
-          <p className="text-[11.5px] text-neutral-400 dark:text-[#737373]">Tasks overview</p>
-          <p className="text-[11px] text-neutral-400 tabular-nums dark:text-[#737373]">
-            {formatMonthDay(days[0])} –{" "}
-            {sameMonth(days[0], days[6]) ? dayOfMonth(days[6]) : formatMonthDay(days[6])}
+          <p className="text-[11.5px] text-ink-soft">Tasks overview</p>
+          <p className="text-[11px] text-ink-soft tabular-nums">
+            {formatMonthDay(weekStart)} –{" "}
+            {sameMonth(weekStart, weekEnd) ? dayOfMonth(weekEnd) : formatMonthDay(weekEnd)}
           </p>
         </div>
         <h3 className="mt-0.5 text-[15px] font-semibold tracking-tight">Everything at a glance</h3>
 
         <div className="mt-3 flex h-2.5 gap-[3px]">
           {inWeek.length === 0 ? (
-            <span className="h-full flex-1 rounded-full border border-neutral-200 bg-neutral-100 dark:border-[#222222] dark:bg-[#1D1D1D]" />
+            <span className="h-full flex-1 rounded-full border border-line bg-muted" />
           ) : (
             counts
               .filter((c) => c.count > 0)
@@ -1278,13 +1252,13 @@ const WeekOverview: React.FC<{
               key={c.id}
               className={cn(
                 "flex h-8 items-center gap-2.5 text-[12.5px]",
-                i > 0 && "border-t border-neutral-100 dark:border-[#222222]",
+                i > 0 && "border-t border-line",
                 !c.count && "opacity-55",
               )}
             >
               <span className={cn("h-2 w-2 rounded-full", c.color)} />
               <span className="flex-1">{c.label}</span>
-              <span className="text-neutral-500 tabular-nums dark:text-[#8E8E8E]">
+              <span className="text-ink-soft tabular-nums">
                 {c.count} {c.count === 1 ? "task" : "tasks"}
               </span>
             </li>
@@ -1329,7 +1303,7 @@ const TaskComposerModal: React.FC<{
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 p-4"
     >
       <motion.form
         initial={{ opacity: 0, scale: 0.96, y: 8 }}
@@ -1338,7 +1312,7 @@ const TaskComposerModal: React.FC<{
         transition={motionTransitions.springSnappy}
         onClick={(e) => e.stopPropagation()}
         onSubmit={submit}
-        className="w-full max-w-md rounded-2xl border border-neutral-200 bg-white p-5 shadow-xl dark:border-[#222222] dark:bg-[#121212]"
+        className="w-full max-w-md rounded-xl border border-line bg-paper p-5 shadow-sm"
       >
         <div className="mb-4 flex items-center justify-between">
           <h3 className="text-[15px] font-semibold">
@@ -1347,7 +1321,7 @@ const TaskComposerModal: React.FC<{
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-[#1E1E1E]"
+            className="rounded-lg p-1 text-ink-soft hover:bg-muted hover:text-ink"
           >
             <X className="h-4 w-4" />
           </button>
@@ -1359,32 +1333,32 @@ const TaskComposerModal: React.FC<{
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Task title (e.g. System design)"
-            className="w-full rounded-lg border border-neutral-200 bg-transparent px-3 py-2 text-[13.5px] outline-none focus:border-teal-500 dark:border-[#2A2A2A]"
+            className="w-full rounded-lg border border-line bg-transparent px-3 py-2 text-[13.5px] outline-none focus:border-ring"
           />
 
           <div className="grid grid-cols-3 gap-2">
-            <label className="text-[11.5px] text-neutral-500">
+            <label className="text-[11.5px] text-ink-soft">
               Date
               <input
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-neutral-200 bg-transparent px-2 py-1.5 text-[12.5px] text-neutral-900 dark:border-[#2A2A2A] dark:text-[#F5F5F5]"
+                className="mt-1 w-full rounded-lg border border-line bg-transparent px-2 py-1.5 text-[12.5px] text-ink"
               />
             </label>
-            <label className="text-[11.5px] text-neutral-500">
+            <label className="text-[11.5px] text-ink-soft">
               Start
               <input
                 type="time"
                 value={formatTime(start)}
                 onChange={(e) => {
-                  const [h, m] = e.target.value.split(":").map(Number);
+                  const [h = 0, m = 0] = e.target.value.split(":").map(Number);
                   setStart(h * 60 + m);
                 }}
-                className="mt-1 w-full rounded-lg border border-neutral-200 bg-transparent px-2 py-1.5 text-[12.5px] text-neutral-900 dark:border-[#2A2A2A] dark:text-[#F5F5F5]"
+                className="mt-1 w-full rounded-lg border border-line bg-transparent px-2 py-1.5 text-[12.5px] text-ink"
               />
             </label>
-            <label className="text-[11.5px] text-neutral-500">
+            <label className="text-[11.5px] text-ink-soft">
               Duration (m)
               <input
                 type="number"
@@ -1392,7 +1366,7 @@ const TaskComposerModal: React.FC<{
                 step={15}
                 value={duration}
                 onChange={(e) => setDuration(Math.max(15, Number(e.target.value)))}
-                className="mt-1 w-full rounded-lg border border-neutral-200 bg-transparent px-2 py-1.5 text-[12.5px] text-neutral-900 dark:border-[#2A2A2A] dark:text-[#F5F5F5]"
+                className="mt-1 w-full rounded-lg border border-line bg-transparent px-2 py-1.5 text-[12.5px] text-ink"
               />
             </label>
           </div>
@@ -1407,8 +1381,7 @@ const TaskComposerModal: React.FC<{
                 className={cn(
                   "h-5 w-5 cursor-pointer rounded-full transition-transform",
                   TASK_COLORS[c].swatch,
-                  color === c &&
-                    "scale-110 ring-2 ring-teal-500 ring-offset-2 dark:ring-offset-[#121212]",
+                  color === c && "scale-110 ring-2 ring-neel ring-offset-2",
                 )}
               />
             ))}
@@ -1420,7 +1393,7 @@ const TaskComposerModal: React.FC<{
             <button
               type="button"
               onClick={onDelete}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/30"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium text-sindoor hover:bg-sindoor-soft"
             >
               <Trash2 className="h-3.5 w-3.5" />
               Delete
@@ -1432,13 +1405,13 @@ const TaskComposerModal: React.FC<{
             <button
               type="button"
               onClick={onClose}
-              className="cursor-pointer rounded-lg border border-neutral-200 px-3 py-1.5 text-[13px] font-medium dark:border-[#2A2A2A]"
+              className="cursor-pointer rounded-lg border border-line px-3 py-1.5 text-[13px] font-medium"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="cursor-pointer rounded-lg bg-teal-600 px-3.5 py-1.5 text-[13px] font-medium text-white hover:bg-teal-700"
+              className="cursor-pointer rounded-lg bg-neel px-3.5 py-1.5 text-[13px] font-medium text-paper hover:bg-neel/90"
             >
               Save
             </button>

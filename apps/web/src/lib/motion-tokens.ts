@@ -1,3 +1,4 @@
+// Restyled to HaalChaal tokens from Animate UI and EasyUI.
 import type { Transition } from "motion/react";
 
 /**

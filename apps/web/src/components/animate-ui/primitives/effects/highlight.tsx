@@ -1,7 +1,8 @@
+// Restyled to HaalChaal tokens from Animate UI.
 "use client";
 
 import * as React from "react";
-import { AnimatePresence, motion, type Transition } from "motion/react";
+import { AnimatePresence, MotionConfig, motion, type Transition } from "motion/react";
 
 import { cn } from "@/lib/utils";
 
@@ -309,17 +310,19 @@ function Highlight<T extends React.ElementType = "div">({ ref, ...props }: Highl
         forceUpdateBounds: (props as ParentModeHighlightProps)?.forceUpdateBounds,
       }}
     >
-      {enabled
-        ? controlledItems
-          ? render(children)
-          : render(
-              React.Children.map(children, (child, index) => (
-                <HighlightItem key={index} className={props?.itemsClassName}>
-                  {child}
-                </HighlightItem>
-              )),
-            )
-        : children}
+      <MotionConfig reducedMotion="user">
+        {enabled
+          ? controlledItems
+            ? render(children)
+            : render(
+                React.Children.map(children, (child, index) => (
+                  <HighlightItem key={index} className={props?.itemsClassName}>
+                    {child}
+                  </HighlightItem>
+                )),
+              )
+          : children}
+      </MotionConfig>
     </HighlightContext.Provider>
   );
 }

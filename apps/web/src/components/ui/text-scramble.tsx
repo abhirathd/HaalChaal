@@ -1,6 +1,7 @@
+// Restyled to HaalChaal tokens from Motion Primitives.
 "use client";
 import { type JSX, useEffect, useState } from "react";
-import { motion, MotionProps } from "motion/react";
+import { motion, useReducedMotion, type MotionProps } from "motion/react";
 
 export type TextScrambleProps = {
   children: string;
@@ -28,6 +29,7 @@ export function TextScramble({
 }: TextScrambleProps) {
   const MotionComponent = motion.create(Component as keyof JSX.IntrinsicElements);
   const [displayText, setDisplayText] = useState(children);
+  const reduceMotion = useReducedMotion();
   const [isAnimating, setIsAnimating] = useState(false);
   const text = children;
 
@@ -68,7 +70,7 @@ export function TextScramble({
   };
 
   useEffect(() => {
-    if (!trigger) return;
+    if (!trigger || reduceMotion) return;
 
     scramble();
   }, [trigger]);

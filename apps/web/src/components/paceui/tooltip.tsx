@@ -1,3 +1,4 @@
+// Restyled to HaalChaal tokens from PaceUI.
 import * as React from "react";
 
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
@@ -330,7 +331,7 @@ function TooltipProvider({
                     layout
                     transition={transition}
                     className={cn(
-                      "relative w-fit max-w-xs rounded-md bg-foreground px-3 py-1.5 text-xs text-background shadow-md select-none",
+                      "relative w-fit max-w-xs rounded-md bg-foreground px-3 py-1.5 text-xs text-background shadow-sm select-none",
                       activeData.className,
                     )}
                   >
@@ -353,7 +354,7 @@ function TooltipProvider({
                     {activeData.showArrow !== false && (
                       <div
                         className={cn(
-                          "pointer-events-none absolute size-2 rotate-45 rounded-[1px] bg-foreground",
+                          "pointer-events-none absolute size-2 rotate-45 rounded-sm bg-foreground",
                           side === "top" && "-bottom-1 left-1/2 -translate-x-1/2",
                           side === "bottom" && "-top-1 left-1/2 -translate-x-1/2",
                           side === "left" && "top-1/2 -right-1 -translate-y-1/2",
@@ -546,14 +547,14 @@ function TooltipContent({
         <TooltipPrimitive.Popup
           data-slot="tooltip-content"
           className={cn(
-            "data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-[state=delayed-open]:animate-in data-[state=delayed-open]:fade-in-0 data-[state=delayed-open]:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-50 w-fit max-w-xs origin-(--transform-origin) rounded-md bg-foreground px-3 py-1.5 text-xs text-background shadow-md",
+            "data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-[state=delayed-open]:animate-in data-[state=delayed-open]:fade-in-0 data-[state=delayed-open]:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-50 w-fit max-w-xs origin-(--transform-origin) rounded-md bg-foreground px-3 py-1.5 text-xs text-background shadow-sm",
             className,
           )}
           {...props}
         >
           {children}
           {showArrow && (
-            <TooltipPrimitive.Arrow className="z-50 size-2.5 translate-y-[calc(-50%-2px)] rotate-45 rounded-[2px] bg-foreground fill-foreground data-[side=bottom]:top-1 data-[side=left]:top-1/2! data-[side=left]:-right-1 data-[side=left]:-translate-y-1/2 data-[side=right]:top-1/2! data-[side=right]:-left-1 data-[side=right]:-translate-y-1/2 data-[side=top]:-bottom-2.5" />
+            <TooltipPrimitive.Arrow className="z-50 size-2.5 translate-y-[calc(-50%-2px)] rotate-45 rounded-sm bg-foreground fill-foreground data-[side=bottom]:top-1 data-[side=left]:top-1/2! data-[side=left]:-right-1 data-[side=left]:-translate-y-1/2 data-[side=right]:top-1/2! data-[side=right]:-left-1 data-[side=right]:-translate-y-1/2 data-[side=top]:-bottom-2.5" />
           )}
         </TooltipPrimitive.Popup>
       </TooltipPrimitive.Positioner>

@@ -1,3 +1,4 @@
+// Restyled to HaalChaal tokens from the shadcn registries.
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
@@ -148,15 +149,15 @@ export const UndoToast: React.FC<UndoToastProps> = ({
     if (icon) return icon;
     switch (variant) {
       case "success":
-        return <Check className="h-4 w-4 text-emerald-400" />;
+        return <Check className="h-4 w-4 text-tulsi" />;
       case "warning":
-        return <AlertTriangle className="h-4 w-4 text-amber-400" />;
+        return <AlertTriangle className="h-4 w-4 text-haldi-ink" />;
       case "error":
-        return <AlertCircle className="h-4 w-4 text-rose-400" />;
+        return <AlertCircle className="h-4 w-4 text-sindoor" />;
       case "info":
-        return <Info className="h-4 w-4 text-sky-400" />;
+        return <Info className="h-4 w-4 text-neel" />;
       default:
-        return <Trash2 className="h-4 w-4 text-[#A1A1A1]" />;
+        return <Trash2 className="h-4 w-4 text-ink-soft" />;
     }
   };
 
@@ -177,7 +178,7 @@ export const UndoToast: React.FC<UndoToastProps> = ({
               remainingTimeRef.current = (progress / 100) * duration;
             }}
             className={cn(
-              "pointer-events-auto relative max-w-md min-w-[280px] overflow-hidden rounded-xl border border-[#1F1F1F] bg-[#0E0E0E] p-3.5 font-sans text-[#FAFAFA] shadow-[0_12px_32px_rgba(0,0,0,0.6)] select-none sm:min-w-[340px] sm:p-4",
+              "pointer-events-auto relative max-w-md min-w-[280px] overflow-hidden rounded-xl border border-line bg-paper p-3.5 font-sans text-ink select-none sm:min-w-[340px] sm:p-4",
               className,
             )}
             role="status"
@@ -185,14 +186,14 @@ export const UndoToast: React.FC<UndoToastProps> = ({
           >
             <div className="relative z-10 flex items-center justify-between gap-3">
               {/* Icon / Status indicator */}
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#1F1F1F] bg-[#141414]">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-paper">
                 {isRestored ? (
                   <motion.div
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
                     transition={motionTransitions.springSnappy}
                   >
-                    <Check className="h-4 w-4 text-emerald-400" />
+                    <Check className="h-4 w-4 text-tulsi" />
                   </motion.div>
                 ) : (
                   getVariantIcon()
@@ -201,11 +202,11 @@ export const UndoToast: React.FC<UndoToastProps> = ({
 
               {/* Text copy */}
               <div className="min-w-0 flex-1 pr-1">
-                <p className="truncate text-xs font-semibold text-[#FAFAFA]">
+                <p className="truncate text-xs font-semibold text-ink">
                   {isRestored ? restoredMessage : title}
                 </p>
                 {description && !isRestored && (
-                  <p className="mt-0.5 truncate text-[11px] text-[#A1A1A1]">{description}</p>
+                  <p className="mt-0.5 truncate text-[11px] text-ink-soft">{description}</p>
                 )}
               </div>
 
@@ -215,9 +216,9 @@ export const UndoToast: React.FC<UndoToastProps> = ({
                   <button
                     type="button"
                     onClick={handleUndoClick}
-                    className="focus-ring inline-flex cursor-pointer items-center gap-1 rounded-md border border-[#1F1F1F] bg-[#141414] px-2.5 py-1 text-xs font-medium text-[#FAFAFA] transition-colors hover:border-[#4A4A4A] hover:bg-[#0E0E0E]"
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-line bg-paper px-2.5 py-1 text-xs font-medium text-ink transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <Undo2 className="h-3 w-3 text-[#A1A1A1]" />
+                    <Undo2 className="h-3 w-3 text-ink-soft" />
                     <span>{undoLabel}</span>
                   </button>
                 )}
@@ -225,7 +226,7 @@ export const UndoToast: React.FC<UndoToastProps> = ({
                 <button
                   type="button"
                   onClick={handleDismiss}
-                  className="focus-ring cursor-pointer rounded-md p-1 text-[#525252] transition-colors hover:bg-[#141414] hover:text-[#FAFAFA]"
+                  className="cursor-pointer rounded-md p-1 text-ink-soft transition-colors hover:bg-muted hover:text-ink focus-visible:ring-2 focus-visible:ring-ring"
                   aria-label="Close notification"
                 >
                   <X className="h-3.5 w-3.5" />
@@ -235,9 +236,9 @@ export const UndoToast: React.FC<UndoToastProps> = ({
 
             {/* Live Progress Bar countdown indicator */}
             {showProgress && !isRestored && (
-              <div className="absolute right-0 bottom-0 left-0 h-[2px] bg-[#050505]">
+              <div className="absolute right-0 bottom-0 left-0 h-[2px] bg-line">
                 <motion.div
-                  className="h-full origin-left bg-[#FAFAFA]"
+                  className="h-full origin-left bg-neel"
                   style={{ scaleX: progress / 100 }}
                 />
               </div>

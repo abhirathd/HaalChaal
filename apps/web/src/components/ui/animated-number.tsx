@@ -1,6 +1,13 @@
+// Restyled to HaalChaal tokens from Motion Primitives.
 "use client";
 import { cn } from "@/lib/utils";
-import { motion, SpringOptions, useSpring, useTransform } from "motion/react";
+import {
+  motion,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+  type SpringOptions,
+} from "motion/react";
 import { useEffect } from "react";
 
 export type AnimatedNumberProps = {
@@ -16,14 +23,16 @@ export function AnimatedNumber({
   springOptions,
   as = "span",
 }: AnimatedNumberProps) {
-  const MotionComponent = motion.create(as as keyof JSX.IntrinsicElements);
+  const MotionComponent = motion.create(as);
 
+  const reduceMotion = useReducedMotion();
   const spring = useSpring(value, springOptions);
   const display = useTransform(spring, (current) => Math.round(current).toLocaleString());
 
   useEffect(() => {
-    spring.set(value);
-  }, [spring, value]);
+    if (reduceMotion) spring.jump(value);
+    else spring.set(value);
+  }, [spring, value, reduceMotion]);
 
   return <MotionComponent className={cn("tabular-nums", className)}>{display}</MotionComponent>;
 }

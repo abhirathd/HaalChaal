@@ -1,3 +1,4 @@
+// Restyled to HaalChaal tokens from the shadcn registries.
 "use client";
 
 import {
@@ -58,7 +59,7 @@ const toDay = (d: string | Date): number | null => {
       ? null
       : Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY_MS);
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d);
-  if (m) return Math.floor(Date.UTC(+m[1], +m[2] - 1, +m[3]) / DAY_MS);
+  if (m) return Math.floor(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) / DAY_MS);
   const p = new Date(d);
   return isNaN(+p) ? null : toDay(p);
 };
@@ -89,7 +90,7 @@ export function ActivityHeatmap({
   weeks = 53,
   endDate,
   weekStart = 0,
-  color = "#34d399",
+  color = "var(--neel)",
   unit = "contributions",
   minCell = 11,
   animated = true,
@@ -207,7 +208,8 @@ export function ActivityHeatmap({
         .filter((x) => !narrow || x.r % 2 === 0)
     : [1, 3, 5].map((k) => {
         const r = (k - weekStart + 7) % 7;
-        return { r, text: narrow ? WEEKDAYS[k].slice(0, 1) : WEEKDAYS[k] };
+        const name = WEEKDAYS[k] ?? "";
+        return { r, text: narrow ? name.slice(0, 1) : name };
       });
 
   const locate = (e: ReactPointerEvent<SVGRectElement>) => {
@@ -250,9 +252,7 @@ export function ActivityHeatmap({
       />
 
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <p className="text-[13px] font-medium text-neutral-900 tabular-nums dark:text-neutral-100">
-          {summary}
-        </p>
+        <p className="text-[13px] font-medium text-ink tabular-nums">{summary}</p>
         {model.best && model.best.v > 0 && (
           <p className={`text-[12px] ${muted}`}>
             Peak {model.best.title} ·{" "}
@@ -270,10 +270,10 @@ export function ActivityHeatmap({
           tabIndex={0}
           onKeyDown={onKey}
           onBlur={() => setActive(null)}
-          className="block touch-pan-y overflow-visible rounded-md outline-none focus-visible:ring-2 focus-visible:ring-neutral-400/60 dark:focus-visible:ring-white/30"
+          className="block touch-pan-y overflow-visible rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {topLabels.map((l) => (
-            <text key={l.c} x={gx(l.c)} y={11} className="fill-neutral-500 text-[11px]">
+            <text key={l.c} x={gx(l.c)} y={11} className="fill-ink-soft text-[11px]">
               {l.text}
             </text>
           ))}
@@ -283,7 +283,7 @@ export function ActivityHeatmap({
               x={0}
               y={gy(l.r) + ch / 2}
               dominantBaseline="middle"
-              className="fill-neutral-500 text-[10.5px]"
+              className="fill-ink-soft text-[10.5px]"
             >
               {l.text}
             </text>
@@ -297,7 +297,7 @@ export function ActivityHeatmap({
                 width={24 * (cwEff + gap)}
                 height={ch + 4}
                 rx={5}
-                className="fill-black/[0.035] dark:fill-white/[0.04]"
+                className="fill-line/40"
                 initial={false}
                 animate={{ y: gy(active?.r ?? 0) - 2, opacity: active ? 1 : 0 }}
                 transition={reduce ? { duration: 0 } : { duration: 0.15 }}
@@ -307,7 +307,7 @@ export function ActivityHeatmap({
                 width={cwEff + 4}
                 height={7 * (ch + gap)}
                 rx={5}
-                className="fill-black/[0.035] dark:fill-white/[0.04]"
+                className="fill-line/40"
                 initial={false}
                 animate={{ x: gx(active?.c ?? 0) - 2, opacity: active ? 1 : 0 }}
                 transition={reduce ? { duration: 0 } : { duration: 0.15 }}
@@ -325,10 +325,7 @@ export function ActivityHeatmap({
                 width={cwEff}
                 height={ch}
                 rx={Math.min(3, cwEff / 4)}
-                className={cx(
-                  anim && "cj-cell",
-                  l === 0 && "fill-black/[0.05] dark:fill-white/[0.06]",
-                )}
+                className={cx(anim && "cj-cell", l === 0 && "fill-line")}
                 style={
                   {
                     ...lvlFill(l),
@@ -348,7 +345,7 @@ export function ActivityHeatmap({
             rx={Math.min(4, cwEff / 3)}
             fill="none"
             strokeWidth={1.5}
-            className="stroke-neutral-900 dark:stroke-white"
+            className="stroke-ink"
             initial={false}
             animate={{
               x: gx(active?.c ?? 0) - 1,
@@ -380,10 +377,10 @@ export function ActivityHeatmap({
         >
           {cur && (
             <>
-              <p className="font-medium text-neutral-900 tabular-nums dark:text-neutral-100">
-                {fullFmt.format(cur.v)} <span className="font-normal text-neutral-500">{unit}</span>
+              <p className="font-medium text-ink tabular-nums">
+                {fullFmt.format(cur.v)} <span className="font-normal text-ink-soft">{unit}</span>
               </p>
-              <p className="mt-0.5 text-neutral-500">{cur.title}</p>
+              <p className="mt-0.5 text-ink-soft">{cur.title}</p>
             </>
           )}
         </Tooltip>
@@ -393,16 +390,13 @@ export function ActivityHeatmap({
         {cur ? `${cur.title}: ${fullFmt.format(cur.v)} ${unit}` : ""}
       </p>
 
-      <div className="mt-3 flex items-center justify-end gap-2 text-[11.5px] text-neutral-500">
+      <div className="mt-3 flex items-center justify-end gap-2 text-[11.5px] text-ink-soft">
         Less
         <span className="flex gap-[3px]" aria-hidden>
           {LEVEL_MIX.map((m, i) => (
             <span
               key={i}
-              className={cx(
-                "h-[11px] w-[11px] rounded-[3px]",
-                i === 0 && "bg-black/[0.05] dark:bg-white/[0.06]",
-              )}
+              className={cx("h-[11px] w-[11px] rounded-sm", i === 0 && "bg-line")}
               style={
                 i === 0
                   ? undefined

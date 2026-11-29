@@ -1,6 +1,7 @@
+// Restyled to HaalChaal tokens from Motion Primitives.
 "use client";
 import { cn } from "@/lib/utils";
-import { useMotionValue, animate, motion } from "motion/react";
+import { useMotionValue, useReducedMotion, animate, motion } from "motion/react";
 import { useState, useEffect } from "react";
 import useMeasure from "react-use-measure";
 
@@ -23,6 +24,7 @@ export function InfiniteSlider({
   reverse = false,
   className,
 }: InfiniteSliderProps) {
+  const reduceMotion = useReducedMotion();
   const [currentSpeed, setCurrentSpeed] = useState(speed);
   const [ref, { width, height }] = useMeasure();
   const translation = useMotionValue(0);
@@ -30,6 +32,7 @@ export function InfiniteSlider({
   const [key, setKey] = useState(0);
 
   useEffect(() => {
+    if (reduceMotion) return;
     let controls;
     const size = direction === "horizontal" ? width : height;
     const contentSize = size + gap;
@@ -65,20 +68,32 @@ export function InfiniteSlider({
     }
 
     return controls?.stop;
-  }, [key, translation, currentSpeed, width, height, gap, isTransitioning, direction, reverse]);
+  }, [
+    key,
+    translation,
+    currentSpeed,
+    width,
+    height,
+    gap,
+    isTransitioning,
+    direction,
+    reverse,
+    reduceMotion,
+  ]);
 
-  const hoverProps = speedOnHover
-    ? {
-        onHoverStart: () => {
-          setIsTransitioning(true);
-          setCurrentSpeed(speedOnHover);
-        },
-        onHoverEnd: () => {
-          setIsTransitioning(true);
-          setCurrentSpeed(speed);
-        },
-      }
-    : {};
+  const hoverProps =
+    speedOnHover && !reduceMotion
+      ? {
+          onHoverStart: () => {
+            setIsTransitioning(true);
+            setCurrentSpeed(speedOnHover);
+          },
+          onHoverEnd: () => {
+            setIsTransitioning(true);
+            setCurrentSpeed(speed);
+          },
+        }
+      : {};
 
   return (
     <div className={cn("overflow-hidden", className)}>
@@ -93,7 +108,7 @@ export function InfiniteSlider({
         {...hoverProps}
       >
         {children}
-        {children}
+        {!reduceMotion && children}
       </motion.div>
     </div>
   );

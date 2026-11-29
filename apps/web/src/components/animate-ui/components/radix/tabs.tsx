@@ -1,4 +1,4 @@
-import * as React from "react";
+// Restyled to HaalChaal tokens from Animate UI.
 
 import {
   Tabs as TabsPrimitive,

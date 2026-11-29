@@ -1,3 +1,4 @@
+// Restyled to HaalChaal tokens from shadcn/ui.
 "use client";
 
 import * as React from "react";

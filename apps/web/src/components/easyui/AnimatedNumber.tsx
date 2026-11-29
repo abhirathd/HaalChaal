@@ -1,7 +1,8 @@
+// Restyled to HaalChaal tokens from EasyUI.
 "use client";
 
 import React, { useEffect } from "react";
-import { motion, useSpring, useTransform } from "motion/react";
+import { motion, useReducedMotion, useSpring, useTransform } from "motion/react";
 import { cn } from "../../lib/utils";
 
 export interface AnimatedNumberProps {
@@ -36,6 +37,7 @@ const DigitColumn: React.FC<{
 }> = ({ digit, stiffness = 160, damping = 18, mass = 0.8 }) => {
   const isNumber = !isNaN(parseInt(digit, 10));
   const numValue = isNumber ? parseInt(digit, 10) : 0;
+  const reduceMotion = useReducedMotion();
 
   const spring = useSpring(numValue, {
     stiffness,
@@ -46,8 +48,9 @@ const DigitColumn: React.FC<{
   const y = useTransform(spring, (current) => `-${current * 10}%`);
 
   useEffect(() => {
-    spring.set(numValue);
-  }, [spring, numValue]);
+    if (reduceMotion) spring.jump(numValue);
+    else spring.set(numValue);
+  }, [spring, numValue, reduceMotion]);
 
   if (!isNumber) {
     return <span className="inline-block">{digit}</span>;
@@ -89,7 +92,7 @@ export const AnimatedNumber: React.FC<AnimatedNumberProps> = ({
     }
 
     const fixed = Math.abs(val).toFixed(decimals);
-    const [intPart, decPart] = fixed.split(".");
+    const [intPart = "0", decPart] = fixed.split(".");
 
     let formattedInt = intPart;
     if (useGrouping) {
@@ -106,7 +109,7 @@ export const AnimatedNumber: React.FC<AnimatedNumberProps> = ({
   return (
     <span
       className={cn(
-        "inline-flex items-baseline font-mono tracking-tight text-[#FAFAFA] select-none",
+        "inline-flex items-baseline tracking-tight text-ink tabular-nums select-none",
         className,
       )}
       aria-label={`${prefix}${formattedStr}${suffix}`}

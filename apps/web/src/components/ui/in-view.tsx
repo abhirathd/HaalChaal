@@ -1,6 +1,14 @@
+// Restyled to HaalChaal tokens from Motion Primitives.
 "use client";
-import { ReactNode, useRef, useState } from "react";
-import { motion, useInView, Variant, Transition, UseInViewOptions } from "motion/react";
+import { type ReactNode, useRef, useState } from "react";
+import {
+  motion,
+  useInView,
+  useReducedMotion,
+  type Variant,
+  type Transition,
+  type UseInViewOptions,
+} from "motion/react";
 
 export type InViewProps = {
   children: ReactNode;
@@ -29,6 +37,7 @@ export function InView({
 }: InViewProps) {
   const ref = useRef(null);
   const isInView = useInView(ref, viewOptions);
+  const reduceMotion = useReducedMotion();
 
   const [isViewed, setIsViewed] = useState(false);
 
@@ -41,10 +50,9 @@ export function InView({
       onAnimationComplete={() => {
         if (once) setIsViewed(true);
       }}
-      animate={isInView || isViewed ? "visible" : "hidden"}
-
+      animate={reduceMotion || isInView || isViewed ? "visible" : "hidden"}
       variants={variants}
-      transition={transition}
+      transition={reduceMotion ? { duration: 0 } : transition}
     >
       {children}
     </MotionComponent>

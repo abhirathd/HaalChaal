@@ -1,3 +1,4 @@
+// Restyled to HaalChaal tokens from the shadcn registries.
 "use client";
 
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
@@ -37,6 +38,9 @@ export type TourStep = {
   /** Set false to never auto-scroll to this target */
   scroll?: boolean;
 };
+
+/** Used when the step index is out of range, so the card still renders safely */
+const EMPTY_STEP: TourStep = { title: "", body: null };
 
 export type TourCloseReason = "done" | "skip" | "dismiss";
 
@@ -217,7 +221,7 @@ export function ProductTour({
   const nextRef = useRef<HTMLButtonElement>(null);
   const safeRef = useRef<HTMLDivElement>(null);
 
-  const step = steps[index];
+  const step = steps[index] ?? EMPTY_STEP;
   const stepRef = useRef(step);
   stepRef.current = step;
 
@@ -278,7 +282,7 @@ export function ProductTour({
     let cancelled = false;
     preparingRef.current = true;
     (async () => {
-      const s = steps[index];
+      const s = steps[index] ?? EMPTY_STEP;
       const compact = window.innerWidth < SMALL;
       if (compact) await frame(); // let the new card content report its height first
       if (cancelled) return;
@@ -425,6 +429,7 @@ export function ProductTour({
     if (!f?.length) return;
     const first = f[0];
     const last = f[f.length - 1];
+    if (!first || !last) return;
     if (e.shiftKey && document.activeElement === first) {
       e.preventDefault();
       last.focus();
@@ -437,7 +442,7 @@ export function ProductTour({
   if (!mounted) return null;
   const isLast = index === steps.length - 1;
   const btn =
-    "rounded-lg px-3 py-1.5 max-sm:px-4 max-sm:py-2.5 max-sm:text-sm [-webkit-tap-highlight-color:transparent] text-[13px] font-medium outline-none transition-transform duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-neutral-400";
+    "rounded-lg px-3 py-1.5 max-sm:px-4 max-sm:py-2.5 max-sm:text-sm [-webkit-tap-highlight-color:transparent] text-[13px] font-medium outline-none transition-transform duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring";
 
   return createPortal(
     <AnimatePresence>
@@ -504,20 +509,20 @@ export function ProductTour({
             aria-modal="true"
             aria-label="Product tour"
             onKeyDown={trapTab}
-            className="absolute top-0 left-0 w-[calc(100vw-24px)] max-w-[440px] overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl shadow-black/20 sm:w-[340px] sm:max-w-none dark:border-neutral-800 dark:bg-neutral-950"
+            className="absolute top-0 left-0 w-[calc(100vw-24px)] max-w-[440px] overflow-hidden rounded-xl border border-line bg-paper shadow-sm sm:w-[340px] sm:max-w-none"
             style={{ x: cx, y: cy }}
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: ready ? 1 : 0, scale: ready ? 1 : 0.96 }}
             transition={{ duration: 0.2, ease: EASE_OUT }}
           >
-            <div className="flex items-center justify-between px-4 pt-3 text-[11px] text-neutral-500 tabular-nums">
+            <div className="flex items-center justify-between px-4 pt-3 text-[11px] text-ink-soft tabular-nums">
               <span>
                 {index + 1} of {steps.length}
               </span>
               <button
                 type="button"
                 onClick={() => onClose("skip")}
-                className="-my-1.5 -mr-2 rounded px-2 py-1.5 transition-colors duration-150 outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-neutral-400 [@media(hover:hover)]:hover:text-neutral-900 dark:[@media(hover:hover)]:hover:text-neutral-100"
+                className="-my-1.5 -mr-2 rounded px-2 py-1.5 transition-colors duration-150 outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-ring [@media(hover:hover)]:hover:text-ink"
               >
                 Skip
               </button>
@@ -543,12 +548,10 @@ export function ProductTour({
                   transition={{ duration: 0.2, ease: EASE_OUT }}
                   className="px-4 pt-2 pb-1"
                 >
-                  <h2 className="text-[15px] font-semibold tracking-tight text-neutral-900 dark:text-neutral-50">
+                  <h2 className="text-[15px] font-semibold tracking-tight text-ink">
                     {step.title}
                   </h2>
-                  <div className="mt-1 text-[13px] leading-relaxed text-neutral-500">
-                    {step.body}
-                  </div>
+                  <div className="mt-1 text-[13px] leading-relaxed text-ink-soft">{step.body}</div>
                 </motion.div>
               </AnimatePresence>
             </motion.div>
@@ -565,10 +568,8 @@ export function ProductTour({
                     className="group px-[3px] py-2 outline-none [-webkit-tap-highlight-color:transparent] max-sm:px-1 max-sm:py-3"
                   >
                     <span
-                      className={`block h-1.5 rounded-full transition-[width,background-color] duration-200 ease-out group-focus-visible:ring-2 group-focus-visible:ring-neutral-400 ${
-                        i === index
-                          ? "w-4 bg-neutral-900 dark:bg-neutral-100"
-                          : "w-1.5 bg-neutral-300 dark:bg-neutral-700"
+                      className={`block h-1.5 rounded-full transition-[width,background-color] duration-200 ease-out group-focus-visible:ring-2 group-focus-visible:ring-ring ${
+                        i === index ? "w-4 bg-primary" : "w-1.5 bg-line"
                       }`}
                     />
                   </button>
@@ -579,7 +580,7 @@ export function ProductTour({
                   <button
                     type="button"
                     onClick={() => go(index - 1)}
-                    className={`${btn} text-neutral-600 dark:text-neutral-400 [@media(hover:hover)]:hover:bg-neutral-100 dark:[@media(hover:hover)]:hover:bg-neutral-900`}
+                    className={`${btn} text-ink-soft [@media(hover:hover)]:hover:bg-muted`}
                   >
                     Back
                   </button>
@@ -588,7 +589,7 @@ export function ProductTour({
                   ref={nextRef}
                   type="button"
                   onClick={() => go(index + 1)}
-                  className={`${btn} bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900`}
+                  className={`${btn} bg-primary text-paper`}
                 >
                   {isLast ? "Done" : "Next"}
                 </button>
@@ -637,30 +638,29 @@ export function ProductTourDemo() {
     },
   ];
 
-  const card =
-    "rounded-2xl border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900";
+  const card = "rounded-xl border border-line bg-paper p-5";
 
   return (
-    <div className="min-h-dvh bg-neutral-50 p-4 text-neutral-900 sm:p-6 dark:bg-neutral-950 dark:text-neutral-50">
+    <div className="min-h-dvh bg-wall p-4 text-ink sm:p-6">
       <header className="mx-auto flex max-w-4xl items-center gap-2.5 sm:gap-3">
         <div
           data-tour="search"
-          className="flex h-10 min-w-0 flex-1 items-center gap-2.5 rounded-xl border border-neutral-200 bg-white px-3 text-sm text-neutral-500 dark:border-neutral-800 dark:bg-neutral-900"
+          className="flex h-10 min-w-0 flex-1 items-center gap-2.5 rounded-xl border border-line bg-paper px-3 text-sm text-ink-soft"
         >
-          <Search className="size-4 shrink-0 text-neutral-400" />
+          <Search className="size-4 shrink-0 text-ink-soft" />
           <span className="hidden sm:inline">Search…</span>
         </div>
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="h-10 cursor-pointer rounded-xl border border-neutral-200 px-4 text-sm font-medium transition-transform active:scale-[0.97] dark:border-neutral-800"
+          className="h-10 cursor-pointer rounded-xl border border-line px-4 text-sm font-medium transition-transform active:scale-[0.97]"
         >
           Start tour
         </button>
         <button
           type="button"
           data-tour="new"
-          className="h-10 rounded-xl bg-neutral-900 px-4 text-sm font-medium text-white dark:bg-neutral-100 dark:text-neutral-900"
+          className="h-10 rounded-xl bg-primary px-4 text-sm font-medium text-paper"
         >
           New project
         </button>
@@ -670,7 +670,7 @@ export function ProductTourDemo() {
         <div data-tour="stats" className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {["Revenue", "Active users", "Churn"].map((l, i) => (
             <div key={l} className={card}>
-              <p className="text-[13px] text-neutral-500">{l}</p>
+              <p className="text-[13px] text-ink-soft">{l}</p>
               <p className="mt-1 text-2xl font-semibold tabular-nums">
                 {["$48.2k", "2,841", "1.9%"][i]}
               </p>
@@ -680,7 +680,7 @@ export function ProductTourDemo() {
         <div className="h-[70svh]" />
         <div data-tour="activity" className={`${card} h-40`}>
           <p className="text-sm font-medium">Activity</p>
-          <p className="mt-1 text-[13px] text-neutral-500">
+          <p className="mt-1 text-[13px] text-ink-soft">
             Nothing yet — your team’s updates will show up here.
           </p>
         </div>

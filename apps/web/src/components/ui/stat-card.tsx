@@ -1,3 +1,4 @@
+// Restyled to HaalChaal tokens from the shadcn registries.
 "use client";
 
 import React, { type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
@@ -92,15 +93,18 @@ export function StatCard({
       [padX + i * stepX, padT + (1 - (v - min) / span) * (H - padT - padB)] as [number, number],
   );
   const line = monotonePath(pts);
-  const area =
-    n > 1 ? `${line}L${pts[n - 1][0].toFixed(2)} ${H}L${pts[0][0].toFixed(2)} ${H}Z` : "";
+  const firstPt = pts[0] ?? [0, 0];
+  const lastPt = pts[n - 1] ?? [0, 0];
+  const firstTrend = trend[0] ?? 0;
+  const lastTrend = trend[n - 1] ?? 0;
+  const area = n > 1 ? `${line}L${lastPt[0].toFixed(2)} ${H}L${firstPt[0].toFixed(2)} ${H}Z` : "";
 
   const pct =
     delta ??
     (previous !== undefined && previous !== 0
       ? ((value - previous) / Math.abs(previous)) * 100
-      : n > 1 && trend[0] !== 0
-        ? ((trend[n - 1] - trend[0]) / Math.abs(trend[0])) * 100
+      : n > 1 && firstTrend !== 0
+        ? ((lastTrend - firstTrend) / Math.abs(firstTrend)) * 100
         : 0);
   const rounded = Math.round(pct * 10) / 10;
   const good = rounded === 0 ? null : goodWhen === "up" ? rounded > 0 : rounded < 0;
@@ -112,7 +116,7 @@ export function StatCard({
   const text = useTransform(shown, (v) => fmt.current(v));
   const mounted = useRef(false);
   useEffect(() => {
-    const target = active === null ? value : trend[active];
+    const target = active === null ? value : (trend[active] ?? value);
     const intro = !mounted.current;
     mounted.current = true;
     const c = animate(shown, target, { duration: reduce ? 0 : intro ? 1.1 : 0.22, ease: EASE_OUT });
@@ -166,17 +170,16 @@ export function StatCard({
       onPointerLeave={(e) => e.pointerType === "mouse" && setActive(null)}
       onKeyDown={onKey}
       onBlur={() => setActive(null)}
-      className={`group relative min-w-0 overflow-hidden rounded-2xl bg-white pt-4 text-neutral-700 transition-[box-shadow] duration-200 select-none dark:bg-[#0b0b0c] dark:text-neutral-300 ${ring} ${focus} [@media(hover:hover)]:hover:ring-black/15 dark:[@media(hover:hover)]:hover:ring-white/15 ${className}`}
-      style={{ boxShadow: "0 1px 2px rgba(0,0,0,0.04), 0 18px 36px -28px rgba(0,0,0,0.2)" }}
+      className={`group relative min-w-0 overflow-hidden rounded-xl bg-paper pt-4 text-ink transition-[box-shadow] duration-200 select-none ${ring} ${focus} [@media(hover:hover)]:hover:ring-ink/15 ${className}`}
     >
       <div className="flex items-start justify-between gap-3 px-4">
         <p className={`truncate text-[12.5px] ${muted}`}>{label}</p>
         <span
           className={cx(
             "inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] font-medium tabular-nums",
-            good === null && "bg-black/[0.05] text-neutral-500 dark:bg-white/[0.06]",
-            good === true && "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-            good === false && "bg-rose-500/10 text-rose-600 dark:text-rose-400",
+            good === null && "bg-ink/[0.05] text-ink-soft",
+            good === true && "bg-tulsi/10 text-tulsi",
+            good === false && "bg-sindoor/10 text-sindoor",
           )}
         >
           {rounded !== 0 && (
@@ -193,7 +196,7 @@ export function StatCard({
         </span>
       </div>
 
-      <p className="mt-1.5 px-4 text-[28px] leading-none font-semibold tracking-[-0.035em] text-neutral-900 tabular-nums sm:text-[30px] dark:text-neutral-50">
+      <p className="mt-1.5 px-4 text-[28px] leading-none font-semibold tracking-[-0.035em] text-ink tabular-nums sm:text-[30px]">
         <motion.span>{text}</motion.span>
       </p>
       <p className={`mt-1.5 truncate px-4 text-[12px] ${muted}`}>{sub}</p>
@@ -205,7 +208,7 @@ export function StatCard({
             width={width}
             height={H}
             role="img"
-            aria-label={`${label} trend from ${format(trend[0])} to ${format(trend[n - 1])}`}
+            aria-label={`${label} trend from ${format(firstTrend)} to ${format(lastTrend)}`}
             className="block overflow-visible"
           >
             <defs>
@@ -236,8 +239,8 @@ export function StatCard({
             <g style={{ opacity: active === null ? 1 : 0, transition: "opacity .15s" }}>
               {anim && (
                 <motion.circle
-                  cx={pts[n - 1][0]}
-                  cy={pts[n - 1][1]}
+                  cx={lastPt[0]}
+                  cy={lastPt[1]}
                   r={3.5}
                   fill={color}
                   style={{ transformBox: "fill-box", transformOrigin: "center" }}
@@ -245,7 +248,7 @@ export function StatCard({
                   transition={{ repeat: Infinity, duration: 1.8, ease: "easeOut" }}
                 />
               )}
-              <circle cx={pts[n - 1][0]} cy={pts[n - 1][1]} r={3.5} fill={color} />
+              <circle cx={lastPt[0]} cy={lastPt[1]} r={3.5} fill={color} />
             </g>
             {/* scrubber */}
             <motion.g
@@ -258,7 +261,7 @@ export function StatCard({
                 y2={H}
                 x1={curX}
                 x2={curX}
-                className="stroke-black/15 dark:stroke-white/20"
+                className="stroke-ink/15"
                 strokeDasharray="2 3"
               />
               <motion.circle
@@ -266,7 +269,7 @@ export function StatCard({
                 cy={curY}
                 r={4.5}
                 fill={color}
-                className="stroke-white dark:stroke-[#0b0b0c]"
+                className="stroke-paper"
                 strokeWidth={2}
               />
             </motion.g>
@@ -275,7 +278,7 @@ export function StatCard({
       </div>
       <p className="sr-only" role="status" aria-live="polite">
         {active !== null
-          ? `${trendLabels?.[active] ?? `Point ${active + 1}`}: ${format(trend[active])}`
+          ? `${trendLabels?.[active] ?? `Point ${active + 1}`}: ${format(trend[active] ?? 0)}`
           : ""}
       </p>
     </div>

@@ -1,6 +1,7 @@
+// Restyled to HaalChaal tokens from Motion Primitives.
 "use client";
 import { cn } from "@/lib/utils";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { TargetAndTransition, Transition, Variant, Variants } from "motion/react";
 import React from "react";
 
@@ -199,6 +200,7 @@ export function TextEffect({
   segmentTransition,
   style,
 }: TextEffectProps) {
+  const reduceMotion = useReducedMotion();
   const segments = splitText(children, per);
   const MotionTag = motion[as as keyof typeof motion] as typeof motion.div;
 
@@ -233,6 +235,14 @@ export function TextEffect({
       ...segmentTransition,
     }),
   };
+
+  if (reduceMotion) {
+    return trigger ? (
+      <MotionTag className={className} style={style}>
+        {children}
+      </MotionTag>
+    ) : null;
+  }
 
   return (
     <AnimatePresence mode="popLayout">

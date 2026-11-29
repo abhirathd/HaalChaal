@@ -1,3 +1,4 @@
+// Restyled to HaalChaal tokens from EvilCharts.
 "use client";
 
 import { motion, useMotionValue, useMotionValueEvent, useSpring, useTransform } from "motion/react";
@@ -387,12 +388,12 @@ function EvilBrush({
 
       {/* Dim overlay – left */}
       <motion.div
-        className="pointer-events-none absolute inset-y-0 left-0 rounded-l-md bg-background/70 backdrop-blur-[2px]"
+        className="pointer-events-none absolute inset-y-0 left-0 rounded-l-md bg-background/70"
         style={{ width: leftOverlayWidth }}
       />
       {/* Dim overlay – right */}
       <motion.div
-        className="pointer-events-none absolute inset-y-0 right-0 rounded-r-md bg-background/70 backdrop-blur-[2px]"
+        className="pointer-events-none absolute inset-y-0 right-0 rounded-r-md bg-background/70"
         style={{ width: rightOverlayWidth }}
       />
 
@@ -467,7 +468,7 @@ function BrushHandle({
       {label && (
         <div
           className={cn(
-            "pointer-events-none absolute -bottom-3 -translate-y-1/2 rounded-[3px] bg-foreground px-1 py-px text-[8px] leading-tight font-medium whitespace-nowrap text-background opacity-0 group-hover:opacity-100",
+            "pointer-events-none absolute -bottom-3 -translate-y-1/2 rounded-sm bg-foreground px-1 py-px text-[8px] leading-tight font-medium whitespace-nowrap text-background opacity-0 group-hover:opacity-100",
             isLeft ? "left-1.5" : "right-1.5",
           )}
         >

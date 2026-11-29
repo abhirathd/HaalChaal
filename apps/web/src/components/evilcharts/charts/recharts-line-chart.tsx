@@ -1,3 +1,4 @@
+// Restyled to HaalChaal tokens from EvilCharts.
 "use client";
 
 import {
@@ -42,7 +43,6 @@ import {
   EvilBrush,
   useEvilBrush,
   type BrushProps,
-  type EvilBrushRange,
 } from "@/components/evilcharts/ui/recharts-brush";
 import {
   ChartLegend,
@@ -268,7 +268,8 @@ type LineProps = {
   animationType?: LineAnimationType; // intro reveal — falls back to the chart default
   connectNulls?: boolean; // join segments across null/missing values
   isClickable?: boolean; // lets this line be selected by clicking it
-  glowing?: boolean; // applies a soft outer glow to this line
+  /** Accepted for compatibility; HaalChaal charts never glow. */
+  glowing?: boolean;
   enableBufferLine?: boolean; // renders this line's last segment as a dashed buffer
   children?: ReactNode; // optional <Dot /> and <ActiveDot /> composition
   lineProps?: ComponentProps<typeof RechartsLine>; // escape hatch for raw Recharts Line props
@@ -289,7 +290,6 @@ function Line({
   animationType,
   connectNulls = false,
   isClickable = false,
-  glowing = false,
   enableBufferLine = false,
   children,
   lineProps,
@@ -352,7 +352,6 @@ function Line({
           connectNulls={connectNulls}
           strokeOpacity={opacity.stroke}
           stroke={`url(#${id}-colors-${dataKey})`}
-          filter={glowing ? `url(#${id}-glow-${dataKey})` : undefined}
           dot={dot}
           activeDot={activeDot}
           strokeWidth={strokeWidth}
@@ -379,7 +378,6 @@ function Line({
       <defs>
         {revealType !== "none" && <RevealMask id={id} type={revealType} />}
         <ColorGradient id={id} dataKey={dataKey} config={config} />
-        {glowing && <GlowFilter id={id} dataKey={dataKey} />}
       </defs>
     </>
   );
@@ -642,7 +640,7 @@ const bufferLineShape = (props: CurveProps) => {
   }
 
   // x coordinate of the second-to-last point — where solid meets dashed
-  const splitX = drawablePoints[drawablePoints.length - 2].x;
+  const splitX = drawablePoints[drawablePoints.length - 2]?.x ?? 0;
 
   // Ref callback runs synchronously during React commit (before browser paint),
   // so there's no visible flash of an un-dashed line.
@@ -805,28 +803,6 @@ const ColorGradient = ({ id, dataKey, config }: StyleProps & { config: ChartConf
         })
       )}
     </linearGradient>
-  );
-};
-
-/** Soft outer glow filter applied to a glowing line. */
-const GlowFilter = ({ id, dataKey }: StyleProps) => {
-  return (
-    <filter id={`${id}-glow-${dataKey}`} x="-50%" y="-50%" width="200%" height="200%">
-      <feGaussianBlur in="SourceGraphic" stdDeviation="10" result="blur" />
-      <feColorMatrix
-        in="blur"
-        type="matrix"
-        values="1 0 0 0 0
-                0 1 0 0 0
-                0 0 1 0 0
-                0 0 0 2 0"
-        result="glow"
-      />
-      <feMerge>
-        <feMergeNode in="glow" />
-        <feMergeNode in="SourceGraphic" />
-      </feMerge>
-    </filter>
   );
 };
 

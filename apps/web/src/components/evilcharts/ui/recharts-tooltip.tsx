@@ -1,3 +1,4 @@
+// Restyled to HaalChaal tokens from EvilCharts.
 import {
   getPayloadConfigFromPayload,
   getColorsCount,
@@ -19,8 +20,8 @@ const roundnessMap: Record<TooltipRoundness, string> = {
 };
 
 const variantMap: Record<TooltipVariant, string> = {
-  default: "bg-background",
-  "frosted-glass": "bg-background/70 backdrop-blur-sm",
+  default: "bg-popover",
+  "frosted-glass": "bg-popover",
 };
 
 function ChartTooltipContent({
@@ -89,7 +90,7 @@ function ChartTooltipContent({
   return (
     <div
       className={cn(
-        "grid min-w-32 items-start gap-1.5 border border-border/50 px-2.5 py-1.5 text-xs shadow-xl",
+        "grid min-w-32 items-start gap-1.5 border border-line px-2.5 py-1.5 text-xs",
         roundnessMap[roundness],
         variantMap[variant],
         className,
@@ -131,7 +132,7 @@ function ChartTooltipContent({
                     ) : (
                       !hideIndicator && (
                         <div
-                          className={cn("shrink-0 rounded-[2px]", {
+                          className={cn("shrink-0 rounded-sm", {
                             "h-2.5 w-2.5": indicator === "dot",
                             "w-1": indicator === "line",
                             "w-0 border-[1.5px] border-dashed bg-transparent!":

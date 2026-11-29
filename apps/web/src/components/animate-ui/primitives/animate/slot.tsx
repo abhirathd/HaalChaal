@@ -1,3 +1,4 @@
+// Restyled to HaalChaal tokens from Animate UI.
 "use client";
 
 import * as React from "react";

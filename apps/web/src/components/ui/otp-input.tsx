@@ -1,3 +1,4 @@
+// Restyled to HaalChaal tokens from the shadcn registries.
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
@@ -130,9 +131,9 @@ export const OTPInput: React.FC<OTPInputProps> = ({
           }}
           transition={{ type: "spring", stiffness: 500, damping: 15 }}
           className={cn(
-            "h-12 w-10 rounded-md border border-white bg-gray-200 text-black dark:border-[#1F1F1F] dark:bg-[#0E0E0E] dark:text-white",
+            "h-12 w-10 rounded-md border border-paper bg-muted text-ink",
             "text-center text-lg font-medium",
-            "outline-none placeholder:text-gray-400 focus:border-[#7C3AED]",
+            "outline-none placeholder:text-ink-soft focus:border-ring",
             "disabled:cursor-not-allowed disabled:opacity-50",
             boxClassName,
           )}

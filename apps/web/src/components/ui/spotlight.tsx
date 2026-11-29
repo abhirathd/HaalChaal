@@ -1,6 +1,13 @@
+// Restyled to HaalChaal tokens from Motion Primitives.
 "use client";
-import React, { useRef, useState, useCallback, useEffect } from "react";
-import { motion, useSpring, useTransform, SpringOptions } from "motion/react";
+import { useRef, useState, useCallback, useEffect } from "react";
+import {
+  motion,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+  type SpringOptions,
+} from "motion/react";
 import { cn } from "@/lib/utils";
 
 export type SpotlightProps = {
@@ -18,6 +25,7 @@ export function Spotlight({
   const [isHovered, setIsHovered] = useState(false);
   const [parentElement, setParentElement] = useState<HTMLElement | null>(null);
 
+  const reduceMotion = useReducedMotion();
   const mouseX = useSpring(0, springOptions);
   const mouseY = useSpring(0, springOptions);
 
@@ -65,12 +73,15 @@ export function Spotlight({
     };
   }, [parentElement, handleMouseMove]);
 
+  // A pointer-following glow is decorative movement, so it is dropped for reduced motion
+  if (reduceMotion) return null;
+
   return (
     <motion.div
       ref={containerRef}
       className={cn(
-        "pointer-events-none absolute rounded-full bg-[radial-gradient(circle_at_center,var(--tw-gradient-stops),transparent_80%)] blur-xl transition-opacity duration-200",
-        "from-zinc-100 via-zinc-200 to-zinc-400 dark:from-zinc-50 dark:via-zinc-100 dark:to-zinc-200",
+        "pointer-events-none absolute rounded-full bg-[radial-gradient(circle_at_center,var(--tw-gradient-stops),transparent_80%)] transition-opacity duration-200",
+        "from-neel-soft via-neel-soft/60 to-neel-soft/20",
         isHovered ? "opacity-100" : "opacity-0",
         className,
       )}

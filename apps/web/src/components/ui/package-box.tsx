@@ -1,3 +1,4 @@
+// Restyled to HaalChaal tokens from the shadcn registries.
 "use client";
 
 import {
@@ -23,9 +24,9 @@ import {
 /*  PackageBox — a cardboard box. Click: the tape splits, the flaps fold open, */
 /*  and a paper document rises out and turns to face you.                      */
 /*                                                                             */
-/*  One file · pure CSS 3D + framer-motion · no images · no other deps.        */
+/*  One file · pure CSS 3D + motion · no images · no other deps.               */
 /*  <PackageBox />                                                             */
-/*  <PackageBox colors={{ box: "#a9825a" }} slip={{ title: "Hi, Sam." }} />    */
+/*  <PackageBox colors={{ box: "var(--haldi)" }} slip={{ title: "Hi, Sam." }} />    */
 /*  <PackageBox>{/* anything you want printed on the paper *\/}</PackageBox>     */
 /* -------------------------------------------------------------------------- */
 
@@ -168,33 +169,33 @@ const fill: CSSProperties = {
 function Sticker() {
   return (
     <div
-      className="h-full w-full rounded-[2px] bg-[#f6f4ef] p-[5%]"
-      style={{ boxShadow: "0 1px 2px rgba(40,20,5,0.35)" }}
+      className="h-full w-full rounded-sm bg-paper p-[5%]"
+      style={{ boxShadow: "0 0 0 1px var(--line)" }}
       aria-hidden
     >
-      <div className="h-[8%] w-[70%] rounded-[1px] bg-neutral-700/80" />
+      <div className="h-[8%] w-[70%] rounded-sm bg-ink-soft/80" />
       <div className="mt-[7%] flex h-[52%] gap-[8%]">
         <div
           className="w-[46%]"
           style={{
             background:
-              "repeating-linear-gradient(90deg,#26231f 0 1px,transparent 1px 2px,#26231f 2px 4px,transparent 4px 5px)",
+              "repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 2px,var(--ink) 2px 4px,transparent 4px 5px)",
           }}
         />
         <div className="flex flex-1 flex-col justify-between py-[3%]">
-          <span className="block h-[10%] w-full rounded-[1px] bg-neutral-400/80" />
-          <span className="block h-[10%] w-[80%] rounded-[1px] bg-neutral-400/80" />
-          <span className="block h-[10%] w-full rounded-[1px] bg-neutral-400/80" />
-          <span className="block h-[10%] w-[60%] rounded-[1px] bg-neutral-400/80" />
+          <span className="block h-[10%] w-full rounded-sm bg-line/80" />
+          <span className="block h-[10%] w-[80%] rounded-sm bg-line/80" />
+          <span className="block h-[10%] w-full rounded-sm bg-line/80" />
+          <span className="block h-[10%] w-[60%] rounded-sm bg-line/80" />
         </div>
       </div>
-      <div className="mt-[6%] h-[14%] w-full rounded-[1px] bg-neutral-300/90" />
+      <div className="mt-[6%] h-[14%] w-full rounded-sm bg-line/90" />
     </div>
   );
 }
 
 function Symbols() {
-  const ink = mix(BOX, "#24130a", 72);
+  const ink = mix(BOX, "var(--ink)", 72);
   return (
     <svg
       viewBox="0 0 100 64"
@@ -256,10 +257,10 @@ function Slip({ data }: { data: Required<PackageSlip> }) {
         style={soft}
       >
         <span>{data.eyebrow}</span>
-        <span className="font-mono tracking-normal">{data.reference}</span>
+        <span className="tracking-normal tabular-nums">{data.reference}</span>
       </div>
 
-      <h3 className="mt-4 font-serif text-[22px] leading-[1.08] tracking-[-0.02em]">
+      <h3 className="mt-4 font-display text-[22px] leading-[1.08] tracking-[-0.02em]">
         {data.title}
       </h3>
       <p className="mt-1.5 text-[10.5px] leading-snug" style={soft}>
@@ -301,7 +302,7 @@ function Slip({ data }: { data: Required<PackageSlip> }) {
         <span className="text-[8.5px] font-medium tracking-[0.18em] uppercase" style={soft}>
           Total
         </span>
-        <span className="font-serif text-[18px] leading-none tracking-[-0.02em] tabular-nums">
+        <span className="font-display text-[18px] leading-none tracking-[-0.02em] tabular-nums">
           {data.total}
         </span>
       </div>
@@ -397,7 +398,7 @@ function Flap({
           background: FACE.top,
           borderRadius: "0 0 4px 4px",
           transform: "rotateY(180deg)",
-          boxShadow: "inset 0 -1px 0 rgba(60,30,5,0.28)",
+          boxShadow: "inset 0 -1px 0 color-mix(in srgb, var(--ink) 28%, transparent)",
         }}
       >
         {tapeHalf}
@@ -517,17 +518,18 @@ export function PackageBox({
 
   /* ---------------------------------- Theme --------------------------------- */
   const theme = {
-    "--box": colors?.box ?? "#b07b4a",
-    "--tape": colors?.tape ?? "#d3c3aa",
-    "--paper": colors?.paper ?? "#fbfaf6",
-    "--ink": colors?.ink ?? "#1c1a17",
-    "--accent": colors?.accent ?? "#c2552b",
+    "--box": colors?.box ?? "var(--haldi)",
+    "--tape": colors?.tape ?? "var(--haldi-soft)",
+    "--accent": colors?.accent ?? "var(--sindoor)",
+    // Paper and ink inherit the app tokens unless the caller overrides them
+    ...(colors?.paper ? { "--paper": colors.paper } : {}),
+    ...(colors?.ink ? { "--ink": colors.ink } : {}),
   } as CSSProperties;
 
   const tapeStyle: CSSProperties = {
     background:
       "linear-gradient(180deg, color-mix(in srgb, var(--tape), white 18%), var(--tape) 55%, color-mix(in srgb, var(--tape), black 8%))",
-    boxShadow: "0 0 0 0.5px rgba(80,50,20,0.18)",
+    boxShadow: "0 0 0 0.5px color-mix(in srgb, var(--ink) 18%, transparent)",
   };
 
   const slipData = { ...DEFAULT_SLIP, ...slip };
@@ -587,7 +589,7 @@ export function PackageBox({
                       height: S + 140,
                       transform: `rotateX(90deg) translateZ(${-H2 - 3}px)`,
                       background:
-                        "radial-gradient(closest-side, rgba(45,28,10,0.34), rgba(45,28,10,0.14) 58%, transparent 100%)",
+                        "radial-gradient(closest-side, color-mix(in srgb, var(--ink) 34%, transparent), color-mix(in srgb, var(--ink) 14%, transparent) 58%, transparent 100%)",
                     }}
                   />
 
@@ -638,7 +640,7 @@ export function PackageBox({
                       outer={FACE.left}
                       outerStyle={{
                         boxShadow:
-                          "inset -12px 0 20px -12px rgba(60,30,5,0.3), inset 0 10px 14px -10px rgba(255,255,255,0.2)",
+                          "inset -12px 0 20px -12px color-mix(in srgb, var(--ink) 30%, transparent), inset 0 10px 14px -10px color-mix(in srgb, var(--paper) 20%, transparent)",
                       }}
                       flap={
                         <Flap
@@ -679,7 +681,7 @@ export function PackageBox({
                       outer={FACE.right}
                       outerStyle={{
                         boxShadow:
-                          "inset 12px 0 20px -12px rgba(30,15,0,0.35), inset 0 10px 14px -10px rgba(255,255,255,0.1)",
+                          "inset 12px 0 20px -12px color-mix(in srgb, var(--ink) 35%, transparent), inset 0 10px 14px -10px color-mix(in srgb, var(--paper) 10%, transparent)",
                       }}
                       flap={<Flap angle={minorR} minor />}
                     >
@@ -708,7 +710,7 @@ export function PackageBox({
                     aria-hidden={!isOpen}
                     inert={!isOpen}
                     onClick={(e) => e.stopPropagation()}
-                    className={`overflow-hidden rounded-[3px] font-sans antialiased ${paperClassName}`}
+                    className={`overflow-hidden rounded-sm font-sans antialiased ${paperClassName}`}
                     style={{
                       position: "absolute",
                       left: H2 - PAPER_W / 2,
@@ -722,9 +724,8 @@ export function PackageBox({
                       cursor: "default",
                       pointerEvents: isOpen ? "auto" : "none",
                       background:
-                        "linear-gradient(180deg, transparent 33%, rgba(0,0,0,0.035) 33.3%, transparent 34%, transparent 66.3%, rgba(0,0,0,0.035) 66.6%, transparent 67.3%), radial-gradient(120% 80% at 20% 0%, rgba(255,255,255,0.7), transparent 60%), var(--paper)",
-                      boxShadow:
-                        "0 1px 0 rgba(0,0,0,0.05), 0 14px 28px -10px rgba(40,25,10,0.35), 0 2px 6px rgba(40,25,10,0.12)",
+                        "linear-gradient(180deg, transparent 33%, color-mix(in srgb, var(--ink) 4%, transparent) 33.3%, transparent 34%, transparent 66.3%, color-mix(in srgb, var(--ink) 4%, transparent) 66.6%, transparent 67.3%), radial-gradient(120% 80% at 20% 0%, color-mix(in srgb, var(--paper) 70%, transparent), transparent 60%), var(--paper)",
+                      boxShadow: "0 0 0 1px var(--line)",
                     }}
                   >
                     {children ?? <Slip data={slipData} />}
@@ -745,7 +746,7 @@ export function PackageBox({
           aria-controls={paperId}
           className={
             hint
-              ? "inline-flex h-9 items-center rounded-full px-4 text-[12.5px] font-medium text-neutral-500 transition-[color,background-color,transform] duration-150 outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-neutral-400 active:scale-[0.97] [@media(hover:hover)]:hover:bg-black/[0.04] [@media(hover:hover)]:hover:text-neutral-800"
+              ? "inline-flex h-9 items-center rounded-full px-4 text-[12.5px] font-medium text-ink-soft transition-[color,background-color,transform] duration-150 outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97] [@media(hover:hover)]:hover:bg-ink/[0.04] [@media(hover:hover)]:hover:text-ink"
               : "sr-only"
           }
         >
@@ -783,7 +784,7 @@ function TapeTail({
           top: 0,
           bottom: 0,
           width: 1,
-          background: "rgba(70,40,15,0.5)",
+          background: "color-mix(in srgb, var(--ink) 50%, transparent)",
           opacity: cut,
         }}
       />
@@ -797,7 +798,7 @@ export default PackageBox;
 
 export function PackageBoxDemo() {
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-[#f4f3f0] p-4">
+    <div className="flex min-h-dvh items-center justify-center bg-paper p-4">
       <PackageBox />
     </div>
   );

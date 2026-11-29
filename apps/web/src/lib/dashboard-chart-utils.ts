@@ -1,3 +1,4 @@
+// Restyled to HaalChaal tokens from EvilCharts. No colours live here; typed for strict mode.
 export const pctText = (x: number) => `${Math.abs(x) >= 10 ? Math.round(x) : x.toFixed(1)}%`;
 
 /** A value sampled at a timestamp (UTC ms) */
@@ -9,37 +10,49 @@ export interface TimestampedPoint {
 /** Smooth monotone cubic through points (never overshoots the data) */
 export function monotonePath(p: [number, number][]): string {
   const n = p.length;
-  if (n === 0) return "";
-  if (n === 1) return `M${p[0][0].toFixed(2)} ${p[0][1].toFixed(2)}`;
-  const dx: number[] = [],
-    m: number[] = [];
+  const first = p[0];
+  if (!first) return "";
+  if (n === 1) return `M${first[0].toFixed(2)} ${first[1].toFixed(2)}`;
+  const dx: number[] = new Array<number>(n - 1).fill(0);
+  const m: number[] = new Array<number>(n - 1).fill(0);
   for (let i = 0; i < n - 1; i++) {
-    dx[i] = p[i + 1][0] - p[i][0];
-    m[i] = (p[i + 1][1] - p[i][1]) / (dx[i] || 1e-9);
+    const [x0, y0] = p[i] ?? first;
+    const [x1, y1] = p[i + 1] ?? first;
+    dx[i] = x1 - x0;
+    m[i] = (y1 - y0) / (dx[i] || 1e-9);
   }
-  const t: number[] = new Array(n);
-  t[0] = m[0];
-  t[n - 1] = m[n - 2];
-  for (let i = 1; i < n - 1; i++) t[i] = m[i - 1] * m[i] <= 0 ? 0 : (m[i - 1] + m[i]) / 2;
+  const t: number[] = new Array<number>(n).fill(0);
+  t[0] = m[0] ?? 0;
+  t[n - 1] = m[n - 2] ?? 0;
+  for (let i = 1; i < n - 1; i++) {
+    const prev = m[i - 1] ?? 0;
+    const next = m[i] ?? 0;
+    t[i] = prev * next <= 0 ? 0 : (prev + next) / 2;
+  }
   for (let i = 0; i < n - 1; i++) {
-    if (m[i] === 0) {
+    const slope = m[i] ?? 0;
+    if (slope === 0) {
       t[i] = 0;
       t[i + 1] = 0;
-    } else {
-      const a = t[i] / m[i],
-        b = t[i + 1] / m[i],
-        s = a * a + b * b;
-      if (s > 9) {
-        const k = 3 / Math.sqrt(s);
-        t[i] = k * a * m[i];
-        t[i + 1] = k * b * m[i];
-      }
+      continue;
+    }
+    const a = (t[i] ?? 0) / slope;
+    const b = (t[i + 1] ?? 0) / slope;
+    const s = a * a + b * b;
+    if (s > 9) {
+      const k = 3 / Math.sqrt(s);
+      t[i] = k * a * slope;
+      t[i + 1] = k * b * slope;
     }
   }
-  let d = `M${p[0][0].toFixed(2)} ${p[0][1].toFixed(2)}`;
+  let d = `M${first[0].toFixed(2)} ${first[1].toFixed(2)}`;
   for (let i = 0; i < n - 1; i++) {
-    const h = dx[i] / 3;
-    d += `C${(p[i][0] + h).toFixed(2)} ${(p[i][1] + t[i] * h).toFixed(2)} ${(p[i + 1][0] - h).toFixed(2)} ${(p[i + 1][1] - t[i + 1] * h).toFixed(2)} ${p[i + 1][0].toFixed(2)} ${p[i + 1][1].toFixed(2)}`;
+    const [x0, y0] = p[i] ?? first;
+    const [x1, y1] = p[i + 1] ?? first;
+    const h = (dx[i] ?? 0) / 3;
+    const t0 = t[i] ?? 0;
+    const t1 = t[i + 1] ?? 0;
+    d += `C${(x0 + h).toFixed(2)} ${(y0 + t0 * h).toFixed(2)} ${(x1 - h).toFixed(2)} ${(y1 - t1 * h).toFixed(2)} ${x1.toFixed(2)} ${y1.toFixed(2)}`;
   }
   return d;
 }
@@ -47,18 +60,20 @@ export function monotonePath(p: [number, number][]): string {
 /** Linear interpolation of the stream at time t (clamped to the data) */
 export function valueAt(buf: TimestampedPoint[], t: number): number | null {
   const n = buf.length;
-  if (!n) return null;
-  if (t <= buf[0].t) return buf[0].v;
-  if (t >= buf[n - 1].t) return buf[n - 1].v;
+  const first = buf[0];
+  const last = buf[n - 1];
+  if (!first || !last) return null;
+  if (t <= first.t) return first.v;
+  if (t >= last.t) return last.v;
   let lo = 0,
     hi = n - 1;
   while (hi - lo > 1) {
     const mid = (lo + hi) >> 1;
-    if (buf[mid].t <= t) lo = mid;
+    if ((buf[mid]?.t ?? 0) <= t) lo = mid;
     else hi = mid;
   }
-  const a = buf[lo],
-    b = buf[hi];
+  const a = buf[lo] ?? first,
+    b = buf[hi] ?? last;
   return a.v + ((t - a.t) / (b.t - a.t || 1)) * (b.v - a.v);
 }
 
@@ -93,7 +108,7 @@ export function buildFrame(
   const Y = (v: number) => g.t + g.ih - ((v - dom.lo) / span) * g.ih;
   const pts: [number, number][] = [];
   const v0 = valueAt(buf, tStart);
-  if (v0 !== null && buf.length && buf[0].t <= tStart) pts.push([g.l, Y(v0)]);
+  if (v0 !== null && (buf[0]?.t ?? Infinity) <= tStart) pts.push([g.l, Y(v0)]);
   for (const p of buf) if (p.t > tStart && p.t < tEnd) pts.push([X(p.t), Y(p.v)]);
   const vh = valueAt(buf, tEnd);
   let head: { x: number; y: number } | null = null;
@@ -103,8 +118,11 @@ export function buildFrame(
   }
   const line = pts.length > 1 ? monotonePath(pts) : "";
   const base = g.t + g.ih;
-  const area = line
-    ? `${line}L${pts[pts.length - 1][0].toFixed(2)} ${base}L${pts[0][0].toFixed(2)} ${base}Z`
-    : "";
+  const firstPoint = pts[0];
+  const lastPoint = pts[pts.length - 1];
+  const area =
+    line && firstPoint && lastPoint
+      ? `${line}L${lastPoint[0].toFixed(2)} ${base}L${firstPoint[0].toFixed(2)} ${base}Z`
+      : "";
   return { line, area, head, tStart };
 }

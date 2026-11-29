@@ -1,3 +1,4 @@
+// Restyled to HaalChaal tokens from EvilCharts.
 "use client";
 
 import { ZIndexLayer } from "recharts";
