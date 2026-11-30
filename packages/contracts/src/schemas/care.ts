@@ -67,9 +67,13 @@ export const ParentFact = z.object({
 });
 export type ParentFact = z.infer<typeof ParentFact>;
 
-export const UpdateFactBody = z.object({
-  value: z.string().min(1).optional(),
-  confirmed: z.boolean().optional(),
-});
+export const UpdateFactBody = z
+  .object({
+    value: z.string().min(1).optional(),
+    confirmed: z.boolean().optional(),
+  })
+  .refine((body) => body.value !== undefined || body.confirmed !== undefined, {
+    message: "Send a value or a confirmed flag to update the fact.",
+  });
 
 export const FactParams = z.object({ factId: Id });

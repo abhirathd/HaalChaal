@@ -57,8 +57,8 @@ export const OrderList = z.object({
   weeklySpend: z.object({
     spentPaise: Paise,
     limitPaise: Paise,
-    /** Spend in the seven days before this week, for the change shown on Today. */
-    lastWeekPaise: Paise,
+    /** Spend in the seven days before this week, for the change shown on Today. Absent when unknown; 0 is a real value. */
+    lastWeekPaise: Paise.optional(),
   }),
 });
 export type OrderList = z.infer<typeof OrderList>;

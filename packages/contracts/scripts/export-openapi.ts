@@ -26,6 +26,16 @@ function parameters(schema: z.ZodObject | undefined, location: "path" | "query")
   }));
 }
 
+/** The registry has no protection field, so the sign-in routes are named here. */
+const ANONYMOUS_ENDPOINTS = new Set(["auth.signUp", "auth.signIn"]);
+const BEARER_ENDPOINTS = new Set(["auth.me"]);
+
+const securityFor = (id: string) => {
+  if (ANONYMOUS_ENDPOINTS.has(id)) return { security: [] };
+  if (BEARER_ENDPOINTS.has(id)) return { security: [{ bearerAuth: [] }] };
+  return {};
+};
+
 const paths: Record<string, Record<string, unknown>> = {};
 
 for (const [id, endpoint] of Object.entries(endpoints)) {
@@ -40,6 +50,7 @@ for (const [id, endpoint] of Object.entries(endpoints)) {
     summary: endpoint.summary,
     tags: [endpoint.owner],
     "x-requested-by": endpoint.requestedBy,
+    ...securityFor(id),
     parameters: [...parameters(params, "path"), ...parameters(query, "query")],
     ...(body && {
       requestBody: {
@@ -69,6 +80,9 @@ const document = {
   },
   servers: [{ url: "http://localhost:8787" }],
   paths,
+  components: {
+    securitySchemes: { bearerAuth: { type: "http", scheme: "bearer" } },
+  },
 };
 
 const outFile = resolve(import.meta.dirname, "../../../docs/api/openapi.json");

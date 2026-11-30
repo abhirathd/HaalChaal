@@ -43,4 +43,22 @@ describe("today's stat strip", () => {
     const stat = callsStat([]);
     expect(stat).toMatchObject({ value: 0, detail: "No calls yet", trend: [] });
   });
+
+  it("does not call the day done when a dose was not taken", () => {
+    const snapshot = {
+      ...fixtures.todaySnapshot,
+      medicines: fixtures.todaySnapshot.medicines.map((dose, index) => ({
+        ...dose,
+        status: index === 0 ? ("not_taken" as const) : ("taken" as const),
+      })),
+    };
+    expect(medicinesStat(snapshot, points).detail).not.toMatch(/all of today/i);
+  });
+
+  it("leaves out the comparison when last week's spend is not known", () => {
+    const { lastWeekPaise: _unknown, ...weeklySpend } = fixtures.orders.weeklySpend;
+    const stat = spendStat({ ...fixtures.orders, weeklySpend });
+    expect(stat.detail).toBe("No spend recorded for last week");
+    expect(stat.trend).toEqual([weeklySpend.spentPaise]);
+  });
 });

@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { endpoints } from "../endpoints";
 import type { EndpointId } from "../types";
 import { CallDetail } from "../schemas/calls";
+import { UpdateFactBody } from "../schemas/care";
+import { OrderList } from "../schemas/orders";
 import { CreateParentBody } from "../schemas/parent";
 import { createDemoBilling, DEMO_ADMIN } from "./demo-admin";
 import { createSunitaFixtures } from "./sunita";
@@ -65,6 +67,8 @@ describe("Sunita fixtures", () => {
     const schema = endpoints[id as EndpointId].response;
     const result = schema.safeParse(value);
     expect(result.error?.issues ?? []).toEqual([]);
+    // Parsing must not strip or fill in anything, or the fixture and the contract have drifted.
+    expect(result.data).toEqual(value);
   });
 
   it("has a call detail for every call in the log", () => {
@@ -119,5 +123,20 @@ describe("contract details screens rely on", () => {
   it("rejects a wizard without a call time", () => {
     const result = CreateParentBody.safeParse({ callTimes: [] });
     expect(result.error?.issues.some((issue) => issue.path[0] === "callTimes")).toBe(true);
+  });
+
+  it("rejects a fact update that carries no recognised field", () => {
+    expect(UpdateFactBody.safeParse({}).success).toBe(false);
+    expect(UpdateFactBody.safeParse({ unknown: true }).success).toBe(false);
+    expect(UpdateFactBody.safeParse({ confirmed: false }).success).toBe(true);
+    expect(UpdateFactBody.safeParse({ value: "Right knee" }).success).toBe(true);
+  });
+
+  it("treats last week's spend as optional but keeps zero", () => {
+    const { lastWeekPaise: _lastWeek, ...withoutLastWeek } = fixtures.orders.weeklySpend;
+    const list = (weeklySpend: object) => ({ ...fixtures.orders, weeklySpend });
+    expect(OrderList.safeParse(list(withoutLastWeek)).success).toBe(true);
+    const zero = OrderList.safeParse(list({ ...withoutLastWeek, lastWeekPaise: 0 }));
+    expect(zero.data?.weeklySpend.lastWeekPaise).toBe(0);
   });
 });

@@ -20,12 +20,23 @@ export interface TodayStat {
 
 const dayLabel = (point: TrendPoint) => formatDate(point.date).replace(/^\w+, /, "");
 
+/** Says what is left once no dose is pending but not every dose was taken. */
+function undecidedDetail(notTaken: number, unclear: number): string {
+  const parts = [
+    notTaken > 0 ? `${notTaken} not taken` : null,
+    unclear > 0 ? `${unclear} unclear` : null,
+  ];
+  return parts.filter((part) => part !== null).join(", ");
+}
+
 /** Doses taken today out of today's doses, with the next dose still due. */
 export function medicinesStat(snapshot: TodaySnapshot, points: TrendPoint[]): TodayStat {
   const doses = snapshot.medicines;
   const total = doses.length;
   const taken = doses.filter((dose) => dose.status === "taken").length;
   const nextDue = doses.find((dose) => dose.status === "pending");
+  const notTaken = doses.filter((dose) => dose.status === "not_taken").length;
+  const unclear = doses.filter((dose) => dose.status === "unclear").length;
   const lastSix = points.slice(-7, -1);
   const tone = doses.some((dose) => dose.status === "not_taken")
     ? "sindoor"
@@ -40,7 +51,9 @@ export function medicinesStat(snapshot: TodaySnapshot, points: TrendPoint[]): To
       ? `Next dose ${formatClock(nextDue.dueAt)}`
       : total === 0
         ? "No medicines set up"
-        : "All of today's doses are done",
+        : taken === total
+          ? "All of today's doses are done"
+          : undecidedDetail(notTaken, unclear),
     trend: [
       ...lastSix.map((point) => Math.round(((point.adherencePercent ?? 0) / 100) * total)),
       taken,
@@ -84,18 +97,29 @@ export function callsStat(points: TrendPoint[]): TodayStat {
 /** Spend this week against the limit, with last week's spend for comparison. */
 export function spendStat({ weeklySpend }: OrderList): TodayStat {
   const isOverLimit = weeklySpend.spentPaise > weeklySpend.limitPaise;
+  const { lastWeekPaise } = weeklySpend;
+  if (lastWeekPaise === undefined) {
+    return {
+      label: "Spent this week",
+      value: weeklySpend.spentPaise,
+      format: (value) =>
+        `${formatWholeRupees(value)} of ${formatWholeRupees(weeklySpend.limitPaise)}`,
+      detail: "No spend recorded for last week",
+      trend: [weeklySpend.spentPaise],
+      trendLabels: ["This week"],
+      domain: [0, Math.max(weeklySpend.limitPaise, weeklySpend.spentPaise)],
+      tone: isOverLimit ? "haldi" : "ink",
+    };
+  }
   return {
     label: "Spent this week",
     value: weeklySpend.spentPaise,
     format: (value) =>
       `${formatWholeRupees(value)} of ${formatWholeRupees(weeklySpend.limitPaise)}`,
-    detail: `${formatWholeRupees(weeklySpend.lastWeekPaise)} last week`,
-    trend: [weeklySpend.lastWeekPaise, weeklySpend.spentPaise],
+    detail: `${formatWholeRupees(lastWeekPaise)} last week`,
+    trend: [lastWeekPaise, weeklySpend.spentPaise],
     trendLabels: ["Last week", "This week"],
-    domain: [
-      0,
-      Math.max(weeklySpend.limitPaise, weeklySpend.spentPaise, weeklySpend.lastWeekPaise),
-    ],
+    domain: [0, Math.max(weeklySpend.limitPaise, weeklySpend.spentPaise, lastWeekPaise)],
     tone: isOverLimit ? "haldi" : "ink",
   };
 }

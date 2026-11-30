@@ -19,6 +19,7 @@
           "api"
         ],
         "x-requested-by": "web",
+        "security": [],
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -151,6 +152,7 @@
           "api"
         ],
         "x-requested-by": "web",
+        "security": [],
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -278,6 +280,11 @@
           "api"
         ],
         "x-requested-by": "web",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [],
         "responses": {
           "200": {
@@ -2835,8 +2842,7 @@
                       },
                       "required": [
                         "spentPaise",
-                        "limitPaise",
-                        "lastWeekPaise"
+                        "limitPaise"
                       ],
                       "additionalProperties": false
                     }
@@ -5900,6 +5906,14 @@
             }
           }
         }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
       }
     }
   }
