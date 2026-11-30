@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
+import { createCallService, type CallService } from "./calls/call-service";
 import { createDemoStore, type DemoStore } from "./data/demo-store";
 import { createHandlers } from "./handlers";
 import { HttpError } from "./lib/http-error";
@@ -8,16 +9,19 @@ import { implementedIds, mountContract } from "./lib/mount-contract";
 
 interface AppOptions {
   store?: DemoStore;
+  /** Placing and reading calls. Without one, calling is switched off (no HollrAI key). */
+  calls?: CallService;
   webOrigin?: string;
   logRequests?: boolean;
 }
 
 export function createApp({
   store = createDemoStore(),
+  calls = createCallService({ store, hollr: null }),
   webOrigin,
   logRequests = true,
 }: AppOptions = {}) {
-  const handlers = createHandlers(store);
+  const handlers = createHandlers(store, calls);
   const api = new Hono();
 
   if (logRequests) api.use(logger());

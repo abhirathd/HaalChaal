@@ -3,10 +3,12 @@
  * Run from the repo root: pnpm contracts:status
  */
 import { endpointIds, endpoints } from "@haalchaal/contracts";
+import { createCallService } from "../src/calls/call-service";
 import { createDemoStore } from "../src/data/demo-store";
 import { createHandlers } from "../src/handlers";
 
-const handlers = createHandlers(createDemoStore());
+const store = createDemoStore();
+const handlers = createHandlers(store, createCallService({ store, hollr: null }));
 
 const rows = endpointIds.map((id) => {
   const endpoint = endpoints[id];

@@ -15,9 +15,11 @@
     "@haalchaal/contracts": "workspace:*",
     "@hono/node-server": "2.1.11",
     "hono": "4.13.23",
+    "postgres": "4.2.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.1",
     "@types/node": "22.20.7",
     "tsx": "4.23.15",
     "typescript": "6.0.3",
