@@ -30,14 +30,20 @@ export class ApiRequestError extends Error {
   readonly status: number;
   readonly code: ErrorCode | "NETWORK";
   readonly endpoint: EndpointId;
+  /** The token this request was sent with, so a late failure cannot end a newer session. */
+  readonly sessionToken: string | null;
 
-  constructor(endpoint: EndpointId, status: number, body: unknown) {
+  constructor(endpoint: EndpointId, status: number, body: unknown, sessionToken: string | null) {
     const parsed = readApiError(body);
     super(parsed ? parsed.message : `Request failed with status ${status}`);
     this.name = "ApiRequestError";
     this.endpoint = endpoint;
     this.status = status;
-    this.code = parsed ? parsed.code : status === 0 ? "NETWORK" : "INTERNAL";
+    this.sessionToken = sessionToken;
+    // A gateway can answer 401 with no JSON body; it still means the session is over.
+    if (parsed) this.code = parsed.code;
+    else if (status === 401) this.code = "UNAUTHORIZED";
+    else this.code = status === 0 ? "NETWORK" : "INTERNAL";
   }
 }
 
@@ -57,10 +63,12 @@ function toSearch(query: object | undefined): string {
   return text ? `?${text}` : "";
 }
 
-function requestHeaders(hasBody: boolean): Record<string, string> {
+/** Signing in or up starts a session; it never belongs to the one that is current. */
+const SESSION_STARTING: readonly EndpointId[] = ["auth.signIn", "auth.signUp"];
+
+function requestHeaders(hasBody: boolean, token: string | null): Record<string, string> {
   const headers: Record<string, string> = {};
   if (hasBody) headers["Content-Type"] = "application/json";
-  const token = getSessionToken();
   if (token) headers.Authorization = `Bearer ${token}`;
   return headers;
 }
@@ -77,19 +85,20 @@ export async function apiRequest<Id extends EndpointId>(
   const { params, query, body } = (request ?? {}) as RequestParts;
   const url = `${apiConfig.baseUrl}${buildPath(endpoint.path, params as Record<string, string>)}${toSearch(query)}`;
 
+  const token = SESSION_STARTING.includes(id) ? null : getSessionToken();
   let response: Response;
   try {
     response = await fetch(url, {
       method: endpoint.method,
-      headers: requestHeaders(body !== undefined),
+      headers: requestHeaders(body !== undefined, token),
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
-    throw new ApiRequestError(id, 0, null);
+    throw new ApiRequestError(id, 0, null, token);
   }
 
   const payload: unknown = await response.json().catch(() => null);
-  if (!response.ok) throw new ApiRequestError(id, response.status, payload);
+  if (!response.ok) throw new ApiRequestError(id, response.status, payload, token);
 
   return payload as ResponseOf<Id>;
 }

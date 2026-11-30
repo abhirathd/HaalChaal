@@ -6,6 +6,9 @@ export function useNow(isTicking: boolean): number {
 
   useEffect(() => {
     if (!isTicking) return;
+    // Ticking may resume long after the last sample, so refresh at once; this syncs with the clock.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setNowMs(Date.now());
     const timer = window.setInterval(() => setNowMs(Date.now()), 1000);
     return () => window.clearInterval(timer);
   }, [isTicking]);

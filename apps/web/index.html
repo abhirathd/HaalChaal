@@ -10,16 +10,23 @@
       // Apply the saved theme before first paint, so dark mode never flashes light.
       // Same key and logic as src/lib/theme.ts.
       try {
-        var saved = localStorage.getItem("haalchaal.theme");
-        var dark = saved
-          ? saved === "dark"
-          : window.matchMedia("(prefers-color-scheme: dark)").matches;
+        var saved = null;
+        try {
+          saved = localStorage.getItem("haalchaal.theme");
+        } catch (error) {
+          // Storage blocked: fall back to the device preference below.
+        }
+        // Only an explicit light or dark overrides the device, as in readThemePreference.
+        var dark =
+          saved === "light" || saved === "dark"
+            ? saved === "dark"
+            : window.matchMedia("(prefers-color-scheme: dark)").matches;
         if (dark) {
           document.documentElement.classList.add("dark");
           document.querySelector('meta[name="theme-color"]').setAttribute("content", "#121820");
         }
       } catch (error) {
-        // Storage blocked: start in light mode; the theme menu still works for this page.
+        // No matchMedia: start in light mode; the theme menu still works for this page.
       }
     </script>
   </head>

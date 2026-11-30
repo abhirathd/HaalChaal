@@ -40,18 +40,8 @@ export function useAutoHeight<T extends HTMLElement = HTMLDivElement>(
       }
     }
 
-    if (options.includeSelfBox) {
-      const cs = getComputedStyle(el);
-      const paddingY =
-        (parseFloat(cs.paddingTop || "0") || 0) + (parseFloat(cs.paddingBottom || "0") || 0);
-      const borderY =
-        (parseFloat(cs.borderTopWidth || "0") || 0) +
-        (parseFloat(cs.borderBottomWidth || "0") || 0);
-      const isBorderBox = cs.boxSizing === "border-box";
-      if (isBorderBox) {
-        extra += paddingY + borderY;
-      }
-    }
+    // getBoundingClientRect() already covers the element's own padding and border, so
+    // includeSelfBox adds nothing: adding them again would count them twice.
 
     const dpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
     const total = Math.ceil((base + extra) * dpr) / dpr;
@@ -70,9 +60,11 @@ export function useAutoHeight<T extends HTMLElement = HTMLDivElement>(
       roRef.current = null;
     }
 
+    let frame = 0;
     const ro = new ResizeObserver(() => {
       const next = measure();
-      requestAnimationFrame(() => setHeight(next));
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => setHeight(next));
     });
 
     ro.observe(el);
@@ -83,11 +75,12 @@ export function useAutoHeight<T extends HTMLElement = HTMLDivElement>(
     roRef.current = ro;
 
     return () => {
+      cancelAnimationFrame(frame);
       ro.disconnect();
       roRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps);
+  }, [...deps, measure, options.includeParentBox]);
 
   React.useLayoutEffect(() => {
     if (height === 0) {

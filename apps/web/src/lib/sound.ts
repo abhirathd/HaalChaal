@@ -16,14 +16,17 @@ export function areSoundsOn(): boolean {
   }
 }
 
-export function setSoundsOn(isOn: boolean): void {
+/** Saves the choice. Returns false when storage is blocked, so sounds stay off. */
+export function setSoundsOn(isOn: boolean): boolean {
+  let isSaved = true;
   try {
     if (isOn) window.localStorage.setItem(SOUND_KEY, "on");
     else window.localStorage.removeItem(SOUND_KEY);
   } catch {
-    // Blocked storage: sounds simply stay off.
+    isSaved = false;
   }
   for (const listener of listeners) listener();
+  return isSaved;
 }
 
 function subscribe(listener: () => void): () => void {
@@ -32,7 +35,7 @@ function subscribe(listener: () => void): () => void {
 }
 
 /** Whether sounds are on, for the Settings switch. */
-export function useSoundsOn(): [boolean, (isOn: boolean) => void] {
+export function useSoundsOn(): [boolean, (isOn: boolean) => boolean] {
   const isOn = useSyncExternalStore(subscribe, areSoundsOn, () => false);
   return [isOn, setSoundsOn];
 }
@@ -41,6 +44,8 @@ async function play(load: () => Promise<{ dataUri: string }>): Promise<void> {
   if (!areSoundsOn()) return;
   try {
     const [{ playSound }, asset] = await Promise.all([import("./sounds/sound-engine"), load()]);
+    // Sounds may have been switched off while the sound engine and asset were loading.
+    if (!areSoundsOn()) return;
     await playSound(asset.dataUri, { volume: VOLUME });
   } catch {
     // A sound that fails to play is not worth telling anyone about.

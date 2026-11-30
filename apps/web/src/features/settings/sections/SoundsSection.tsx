@@ -9,7 +9,11 @@ export function SoundsSection() {
   const [areSoundsOn, setAreSoundsOn] = useSoundsOn();
 
   function flip(isOn: boolean) {
-    setAreSoundsOn(isOn);
+    const isSaved = setAreSoundsOn(isOn);
+    if (!isSaved) {
+      toast.error("We could not save this. Allow site storage in your browser, then try again.");
+      return;
+    }
     playToggle();
     toast.success(isOn ? "Soft sounds are on." : "Soft sounds are off.");
   }
@@ -20,7 +24,7 @@ export function SoundsSection() {
       title="Sounds"
       description="Off by default. This choice is kept on this device only."
     >
-      <div className="flex min-h-11 max-w-xl items-start gap-4 rounded-[14px] border border-line bg-paper p-4">
+      <div className="flex min-h-11 max-w-xl items-start gap-4 rounded-card border border-line bg-paper p-4">
         <div className="flex-1 space-y-0.5">
           <Label htmlFor="sounds-on" className="text-base">
             Play soft sounds when you approve an order or call

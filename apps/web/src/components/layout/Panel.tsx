@@ -21,7 +21,7 @@ export function Panel({ title, action, children, className }: PanelProps) {
   return (
     <section
       aria-labelledby={headingId}
-      className={cn("min-w-0 rounded-[20px] border border-line bg-paper p-5 md:p-6", className)}
+      className={cn("min-w-0 rounded-panel border border-line bg-paper p-5 md:p-6", className)}
     >
       <div className="mb-4 flex min-h-8 items-center justify-between gap-3">
         <h2 id={headingId} className="text-xl font-bold">
@@ -41,7 +41,7 @@ export function PanelSkeleton({ lines = 3, label }: { lines?: number; label: str
       {Array.from({ length: lines }, (_unused, index) => (
         <Skeleton
           key={index}
-          className={cn("h-5 rounded-[10px]", index === 0 ? "w-2/3" : "w-full")}
+          className={cn("h-5 rounded-control", index === 0 ? "w-2/3" : "w-full")}
         />
       ))}
     </div>
@@ -53,7 +53,7 @@ export function PanelError({ error, onRetry }: { error: unknown; onRetry: () => 
   return (
     <div role="alert" className="space-y-3">
       <p className="text-ink-soft">{describeApiError(error)}</p>
-      <Button variant="outline" size="sm" className="min-h-11 rounded-[10px]" onClick={onRetry}>
+      <Button variant="outline" size="sm" className="min-h-11 rounded-control" onClick={onRetry}>
         Try again
       </Button>
     </div>

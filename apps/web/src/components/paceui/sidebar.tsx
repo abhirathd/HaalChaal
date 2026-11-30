@@ -526,25 +526,26 @@ function SidebarMenu({ className, onPointerLeave, children, ...props }: SidebarM
   const [localActiveItemId, setLocalActiveItemId] = React.useState<string | null>(null);
   const timeoutRef = React.useRef<any>(null);
 
-  const setActiveItem =
-    parentHighlightContext?.setActiveItem ??
-    React.useCallback((id: string) => {
-      if (timeoutRef.current) clearTimeout(timeoutRef.current);
-      setLocalActiveItemId(id);
-    }, []);
+  // Both fallbacks are created on every render so the hook order never depends on the parent.
+  const localSetActiveItem = React.useCallback((id: string) => {
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    setLocalActiveItemId(id);
+  }, []);
 
-  const clearActiveItemWithDelay =
-    parentHighlightContext?.clearActiveItemWithDelay ??
-    React.useCallback((delay = 500) => {
-      if (timeoutRef.current) clearTimeout(timeoutRef.current);
-      if (delay === 0) {
+  const localClearActiveItemWithDelay = React.useCallback((delay = 500) => {
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    if (delay === 0) {
+      setLocalActiveItemId(null);
+    } else {
+      timeoutRef.current = setTimeout(() => {
         setLocalActiveItemId(null);
-      } else {
-        timeoutRef.current = setTimeout(() => {
-          setLocalActiveItemId(null);
-        }, delay);
-      }
-    }, []);
+      }, delay);
+    }
+  }, []);
+
+  const setActiveItem = parentHighlightContext?.setActiveItem ?? localSetActiveItem;
+  const clearActiveItemWithDelay =
+    parentHighlightContext?.clearActiveItemWithDelay ?? localClearActiveItemWithDelay;
 
   const activeItemId = parentHighlightContext
     ? parentHighlightContext.activeItemId
@@ -814,25 +815,26 @@ function SidebarMenuSub({ className, onPointerLeave, children, ...props }: Sideb
   const [localActiveItemId, setLocalActiveItemId] = React.useState<string | null>(null);
   const timeoutRef = React.useRef<any>(null);
 
-  const setActiveItem =
-    parentHighlightContext?.setActiveItem ??
-    React.useCallback((id: string) => {
-      if (timeoutRef.current) clearTimeout(timeoutRef.current);
-      setLocalActiveItemId(id);
-    }, []);
+  // Both fallbacks are created on every render so the hook order never depends on the parent.
+  const localSetActiveItem = React.useCallback((id: string) => {
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    setLocalActiveItemId(id);
+  }, []);
 
-  const clearActiveItemWithDelay =
-    parentHighlightContext?.clearActiveItemWithDelay ??
-    React.useCallback((delay = 500) => {
-      if (timeoutRef.current) clearTimeout(timeoutRef.current);
-      if (delay === 0) {
+  const localClearActiveItemWithDelay = React.useCallback((delay = 500) => {
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    if (delay === 0) {
+      setLocalActiveItemId(null);
+    } else {
+      timeoutRef.current = setTimeout(() => {
         setLocalActiveItemId(null);
-      } else {
-        timeoutRef.current = setTimeout(() => {
-          setLocalActiveItemId(null);
-        }, delay);
-      }
-    }, []);
+      }, delay);
+    }
+  }, []);
+
+  const setActiveItem = parentHighlightContext?.setActiveItem ?? localSetActiveItem;
+  const clearActiveItemWithDelay =
+    parentHighlightContext?.clearActiveItemWithDelay ?? localClearActiveItemWithDelay;
 
   const activeItemId = parentHighlightContext
     ? parentHighlightContext.activeItemId

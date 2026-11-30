@@ -16,6 +16,11 @@ function readBaseUrl(value: unknown): string {
   if (typeof value !== "string" || !URL.canParse(value)) {
     throw new Error("VITE_API_BASE_URL must be a full URL, e.g. http://localhost:8787/api");
   }
+  const { protocol, hostname } = new URL(value);
+  const isLoopback = ["localhost", "127.0.0.1", "[::1]"].includes(hostname);
+  if (protocol !== "https:" && !isLoopback) {
+    throw new Error("VITE_API_BASE_URL must use https unless it points at localhost");
+  }
   return value;
 }
 

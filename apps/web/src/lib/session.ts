@@ -5,10 +5,11 @@ type Listener = () => void;
 const listeners = new Set<Listener>();
 
 /**
- * Used when localStorage is blocked (private windows, strict privacy settings):
- * the session then lasts until the page closes instead of failing outright.
+ * Used when localStorage cannot be written (private windows, strict privacy settings): the
+ * session then lasts until the page closes. `shadowed` is what storage held at that moment, so
+ * a change made by another tab (a different stored value) still wins over this token.
  */
-let tokenInMemory: string | null = null;
+let tokenInMemory: { token: string; shadowed: string | null } | null = null;
 
 function storage(): Storage | null {
   try {
@@ -22,19 +23,28 @@ function notify(): void {
   for (const listener of listeners) listener();
 }
 
+/** The stored token, or undefined when storage cannot be read at all. */
+function readStored(): string | null | undefined {
+  try {
+    return storage()?.getItem(SESSION_KEY) ?? null;
+  } catch {
+    return undefined;
+  }
+}
+
 /** The signed-in admin's token, or null when nobody is signed in. */
 export function getSessionToken(): string | null {
-  try {
-    return storage()?.getItem(SESSION_KEY) ?? tokenInMemory;
-  } catch {
-    return tokenInMemory;
-  }
+  const stored = readStored();
+  if (!tokenInMemory) return stored ?? null;
+  if (stored === undefined || stored === tokenInMemory.shadowed) return tokenInMemory.token;
+  tokenInMemory = null;
+  return stored;
 }
 
 /** Starts a session with the token returned by sign-in or sign-up. */
 export function saveSessionToken(token: string): void {
-  // Memory holds the token only when storage cannot, so a sign-out in another tab still applies here.
-  tokenInMemory = writeToStorage(token) ? null : token;
+  const shadowed = readStored() ?? null;
+  tokenInMemory = writeToStorage(token) ? null : { token, shadowed };
   notify();
 }
 
@@ -84,5 +94,7 @@ export function subscribeToSession(listener: Listener): () => void {
  */
 export function safeNextPath(raw: string | null): string | null {
   if (!raw?.startsWith("/") || raw.startsWith("//") || raw.startsWith("/\\")) return null;
+  // Browsers strip tabs and line breaks from URLs, so "/<tab>/host" would become "//host".
+  if (/[\t\n\r]/.test(raw)) return null;
   return raw;
 }

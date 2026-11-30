@@ -12,13 +12,6 @@ export function useUndoableResolve() {
   const [hiddenIds, setHiddenIds] = useState<ReadonlySet<string>>(new Set());
   const [toastAlert, setToastAlert] = useState<Alert | null>(null);
   const waitingRef = useRef<Alert | null>(null);
-  const mutation = useApiMutation("alerts.resolve", { invalidates: ["alerts.list", "today.get"] });
-  const sendRef = useRef(mutation.mutate);
-
-  useEffect(() => {
-    sendRef.current = mutation.mutate;
-  });
-
   const unhide = useCallback((alertId: string) => {
     setHiddenIds((current) => {
       const next = new Set(current);
@@ -26,19 +19,27 @@ export function useUndoableResolve() {
       return next;
     });
   }, []);
+  // Settling is handled here, from each request's own variables, because per-call callbacks
+  // only run for the latest mutate call and a quick second resolve would strand the first alert.
+  const mutation = useApiMutation("alerts.resolve", {
+    invalidates: ["alerts.list", "today.get"],
+    onSettled: (_data, _error, variables) => unhide(variables.params.alertId),
+    onError: (error) => {
+      toast.error(describeApiError(error));
+    },
+  });
+  const sendRef = useRef(mutation.mutate);
+
+  useEffect(() => {
+    sendRef.current = mutation.mutate;
+  });
 
   const send = useCallback(() => {
     const alert = waitingRef.current;
     if (!alert) return;
     waitingRef.current = null;
-    sendRef.current(
-      { params: { alertId: alert.id }, body: { status: "resolved" } },
-      {
-        onSettled: () => unhide(alert.id),
-        onError: (error) => toast.error(describeApiError(error)),
-      },
-    );
-  }, [unhide]);
+    sendRef.current({ params: { alertId: alert.id }, body: { status: "resolved" } });
+  }, []);
 
   useEffect(() => send, [send]);
 

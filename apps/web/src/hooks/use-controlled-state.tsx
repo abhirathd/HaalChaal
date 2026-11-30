@@ -11,11 +11,12 @@ export function useControlledState<T, Rest extends any[] = []>(
   props: CommonControlledStateProps<T> & {
     onChange?: (value: T, ...args: Rest) => void;
   },
-): readonly [T, (next: T, ...args: Rest) => void] {
+): readonly [T | undefined, (next: T, ...args: Rest) => void] {
   const { value, defaultValue, onChange } = props;
+  const isControlled = value !== undefined;
 
-  const [state, setInternalState] = React.useState<T>(
-    value !== undefined ? value : (defaultValue as T),
+  const [state, setInternalState] = React.useState<T | undefined>(
+    isControlled ? value : defaultValue,
   );
 
   React.useEffect(() => {
@@ -24,11 +25,12 @@ export function useControlledState<T, Rest extends any[] = []>(
 
   const setState = React.useCallback(
     (next: T, ...args: Rest) => {
-      setInternalState(next);
+      // A controlled value only changes when the owner passes a new one.
+      if (!isControlled) setInternalState(next);
       onChange?.(next, ...args);
     },
-    [onChange],
+    [onChange, isControlled],
   );
 
-  return [state, setState] as const;
+  return [isControlled ? value : state, setState] as const;
 }

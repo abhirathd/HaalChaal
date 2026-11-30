@@ -22,6 +22,7 @@ import {
   SidebarMenuItem,
   SidebarProvider,
   SidebarTrigger,
+  useSidebar,
 } from "@/components/paceui/sidebar";
 import { useParentId } from "@/hooks/use-parent-id";
 import { useApiQuery } from "@/lib/api/hooks";
@@ -51,11 +52,19 @@ const NAV_ITEMS: NavItem[] = [
 function NavItemLink({ item, badge }: { item: NavItem; badge?: number }) {
   const parentId = useParentId();
   const isActive = useMatch(`/p/${parentId}/${item.to}/*`) !== null;
+  const { isMobile, setOpenMobile } = useSidebar();
   const Icon = item.icon;
 
   return (
     <SidebarMenuItem {...(item.tour ? tourTarget(item.tour) : {})}>
-      <SidebarMenuButton render={<NavLink to={item.to} viewTransition />} isActive={isActive}>
+      <SidebarMenuButton
+        render={<NavLink to={item.to} viewTransition />}
+        isActive={isActive}
+        onClick={() => {
+          // The phone menu is a sheet that would otherwise stay open over the new page.
+          if (isMobile) setOpenMobile(false);
+        }}
+      >
         <Icon aria-hidden />
         <span>{item.label}</span>
       </SidebarMenuButton>
@@ -108,9 +117,10 @@ export function AppShell() {
           <SidebarTrigger aria-label="Open the menu" />
           <p className="font-display text-xl font-bold text-neel">HaalChaal</p>
         </header>
-        <main className="mx-auto w-full max-w-[1280px] min-w-0 flex-1 px-5 py-5 md:px-10 md:py-10">
+        {/* SidebarInset already renders the page's <main>. */}
+        <div className="mx-auto w-full max-w-[1280px] min-w-0 flex-1 px-5 py-5 md:px-10 md:py-10">
           <Outlet />
-        </main>
+        </div>
       </SidebarInset>
       <AppTour />
     </SidebarProvider>

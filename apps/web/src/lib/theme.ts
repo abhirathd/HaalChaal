@@ -9,12 +9,16 @@ const THEME_COLOR: Record<Theme, string> = { light: "#e6eee9", dark: "#121820" }
 
 const listeners = new Set<() => void>();
 
+/** The choice made while storage was blocked, so it still beats later device changes. */
+let unsavedPreference: ThemePreference | null = null;
+
 export function resolveTheme(preference: ThemePreference, deviceIsDark: boolean): Theme {
   if (preference === "system") return deviceIsDark ? "dark" : "light";
   return preference;
 }
 
 export function readThemePreference(): ThemePreference {
+  if (unsavedPreference) return unsavedPreference;
   try {
     const stored = window.localStorage.getItem(THEME_KEY);
     return stored === "light" || stored === "dark" ? stored : "system";
@@ -37,8 +41,10 @@ export function saveThemePreference(preference: ThemePreference): void {
   try {
     if (preference === "system") window.localStorage.removeItem(THEME_KEY);
     else window.localStorage.setItem(THEME_KEY, preference);
+    unsavedPreference = null;
   } catch {
     // Blocked storage: the choice still applies until the page closes.
+    unsavedPreference = preference;
   }
   applyTheme(resolveTheme(preference, deviceIsDark()));
   for (const listener of listeners) listener();
@@ -51,10 +57,19 @@ export function subscribeToTheme(listener: () => void): () => void {
     if (readThemePreference() === "system") applyTheme(resolveTheme("system", media.matches));
     listener();
   };
+  // Another tab changed the choice: show it here too.
+  const onStorageChange = (event: StorageEvent) => {
+    if (event.key !== THEME_KEY && event.key !== null) return;
+    unsavedPreference = null;
+    applyTheme(resolveTheme(readThemePreference(), media.matches));
+    listener();
+  };
   listeners.add(listener);
   media.addEventListener("change", onDeviceChange);
+  window.addEventListener("storage", onStorageChange);
   return () => {
     listeners.delete(listener);
     media.removeEventListener("change", onDeviceChange);
+    window.removeEventListener("storage", onStorageChange);
   };
 }

@@ -2,7 +2,6 @@ import type { Session } from "@haalchaal/contracts";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useSyncExternalStore } from "react";
 import { useNavigate } from "react-router";
-import { apiKey } from "@/lib/api/hooks";
 import {
   clearSessionToken,
   getSessionToken,
@@ -22,7 +21,6 @@ export function useStartSession(): (session: Session) => void {
     (session: Session) => {
       queryClient.clear();
       saveSessionToken(session.token);
-      queryClient.setQueryData(apiKey("auth.me", {}), session.admin);
     },
     [queryClient],
   );

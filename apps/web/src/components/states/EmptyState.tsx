@@ -13,7 +13,7 @@ interface EmptyStateProps {
 /** Shown when a list has nothing in it yet. The only centred text in the dashboard. */
 export function EmptyState({ title, description, icon: Icon, action }: EmptyStateProps) {
   return (
-    <section className="mx-auto flex max-w-md flex-col items-center gap-3 rounded-[20px] border border-dashed border-line px-6 py-12 text-center">
+    <section className="mx-auto flex max-w-md flex-col items-center gap-3 rounded-panel border border-dashed border-line px-6 py-12 text-center">
       {Icon && <Icon aria-hidden className="size-8 text-ink-soft" strokeWidth={1.5} />}
       <h2 className="text-xl font-bold">{title}</h2>
       <p className="text-ink-soft">{description}</p>

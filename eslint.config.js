@@ -13,7 +13,7 @@ export default tseslint.config(
       "apps/web/public/mockServiceWorker.js",
       "apps/web/src/components/ui/**",
       // Vendored from component registries (docs/design/UI_SOURCES.md), like components/ui.
-      "apps/web/src/components/{easyui,evilcharts,animate-ui,paceui,reactbits}/**",
+      "apps/web/src/components/{easyui,evilcharts,animate-ui,reactbits}/**",
       "apps/web/src/lib/sounds/**",
       "apps/web/src/lib/{motion-tokens,dashboard-chart-utils}.ts",
       "apps/web/src/lib/{chart-primitives,get-strict-context}.tsx",
@@ -43,6 +43,24 @@ export default tseslint.config(
     rules: {
       ...reactHooks.configs.recommended.rules,
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
+    },
+  },
+  {
+    // Vendored sidebar: its style rules stay off, but Rules of Hooks still applies.
+    files: ["apps/web/src/components/paceui/**/*.{ts,tsx}"],
+    rules: {
+      "@typescript-eslint/consistent-type-definitions": "off",
+      "@typescript-eslint/consistent-type-imports": "off",
+      "@typescript-eslint/no-empty-function": "off",
+      "@typescript-eslint/no-empty-object-type": "off",
+      "@typescript-eslint/no-explicit-any": "off",
+      "@typescript-eslint/no-unused-vars": "off",
+      "max-lines": "off",
+      "react-refresh/only-export-components": "off",
+      "react-hooks/exhaustive-deps": "off",
+      "react-hooks/immutability": "off",
+      "react-hooks/refs": "off",
+      "react-hooks/set-state-in-effect": "off",
     },
   },
   {

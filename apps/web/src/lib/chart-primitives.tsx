@@ -192,7 +192,7 @@ export function ChartCard({
       <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="text-[14px] font-medium tracking-[-0.01em] text-ink">{title}</h3>
-          {description && <p className={`mt-0.5 text-[12.5px] ${muted}`}>{description}</p>}
+          {description && <p className={`mt-0.5 text-base ${muted}`}>{description}</p>}
         </div>
         {actions}
       </header>

@@ -123,6 +123,10 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 6px);
+  /* The layout standard: 20px panels, 14px cards, 10px chips and controls. */
+  --radius-panel: 20px;
+  --radius-card: 14px;
+  --radius-control: 10px;
 
   --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
 }
