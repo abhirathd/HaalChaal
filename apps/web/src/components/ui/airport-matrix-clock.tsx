@@ -184,7 +184,7 @@ const MatrixGlyph = memo(function MatrixGlyph({ char }: { char: string }) {
       aria-hidden="true"
       focusable="false"
       viewBox="-0.5 -0.5 5 7"
-      className="block h-auto w-[clamp(10px,3.4vw,20px)] overflow-visible"
+      className="block h-auto w-[clamp(6px,3.4cqw,20px)] overflow-visible"
     >
       <path d={INACTIVE_DOT_PATH} fill="currentColor" opacity="0.12" />
       <path d={GLYPH_PATHS[char] ?? GLYPH_PATHS[" "]} fill="currentColor" />
@@ -206,7 +206,7 @@ const MatrixCharacter = memo(function MatrixCharacter({
   const shouldAnimate = rebuildId > 0 && !reduceMotion;
   return (
     <span
-      className="relative inline-flex w-[clamp(10px,3.4vw,20px)] shrink-0 items-center justify-center overflow-hidden align-middle"
+      className="relative inline-flex w-[clamp(6px,3.4cqw,20px)] shrink-0 items-center justify-center overflow-hidden align-middle"
       aria-hidden="true"
     >
       <AnimatePresence initial={false} mode="sync">
@@ -248,7 +248,7 @@ const MatrixText = memo(function MatrixText({
   return (
     <span
       aria-label={label}
-      className={`inline-flex min-w-0 items-center gap-[clamp(0.5px,0.2vw,2px)] text-current ${className}`}
+      className={`inline-flex min-w-0 items-center gap-[clamp(0.5px,0.2cqw,2px)] text-current ${className}`}
     >
       <span aria-hidden="true" className="sr-only">
         {label}
@@ -360,7 +360,7 @@ const AirportMatrixClockRow = memo(function AirportMatrixClockRow({
           onClick={() => onRemove(row.id)}
           disabled={rowCount <= 1}
           aria-label={`Remove ${row.name}`}
-          className="flex h-6 w-6 items-center justify-center rounded-[10px] text-sm leading-none text-ink-soft transition-colors hover:bg-neel-soft hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
+          className="flex h-6 w-6 items-center justify-center rounded-control text-sm leading-none text-ink-soft transition-colors hover:bg-neel-soft hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
         >
           ×
         </button>
@@ -467,7 +467,7 @@ export function AirportMatrixClock({
   return (
     <section
       aria-label={`World times: ${rows.map((row) => `${row.time.accessible} ${row.name}`).join(", ")}`}
-      className={`relative w-full max-w-3xl overflow-hidden rounded-[20px] border border-line bg-paper text-ink ${className}`}
+      className={`@container relative w-full max-w-3xl overflow-hidden rounded-panel border border-line bg-paper text-ink ${className}`}
     >
       <div>
         <header className="flex items-center justify-between border-b border-line px-4 py-3 sm:px-6">
@@ -516,7 +516,7 @@ export function AirportMatrixClock({
                     ) ?? "new-york";
                   setSelectedCity(firstAvailable ?? firstInCountry);
                 }}
-                className="min-w-0 rounded-[10px] border border-line bg-paper px-2 py-2 text-sm text-ink transition-colors focus-visible:border-neel"
+                className="min-w-0 rounded-control border border-line bg-paper px-2 py-2 text-sm text-ink transition-colors focus-visible:border-neel"
               >
                 {SUPPORTED_COUNTRIES.map((country) => (
                   <option key={country} value={country}>
@@ -532,7 +532,7 @@ export function AirportMatrixClock({
                 aria-label="City"
                 value={selectedCity}
                 onChange={(event) => setSelectedCity(event.target.value as AirportMatrixCityId)}
-                className="min-w-0 rounded-[10px] border border-line bg-paper px-2 py-2 text-sm text-ink transition-colors focus-visible:border-neel"
+                className="min-w-0 rounded-control border border-line bg-paper px-2 py-2 text-sm text-ink transition-colors focus-visible:border-neel"
               >
                 {countryCityIds.map((id) => (
                   <option key={id} value={id}>
@@ -544,7 +544,7 @@ export function AirportMatrixClock({
                 type="button"
                 onClick={handleAddCity}
                 disabled={selectedCities.length >= 5 || selectedCities.includes(selectedCity)}
-                className="rounded-[10px] bg-neel px-3 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-neel/90 disabled:cursor-not-allowed disabled:opacity-40"
+                className="rounded-control bg-neel px-3 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-neel/90 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Add
               </button>

@@ -88,16 +88,15 @@ export const IntroLoader: React.FC<IntroLoaderProps> = ({
     setGreetingIndex(0);
 
     let finishTimeout: ReturnType<typeof setTimeout> | null = null;
+    let shownIndex = 0;
     const interval = setInterval(() => {
-      setGreetingIndex((prev) => {
-        if (prev < normalizedGreetings.length - 1) {
-          return prev + 1;
-        } else {
-          clearInterval(interval);
-          finishTimeout = setTimeout(handleFinish, FINAL_HOLD_MS);
-          return prev;
-        }
-      });
+      if (shownIndex < normalizedGreetings.length - 1) {
+        shownIndex += 1;
+        setGreetingIndex(shownIndex);
+        return;
+      }
+      clearInterval(interval);
+      finishTimeout = setTimeout(handleFinish, FINAL_HOLD_MS);
     }, adjustedInterval);
 
     return () => {
@@ -164,11 +163,11 @@ export const IntroLoader: React.FC<IntroLoaderProps> = ({
               <button
                 type="button"
                 onClick={handleFinish}
-                className="absolute top-4 right-4 z-20 flex cursor-pointer items-center gap-1.5 rounded-[10px] border border-line bg-paper px-3 py-1.5 text-sm text-ink-soft transition-colors hover:border-neel hover:text-ink sm:top-6 sm:right-6"
+                className="absolute top-4 right-4 z-20 flex cursor-pointer items-center gap-1.5 rounded-control border border-line bg-paper px-3 py-1.5 text-sm text-ink-soft transition-colors hover:border-neel hover:text-ink sm:top-6 sm:right-6"
                 aria-label="Skip welcome"
               >
                 <span>Skip</span>
-                <kbd className="hidden rounded-[10px] border border-line bg-wall px-1.5 text-[13px] text-ink-soft sm:inline-block">
+                <kbd className="hidden rounded-control border border-line bg-wall px-1.5 text-[13px] text-ink-soft sm:inline-block">
                   Esc
                 </kbd>
                 <X className="h-3.5 w-3.5 sm:hidden" aria-hidden="true" />
@@ -190,7 +189,7 @@ export const IntroLoader: React.FC<IntroLoaderProps> = ({
             </div>
 
             {showProgress && (
-              <div className="pointer-events-none absolute inset-x-8 bottom-6 h-[2px] overflow-hidden rounded-[10px] bg-line sm:inset-x-1/3 sm:bottom-8">
+              <div className="pointer-events-none absolute inset-x-8 bottom-6 h-[2px] overflow-hidden rounded-control bg-line sm:inset-x-1/3 sm:bottom-8">
                 <motion.div
                   className="h-full bg-neel"
                   animate={{ width: `${progressPercent}%` }}
@@ -213,7 +212,7 @@ export const IntroLoader: React.FC<IntroLoaderProps> = ({
             <button
               type="button"
               onClick={replay}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-[10px] border border-line bg-paper px-4 py-2.5 text-base font-medium text-ink transition-colors hover:border-neel"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-control border border-line bg-paper px-4 py-2.5 text-base font-medium text-ink transition-colors hover:border-neel"
               aria-label="Replay welcome"
             >
               <RotateCw className="h-4 w-4 text-ink-soft" aria-hidden="true" />

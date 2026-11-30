@@ -1,7 +1,7 @@
 // Restyled to HaalChaal tokens from EasyUI.
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
 import type { MotionValue } from "motion/react";
 import { cn } from "../../lib/utils";
@@ -43,6 +43,7 @@ function DockIcon({
   canMagnify: boolean;
 }) {
   const ref = useRef<HTMLButtonElement>(null);
+  const badgeStatusId = useId();
 
   const distance = useTransform(mouseX, (value: number) => {
     const bounds = ref.current?.getBoundingClientRect() ?? { x: 0, width: 0 };
@@ -59,13 +60,14 @@ function DockIcon({
       style={canMagnify ? { width, height: width } : undefined}
       onClick={item.onClick}
       aria-label={item.label}
+      aria-describedby={item.badge ? badgeStatusId : undefined}
       aria-current={isActive ? "page" : undefined}
       className={cn(
-        "group relative flex size-11 items-center justify-center rounded-[10px] border border-line bg-paper text-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neel",
+        "group relative flex size-11 items-center justify-center rounded-control border border-line bg-paper text-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neel",
         isActive && "border-neel text-neel",
       )}
     >
-      <span className="pointer-events-none absolute -top-8 left-1/2 z-20 -translate-x-1/2 rounded-[10px] border border-line bg-paper px-2 py-0.5 text-xs font-medium whitespace-nowrap text-ink opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100">
+      <span className="pointer-events-none absolute -top-8 left-1/2 z-20 -translate-x-1/2 rounded-control border border-line bg-paper px-2 py-0.5 text-xs font-medium whitespace-nowrap text-ink opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100">
         {item.label}
       </span>
 
@@ -80,7 +82,9 @@ function DockIcon({
               BADGE_TONE_CLASS[item.badgeTone ?? "urgent"],
             )}
           />
-          <span className="sr-only">has updates</span>
+          <span id={badgeStatusId} className="sr-only">
+            has updates
+          </span>
         </>
       )}
 
@@ -121,7 +125,7 @@ export const FloatingActionDock: React.FC<FloatingActionDockProps> = ({
       onMouseMove={canMagnify ? (event) => mouseX.set(event.clientX) : undefined}
       onMouseLeave={canMagnify ? () => mouseX.set(Infinity) : undefined}
       className={cn(
-        "inline-flex items-end gap-2.5 rounded-[20px] border border-line bg-paper px-3 py-2.5",
+        "inline-flex items-end gap-2.5 rounded-panel border border-line bg-paper px-3 py-2.5",
         className,
       )}
     >

@@ -101,9 +101,15 @@ type DragType = "left" | "right" | "middle";
 
 interface DragState {
   type: DragType;
+  pointerId: number;
   originX: number;
   originRange: EvilBrushRange;
 }
+
+type BrushKeyboardProps = Pick<
+  React.HTMLAttributes<HTMLElement>,
+  "role" | "tabIndex" | "onKeyDown" | "aria-label" | "aria-valuetext"
+> & { "aria-valuemin": number; "aria-valuemax": number; "aria-valuenow": number };
 
 function useBrushDrag({
   range,
@@ -131,9 +137,15 @@ function useBrushDrag({
 
   const onPointerDown = useCallback(
     (e: React.PointerEvent, type: DragType) => {
+      if (dragRef.current) return;
       e.preventDefault();
       (e.target as HTMLElement).setPointerCapture(e.pointerId);
-      dragRef.current = { type, originX: e.clientX, originRange: { ...range } };
+      dragRef.current = {
+        type,
+        pointerId: e.pointerId,
+        originX: e.clientX,
+        originRange: { ...range },
+      };
       setIsDragging(true);
     },
     [range],
@@ -142,7 +154,7 @@ function useBrushDrag({
   const onPointerMove = useCallback(
     (e: React.PointerEvent) => {
       const d = dragRef.current;
-      if (!d) return;
+      if (!d || d.pointerId !== e.pointerId) return;
 
       const delta = toIndexDelta(e.clientX - d.originX);
       const { type, originRange: o } = d;
@@ -170,6 +182,7 @@ function useBrushDrag({
   );
 
   const onPointerUp = useCallback((e: React.PointerEvent) => {
+    if (dragRef.current?.pointerId !== e.pointerId) return;
     (e.target as HTMLElement).releasePointerCapture(e.pointerId);
     dragRef.current = null;
     setIsDragging(false);
@@ -250,26 +263,28 @@ function EvilBrush({
     (range: EvilBrushRange, mode?: DragType): EvilBrushRange => {
       let { startIndex, endIndex } = range;
       const maxIndex = Math.max(0, totalPoints - 1);
+      // minSpan counts points, so the index gap between the two handles is one less.
+      const minGap = Math.max(0, minSpan - 1);
 
       startIndex = Math.max(0, Math.min(startIndex, maxIndex));
       endIndex = Math.max(0, Math.min(endIndex, maxIndex));
 
       if (mode === "left") {
-        const maxStart = Math.max(0, endIndex - minSpan);
+        const maxStart = Math.max(0, endIndex - minGap);
         startIndex = Math.min(startIndex, maxStart);
         return { startIndex, endIndex };
       }
 
       if (mode === "right") {
-        const minEnd = Math.min(maxIndex, startIndex + minSpan);
+        const minEnd = Math.min(maxIndex, startIndex + minGap);
         endIndex = Math.max(endIndex, minEnd);
         return { startIndex, endIndex };
       }
 
-      if (endIndex - startIndex < minSpan) {
-        endIndex = Math.min(startIndex + minSpan, maxIndex);
-        if (endIndex - startIndex < minSpan) {
-          startIndex = Math.max(0, endIndex - minSpan);
+      if (endIndex - startIndex < minGap) {
+        endIndex = Math.min(startIndex + minGap, maxIndex);
+        if (endIndex - startIndex < minGap) {
+          startIndex = Math.max(0, endIndex - minGap);
         }
       }
       return { startIndex, endIndex };
@@ -357,6 +372,56 @@ function EvilBrush({
     [data, xDataKey, formatLabel],
   );
 
+  // ── Keyboard ────────────────────────────────────────────────────────────
+
+  const keyboardProps = (type: DragType): BrushKeyboardProps => {
+    const { startIndex, endIndex } = range;
+    const lastIndex = totalPoints - 1;
+    const span = endIndex - startIndex;
+    const isMiddle = type === "middle";
+    const current = type === "right" ? endIndex : startIndex;
+
+    const moveTo = (delta: number) => {
+      if (type === "left") commit({ startIndex: startIndex + delta, endIndex }, "left");
+      else if (type === "right") commit({ startIndex, endIndex: endIndex + delta }, "right");
+      else {
+        const nextStart = Math.max(0, Math.min(startIndex + delta, lastIndex - span));
+        commit({ startIndex: nextStart, endIndex: nextStart + span }, "middle");
+      }
+    };
+
+    return {
+      role: "slider",
+      tabIndex: 0,
+      "aria-label": isMiddle
+        ? "Visible range, move with the arrow keys"
+        : type === "left"
+          ? "Start of visible range"
+          : "End of visible range",
+      "aria-valuemin": 0,
+      "aria-valuemax": lastIndex,
+      "aria-valuenow": current,
+      "aria-valuetext": isMiddle
+        ? `${getLabel(startIndex)} to ${getLabel(endIndex)}`
+        : getLabel(current),
+      onKeyDown: (event) => {
+        const step = event.shiftKey ? Math.max(1, Math.round(totalPoints / 10)) : 1;
+        const deltas: Record<string, number> = {
+          ArrowLeft: -step,
+          ArrowDown: -step,
+          ArrowRight: step,
+          ArrowUp: step,
+          Home: -lastIndex,
+          End: lastIndex,
+        };
+        const delta = deltas[event.key];
+        if (delta === undefined) return;
+        event.preventDefault();
+        moveTo(delta);
+      },
+    };
+  };
+
   // ── Render ──────────────────────────────────────────────────────────────
 
   if (totalPoints === 0) return null;
@@ -399,9 +464,10 @@ function EvilBrush({
 
       {/* Selected region – draggable to pan */}
       <motion.div
-        className="absolute inset-y-0 cursor-grab touch-none rounded-sm border active:cursor-grabbing"
+        className="absolute inset-y-0 cursor-grab touch-none rounded-sm border focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:cursor-grabbing"
         style={{ left: leftPosition, width: selectedWidth }}
         {...bind("middle")}
+        {...keyboardProps("middle")}
       />
 
       {/* Left handle */}
@@ -410,6 +476,7 @@ function EvilBrush({
         position={leftPosition}
         label={showLabels ? getLabel(range.startIndex) : undefined}
         bind={bind("left")}
+        keyboard={keyboardProps("left")}
       />
 
       {/* Right handle */}
@@ -418,6 +485,7 @@ function EvilBrush({
         position={rightPosition}
         label={showLabels ? getLabel(range.endIndex) : undefined}
         bind={bind("right")}
+        keyboard={keyboardProps("right")}
       />
     </div>
   );
@@ -430,6 +498,7 @@ function BrushHandle({
   position,
   label,
   bind,
+  keyboard,
 }: {
   side: "left" | "right";
   position: MotionValue<string>;
@@ -439,6 +508,7 @@ function BrushHandle({
     onPointerMove: (e: React.PointerEvent) => void;
     onPointerUp: (e: React.PointerEvent) => void;
   };
+  keyboard: BrushKeyboardProps;
 }) {
   const isLeft = side === "left";
 
@@ -446,10 +516,11 @@ function BrushHandle({
     <motion.div className="absolute inset-y-0 z-10" style={{ left: position }}>
       <div
         className={cn(
-          "group absolute inset-y-0 flex w-3 cursor-ew-resize touch-none items-center justify-center after:absolute after:inset-y-0 after:-left-4 after:w-11 after:content-['']",
+          "group absolute inset-y-0 flex w-3 cursor-ew-resize touch-none items-center justify-center after:absolute after:inset-y-0 after:-left-4 after:w-11 after:content-[''] focus-visible:outline-2 focus-visible:outline-ring",
           isLeft ? "" : "-translate-x-full",
         )}
         {...bind}
+        {...keyboard}
       >
         <div
           className={cn(

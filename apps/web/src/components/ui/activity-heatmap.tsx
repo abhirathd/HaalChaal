@@ -74,8 +74,12 @@ const dayFmt = new Intl.DateTimeFormat("en-US", {
 const monthFmt = new Intl.DateTimeFormat("en-US", { month: "short", timeZone: "UTC" });
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const LEVEL_MIX = [0, 28, 52, 76, 100];
+/** Narrowest an hour cell may get; below this the grid scrolls sideways instead of collapsing. */
+const MIN_HOUR_CELL = 5;
 
 interface HeatCell {
+  /** Stable identity (the day, or the weekday and hour), so a selection survives a re-layout. */
+  id: string;
   c: number;
   r: number;
   v: number;
@@ -100,12 +104,12 @@ export function ActivityHeatmap({
   const reduce = useReducedMotion();
   const anim = animated && !reduce;
   const [rootRef, width] = useElementWidth<HTMLDivElement>(720);
-  const [active, setActive] = useState<{ c: number; r: number } | null>(null);
+  const [activeId, setActiveId] = useState<string | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   useDismissOutside(
     wrapRef,
-    active !== null,
-    useCallback(() => setActive(null), []),
+    activeId !== null,
+    useCallback(() => setActiveId(null), []),
   );
 
   const hours = mode === "hours";
@@ -119,7 +123,7 @@ export function ActivityHeatmap({
   const cols = hours
     ? 24
     : clamp(Math.min(weeks, Math.floor((innerW + gap) / (minCell + gap))), 4, weeks);
-  const cw = (innerW - (cols - 1) * gap) / cols;
+  const cw = Math.max(hours ? MIN_HOUR_CELL : 0, (innerW - (cols - 1) * gap) / cols);
   const cell = hours ? cw : Math.min(cw, 16);
   const ch = hours ? clamp(cw, 10, 22) : cell;
   const cwEff = hours ? cw : cell;
@@ -134,7 +138,13 @@ export function ActivityHeatmap({
       for (let r = 0; r < 7; r++)
         for (let c = 0; c < 24; c++) {
           const v = Math.max(0, Number(m[r]?.[c]) || 0);
-          out.push({ c, r, v, title: `${rowLabels[r] ?? ""} · ${String(c).padStart(2, "0")}:00` });
+          out.push({
+            id: `h${r}:${c}`,
+            c,
+            r,
+            v,
+            title: `${rowLabels[r] ?? ""} · ${String(c).padStart(2, "0")}:00`,
+          });
         }
     } else {
       const map = new Map<number, number>();
@@ -154,7 +164,13 @@ export function ActivityHeatmap({
         for (let r = 0; r < 7; r++) {
           const day = first + c * 7 + r;
           if (day > endDay) continue;
-          out.push({ c, r, v: map.get(day) ?? 0, title: dayFmt.format(new Date(day * DAY_MS)) });
+          out.push({
+            id: `d${day}`,
+            c,
+            r,
+            v: map.get(day) ?? 0,
+            title: dayFmt.format(new Date(day * DAY_MS)),
+          });
         }
     }
     const nz = out
@@ -172,9 +188,13 @@ export function ActivityHeatmap({
   }, [hours, matrix, rowLabels, data, endDate, weekStart, cols]);
 
   const byKey = useMemo(() => new Map(model.cells.map((x) => [`${x.c}:${x.r}`, x])), [model.cells]);
+  const byId = useMemo(() => new Map(model.cells.map((x) => [x.id, x])), [model.cells]);
+  const cur = activeId ? (byId.get(activeId) ?? null) : null;
+  const active = cur ? { c: cur.c, r: cur.r } : null;
   const gx = (c: number) => LW + c * (cwEff + gap);
   const gy = (r: number) => TOP + r * (ch + gap);
   const svgH = TOP + 7 * ch + 6 * gap + 2;
+  const svgW = Math.max(width, LW + cols * (cwEff + gap));
 
   // month / hour labels
   const topLabels = useMemo(() => {
@@ -214,25 +234,25 @@ export function ActivityHeatmap({
 
   const locate = (e: ReactPointerEvent<SVGRectElement>) => {
     const box = e.currentTarget.getBoundingClientRect();
-    const c = Math.floor((e.clientX - box.left - LW) / (cwEff + gap));
-    const r = Math.floor((e.clientY - box.top - TOP) / (ch + gap));
-    if (c < 0 || r < 0 || c >= cols || r > 6 || !byKey.has(`${c}:${r}`)) return setActive(null);
-    setActive({ c, r });
+    // The overlay already starts at the plot origin, so the gutters are not subtracted again.
+    const c = Math.floor((e.clientX - box.left) / (cwEff + gap));
+    const r = Math.floor((e.clientY - box.top) / (ch + gap));
+    const hit = byKey.get(`${c}:${r}`);
+    if (c < 0 || r < 0 || c >= cols || r > 6 || !hit) return setActiveId(null);
+    setActiveId(hit.id);
   };
   const onKey = (e: ReactKeyboardEvent) => {
     const dc = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
     const dr = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
-    if (e.key === "Escape") return setActive(null);
+    if (e.key === "Escape") return setActiveId(null);
     if (!dc && !dr) return;
     e.preventDefault();
-    setActive((a) => {
-      const from = a ?? { c: cols - 1, r: 0 };
-      const next = { c: clamp(from.c + dc, 0, cols - 1), r: clamp(from.r + dr, 0, 6) };
-      return byKey.has(`${next.c}:${next.r}`) ? next : from;
-    });
+    const from = active ?? { c: cols - 1, r: 0 };
+    const next = byKey.get(`${clamp(from.c + dc, 0, cols - 1)}:${clamp(from.r + dr, 0, 6)}`);
+    const fallback = byKey.get(`${from.c}:${from.r}`);
+    setActiveId((next ?? fallback)?.id ?? null);
   };
 
-  const cur = active ? byKey.get(`${active.c}:${active.r}`) : null;
   const total = model.total;
   const summary = hours
     ? `${fullFmt.format(total)} ${unit} per week`
@@ -261,129 +281,131 @@ export function ActivityHeatmap({
         )}
       </div>
 
-      <div ref={wrapRef} className="relative" style={{ height: svgH }}>
-        <svg
-          width={width}
-          height={svgH}
-          role="img"
-          aria-label={ariaLabel ?? `Activity heatmap. ${summary}`}
-          tabIndex={0}
-          onKeyDown={onKey}
-          onBlur={() => setActive(null)}
-          className="block touch-pan-y overflow-visible rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          {topLabels.map((l) => (
-            <text key={l.c} x={gx(l.c)} y={11} className="fill-ink-soft text-[11px]">
-              {l.text}
-            </text>
-          ))}
-          {rowNames.map((l) => (
-            <text
-              key={l.r}
-              x={0}
-              y={gy(l.r) + ch / 2}
-              dominantBaseline="middle"
-              className="fill-ink-soft text-[10.5px]"
-            >
-              {l.text}
-            </text>
-          ))}
+      <div className="overflow-x-auto">
+        <div ref={wrapRef} className="relative" style={{ height: svgH, width: svgW }}>
+          <svg
+            width={svgW}
+            height={svgH}
+            role="img"
+            aria-label={ariaLabel ?? `Activity heatmap. ${summary}`}
+            tabIndex={0}
+            onKeyDown={onKey}
+            onBlur={() => setActiveId(null)}
+            className="block touch-pan-y overflow-visible rounded-control outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {topLabels.map((l) => (
+              <text key={l.c} x={gx(l.c)} y={11} className="fill-ink-soft text-[11px]">
+                {l.text}
+              </text>
+            ))}
+            {rowNames.map((l) => (
+              <text
+                key={l.r}
+                x={0}
+                y={gy(l.r) + ch / 2}
+                dominantBaseline="middle"
+                className="fill-ink-soft text-[10.5px]"
+              >
+                {l.text}
+              </text>
+            ))}
 
-          {/* crosshair bands (hours mode) */}
-          {hours && (
-            <>
-              <motion.rect
-                x={LW - 2}
-                width={24 * (cwEff + gap)}
-                height={ch + 4}
-                rx={5}
-                className="fill-line/40"
-                initial={false}
-                animate={{ y: gy(active?.r ?? 0) - 2, opacity: active ? 1 : 0 }}
-                transition={reduce ? { duration: 0 } : { duration: 0.15 }}
-              />
-              <motion.rect
-                y={TOP - 2}
-                width={cwEff + 4}
-                height={7 * (ch + gap)}
-                rx={5}
-                className="fill-line/40"
-                initial={false}
-                animate={{ x: gx(active?.c ?? 0) - 2, opacity: active ? 1 : 0 }}
-                transition={reduce ? { duration: 0 } : { duration: 0.15 }}
-              />
-            </>
-          )}
+            {/* crosshair bands (hours mode) */}
+            {hours && (
+              <>
+                <motion.rect
+                  x={LW - 2}
+                  width={24 * (cwEff + gap)}
+                  height={ch + 4}
+                  rx={5}
+                  className="fill-line/40"
+                  initial={false}
+                  animate={{ y: gy(active?.r ?? 0) - 2, opacity: active ? 1 : 0 }}
+                  transition={reduce ? { duration: 0 } : { duration: 0.15 }}
+                />
+                <motion.rect
+                  y={TOP - 2}
+                  width={cwEff + 4}
+                  height={7 * (ch + gap)}
+                  rx={5}
+                  className="fill-line/40"
+                  initial={false}
+                  animate={{ x: gx(active?.c ?? 0) - 2, opacity: active ? 1 : 0 }}
+                  transition={reduce ? { duration: 0 } : { duration: 0.15 }}
+                />
+              </>
+            )}
 
-          {model.cells.map((x) => {
-            const l = model.level(x.v);
-            return (
-              <rect
-                key={`${x.c}:${x.r}`}
-                x={gx(x.c)}
-                y={gy(x.r)}
-                width={cwEff}
-                height={ch}
-                rx={Math.min(3, cwEff / 4)}
-                className={cx(anim && "cj-cell", l === 0 && "fill-line")}
-                style={
-                  {
-                    ...lvlFill(l),
-                    ["--d" as string]: anim
-                      ? `${(x.c * 0.012 + x.r * 0.02).toFixed(3)}s`
-                      : undefined,
-                  } as CSSProperties
-                }
-              />
-            );
-          })}
+            {model.cells.map((x) => {
+              const l = model.level(x.v);
+              return (
+                <rect
+                  key={`${x.c}:${x.r}`}
+                  x={gx(x.c)}
+                  y={gy(x.r)}
+                  width={cwEff}
+                  height={ch}
+                  rx={Math.min(3, cwEff / 4)}
+                  className={cx(anim && "cj-cell", l === 0 && "fill-line")}
+                  style={
+                    {
+                      ...lvlFill(l),
+                      ["--d" as string]: anim
+                        ? `${(x.c * 0.012 + x.r * 0.02).toFixed(3)}s`
+                        : undefined,
+                    } as CSSProperties
+                  }
+                />
+              );
+            })}
 
-          {/* active ring */}
-          <motion.rect
-            width={cwEff + 2}
-            height={ch + 2}
-            rx={Math.min(4, cwEff / 3)}
-            fill="none"
-            strokeWidth={1.5}
-            className="stroke-ink"
-            initial={false}
-            animate={{
-              x: gx(active?.c ?? 0) - 1,
-              y: gy(active?.r ?? 0) - 1,
-              opacity: active ? 1 : 0,
-            }}
-            transition={
-              reduce
-                ? { duration: 0 }
-                : { x: { duration: 0.12 }, y: { duration: 0.12 }, opacity: { duration: 0.12 } }
-            }
-          />
+            {/* active ring */}
+            <motion.rect
+              width={cwEff + 2}
+              height={ch + 2}
+              rx={Math.min(4, cwEff / 3)}
+              fill="none"
+              strokeWidth={1.5}
+              className="stroke-ink"
+              initial={false}
+              animate={{
+                x: gx(active?.c ?? 0) - 1,
+                y: gy(active?.r ?? 0) - 1,
+                opacity: active ? 1 : 0,
+              }}
+              transition={
+                reduce
+                  ? { duration: 0 }
+                  : { x: { duration: 0.12 }, y: { duration: 0.12 }, opacity: { duration: 0.12 } }
+              }
+            />
 
-          <rect
-            x={LW}
-            y={TOP}
-            width={cols * (cwEff + gap)}
-            height={7 * (ch + gap)}
-            fill="transparent"
-            onPointerMove={locate}
-            onPointerDown={locate}
-            onPointerLeave={(e) => e.pointerType === "mouse" && setActive(null)}
-          />
-        </svg>
+            <rect
+              x={LW}
+              y={TOP}
+              width={cols * (cwEff + gap)}
+              height={7 * (ch + gap)}
+              fill="transparent"
+              onPointerMove={locate}
+              onPointerDown={locate}
+              onPointerLeave={(e) => e.pointerType === "mouse" && setActiveId(null)}
+            />
+          </svg>
 
-        <Tooltip
-          pos={active ? { x: gx(active.c) + cwEff / 2, y: gy(active.r) } : null}
-          boundsWidth={width}
-        >
-          {cur && (
-            <>
-              <p className="font-medium text-ink tabular-nums">
-                {fullFmt.format(cur.v)} <span className="font-normal text-ink-soft">{unit}</span>
-              </p>
-              <p className="mt-0.5 text-ink-soft">{cur.title}</p>
-            </>
-          )}
-        </Tooltip>
+          <Tooltip
+            pos={active ? { x: gx(active.c) + cwEff / 2, y: gy(active.r) } : null}
+            boundsWidth={svgW}
+          >
+            {cur && (
+              <>
+                <p className="font-medium text-ink tabular-nums">
+                  {fullFmt.format(cur.v)} <span className="font-normal text-ink-soft">{unit}</span>
+                </p>
+                <p className="mt-0.5 text-ink-soft">{cur.title}</p>
+              </>
+            )}
+          </Tooltip>
+        </div>
       </div>
 
       <p className="sr-only" role="status" aria-live="polite">

@@ -124,7 +124,10 @@ function ChartTooltipContent({
                 )}
               >
                 {formatter && item?.value !== undefined && item.name ? (
-                  formatter(item.value, item.name, item, index, item.payload)
+                  <>
+                    {nestLabel ? tooltipLabel : null}
+                    {formatter(item.value, item.name, item, index, item.payload)}
+                  </>
                 ) : (
                   <>
                     {itemConfig?.icon ? (
@@ -156,7 +159,7 @@ function ChartTooltipContent({
                         </span>
                       </div>
                       {item.value != null && (
-                        <span className="font-mono font-medium text-foreground tabular-nums">
+                        <span className="font-medium text-foreground tabular-nums">
                           {typeof item.value === "number"
                             ? item.value.toLocaleString()
                             : String(item.value)}

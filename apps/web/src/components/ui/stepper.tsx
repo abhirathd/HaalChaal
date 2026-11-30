@@ -48,7 +48,7 @@ export function Stepper({
       >
         {steps.map((step, i) => {
           const state = i < current ? "complete" : i === current ? "current" : "upcoming";
-          const clickable = !!onStepChange && state === "complete";
+          const goBackTo = state === "complete" ? onStepChange : undefined;
 
           const indicator = (
             <span
@@ -94,7 +94,7 @@ export function Stepper({
             <span
               className={cn(
                 "flex min-w-0 flex-col text-left",
-                !vertical && state !== "current" && "hidden sm:flex",
+                !vertical && state !== "current" && "sr-only sm:not-sr-only",
               )}
             >
               <span
@@ -112,10 +112,10 @@ export function Stepper({
             </span>
           );
 
-          const row = clickable ? (
+          const row = goBackTo ? (
             <button
               type="button"
-              onClick={() => onStepChange!(i)}
+              onClick={() => goBackTo(i)}
               className={cn(
                 "flex gap-3 rounded-lg text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
                 vertical ? "items-start" : "items-center",

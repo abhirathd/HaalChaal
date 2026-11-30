@@ -377,32 +377,56 @@ export interface TooltipProps extends TooltipPrimitive.Root.Props {
   id?: string;
 }
 
-function Tooltip({ id: propId, children, ...props }: TooltipProps) {
-  const parentProvider = React.useContext(TooltipProviderContext);
-  const generatedId = React.useId();
-  const id = propId ?? generatedId;
+function TooltipItem({
+  id,
+  children,
+  open,
+  onOpenChange,
+  ...props
+}: TooltipProps & { id: string }) {
+  const providerContext = React.useContext(TooltipProviderContext);
   const triggerRef = React.useRef<HTMLElement | null>(null);
   const dataRef = React.useRef<TooltipItemData>({ content: null });
+  const closeTooltip = providerContext?.closeTooltip;
 
-  if (!parentProvider) {
-    return (
-      <TooltipProvider>
-        <TooltipItemContext.Provider value={{ id, triggerRef, dataRef }}>
-          <TooltipPrimitive.Root data-slot="tooltip" {...props}>
-            {children}
-          </TooltipPrimitive.Root>
-        </TooltipItemContext.Provider>
-      </TooltipProvider>
-    );
-  }
+  // The shared popup follows this root's open state, so Escape or a controlled close hides it too.
+  const handleOpenChange: TooltipProps["onOpenChange"] = (nextOpen, eventDetails) => {
+    onOpenChange?.(nextOpen, eventDetails);
+    if (!nextOpen) closeTooltip?.(id);
+  };
+
+  React.useEffect(() => {
+    if (open === false) closeTooltip?.(id);
+  }, [open, closeTooltip, id]);
 
   return (
     <TooltipItemContext.Provider value={{ id, triggerRef, dataRef }}>
-      <TooltipPrimitive.Root data-slot="tooltip" {...props}>
+      <TooltipPrimitive.Root
+        data-slot="tooltip"
+        open={open}
+        onOpenChange={handleOpenChange}
+        {...props}
+      >
         {children}
       </TooltipPrimitive.Root>
     </TooltipItemContext.Provider>
   );
+}
+
+function Tooltip({ id: propId, ...props }: TooltipProps) {
+  const parentProvider = React.useContext(TooltipProviderContext);
+  const generatedId = React.useId();
+  const id = propId ?? generatedId;
+
+  if (!parentProvider) {
+    return (
+      <TooltipProvider>
+        <TooltipItem id={id} {...props} />
+      </TooltipProvider>
+    );
+  }
+
+  return <TooltipItem id={id} {...props} />;
 }
 
 export interface TooltipTriggerProps extends TooltipPrimitive.Trigger.Props {}

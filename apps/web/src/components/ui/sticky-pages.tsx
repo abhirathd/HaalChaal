@@ -99,7 +99,7 @@ const StickyPageCard: React.FC<StickyPageCardProps> = ({
       <div
         className={cn(
           "relative h-full w-full overflow-hidden text-ink",
-          isRounded && "rounded-t-[20px]",
+          isRounded && "rounded-t-panel",
           hasShadow && "shadow-sm",
           hasBorder && "border-t border-line",
           bg,
@@ -187,7 +187,7 @@ const DefaultPageContent: React.FC<{
   return (
     <div className="mx-auto flex h-full max-w-4xl flex-col items-center justify-center px-6 text-center sm:px-12">
       {page.badge && (
-        <span className="mb-6 inline-flex items-center gap-1.5 rounded-[10px] border border-line bg-neel-soft px-3 py-1 text-sm font-medium text-neel">
+        <span className="mb-6 inline-flex items-center gap-1.5 rounded-control border border-line bg-neel-soft px-3 py-1 text-sm font-medium text-neel">
           {page.badge}
         </span>
       )}

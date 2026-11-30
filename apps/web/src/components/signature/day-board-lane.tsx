@@ -16,7 +16,7 @@ export function DayBoardLane({ lane, aiName, addressAs }: DayBoardLaneProps) {
     <section aria-label={title} className="flex min-w-0 flex-col gap-3">
       <h3 className="font-display text-lg text-ink">{title}</h3>
       {cards.length === 0 ? (
-        <p className="text-sm text-ink-soft">Nothing due this {lane.id}.</p>
+        <p className="text-ink-soft">Nothing due this {lane.id}.</p>
       ) : (
         <ul aria-label={title} className="flex flex-col gap-2">
           {cards.map((card) =>

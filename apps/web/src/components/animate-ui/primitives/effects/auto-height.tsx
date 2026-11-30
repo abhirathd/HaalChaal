@@ -39,17 +39,27 @@ function AutoHeight({
 }: AutoHeightProps) {
   const { ref, height } = useAutoHeight<HTMLDivElement>(deps);
 
-  const Comp = asChild ? Slot : motion.div;
+  const animatedProps = {
+    style: { overflow: "hidden", ...style },
+    animate: { height, ...animate },
+    transition,
+    ...props,
+  };
+
+  if (asChild && React.isValidElement<{ children?: React.ReactNode }>(children)) {
+    // The supplied element stays the outer host; only its contents are measured.
+    const host = React.cloneElement(
+      children,
+      undefined,
+      <div ref={ref}>{children.props.children}</div>,
+    );
+    return <Slot {...animatedProps}>{host}</Slot>;
+  }
 
   return (
-    <Comp
-      style={{ overflow: "hidden", ...style }}
-      animate={{ height, ...animate }}
-      transition={transition}
-      {...props}
-    >
+    <motion.div {...animatedProps}>
       <div ref={ref}>{children}</div>
-    </Comp>
+    </motion.div>
   );
 }
 

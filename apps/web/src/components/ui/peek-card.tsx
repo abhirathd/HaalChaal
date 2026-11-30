@@ -1,7 +1,7 @@
 // Restyled to HaalChaal tokens from EasyUI.
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Check, Copy } from "lucide-react";
 import { cn } from "../../lib/utils";
@@ -54,6 +54,8 @@ const DEMO_DATA: PeekCardData = {
   ],
 };
 
+const CLOSE_DELAY_MS = 150;
+
 /** Small card that previews details when its trigger is hovered, focused or tapped. */
 export const PeekCard: React.FC<PeekCardProps> = ({
   children,
@@ -70,6 +72,7 @@ export const PeekCard: React.FC<PeekCardProps> = ({
   const [calculatedPlacement, setCalculatedPlacement] = useState<"top" | "bottom">("top");
   const triggerRef = useRef<HTMLDivElement>(null);
   const timeoutRef = useRef<number | null>(null);
+  const tooltipId = useId();
 
   const calculatePosition = useCallback(() => {
     if (!triggerRef.current) return;
@@ -84,17 +87,26 @@ export const PeekCard: React.FC<PeekCardProps> = ({
     setCalculatedPlacement(spaceAbove < 220 && spaceBelow > spaceAbove ? "bottom" : "top");
   }, [placement]);
 
+  const clearPendingTimer = () => {
+    if (timeoutRef.current !== null) window.clearTimeout(timeoutRef.current);
+    timeoutRef.current = null;
+  };
+
   const handleMouseEnter = () => {
+    clearPendingTimer();
     timeoutRef.current = window.setTimeout(() => {
       calculatePosition();
       setIsOpen(true);
     }, delay);
   };
 
+  // Closing waits a moment so the pointer can cross the gap between the trigger and the preview
   const handleMouseLeave = () => {
-    if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    setIsOpen(false);
+    clearPendingTimer();
+    timeoutRef.current = window.setTimeout(() => setIsOpen(false), CLOSE_DELAY_MS);
   };
+
+  useEffect(() => clearPendingTimer, []);
 
   const handleTriggerClick = (event: React.MouseEvent) => {
     // Tap support on touch screens
@@ -137,8 +149,9 @@ export const PeekCard: React.FC<PeekCardProps> = ({
       }}
       onBlur={() => setIsOpen(false)}
       tabIndex={0}
+      aria-describedby={isOpen ? tooltipId : undefined}
       className={cn(
-        "relative inline-flex cursor-pointer items-center rounded-[10px] select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neel",
+        "relative inline-flex cursor-pointer items-center rounded-control select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neel",
         className,
       )}
     >
@@ -147,13 +160,14 @@ export const PeekCard: React.FC<PeekCardProps> = ({
       <AnimatePresence>
         {isOpen && (
           <motion.div
+            id={tooltipId}
             role="tooltip"
             initial={{ opacity: 0, y: offset }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, transition: { duration: reduceMotion ? 0 : 0.12 } }}
             transition={{ duration: reduceMotion ? 0 : 0.15 }}
             className={cn(
-              "absolute left-1/2 z-50 w-72 -translate-x-1/2 cursor-default rounded-[14px] border border-line bg-paper p-4 text-left text-ink sm:w-80",
+              "absolute left-1/2 z-50 w-72 -translate-x-1/2 cursor-default rounded-card border border-line bg-paper p-4 text-left text-ink sm:w-80",
               calculatedPlacement === "top" ? "bottom-full mb-2" : "top-full mt-2",
             )}
             onClick={(event) => event.stopPropagation()}
@@ -162,42 +176,42 @@ export const PeekCard: React.FC<PeekCardProps> = ({
               renderContent()
             ) : isLoading ? (
               <div className="space-y-2.5" aria-busy="true">
-                <div className="h-4 w-2/3 rounded-[10px] bg-wall" />
-                <div className="h-10 rounded-[10px] bg-wall" />
-                <div className="h-4 w-1/2 rounded-[10px] bg-wall" />
+                <div className="h-4 w-2/3 rounded-control bg-wall" />
+                <div className="h-10 rounded-control bg-wall" />
+                <div className="h-4 w-1/2 rounded-control bg-wall" />
               </div>
             ) : (
-              <div className="space-y-3 text-sm">
+              <div className="space-y-3 text-base">
                 <div className="flex items-start justify-between gap-2 border-b border-line pb-2.5">
                   <div>
                     <p className="font-semibold text-ink">{data.title}</p>
-                    {data.subtitle && <p className="text-xs text-ink-soft">{data.subtitle}</p>}
+                    {data.subtitle && <p className="text-base text-ink-soft">{data.subtitle}</p>}
                   </div>
                   {data.amount && (
-                    <span className="rounded-[10px] border border-line bg-wall px-2 py-0.5 font-semibold text-ink">
+                    <span className="rounded-control border border-line bg-wall px-2 py-0.5 font-semibold text-ink">
                       {data.amount}
                     </span>
                   )}
                 </div>
 
                 {data.customer && (
-                  <div className="flex items-center justify-between rounded-[10px] border border-line bg-wall p-2">
+                  <div className="flex items-center justify-between rounded-control border border-line bg-wall p-2">
                     <div className="flex min-w-0 items-center gap-2">
-                      <div className="flex h-7 w-7 items-center justify-center rounded-full bg-neel-soft text-xs font-medium text-neel">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-neel-soft text-base font-medium text-neel">
                         {data.customer.name.slice(0, 2).toUpperCase()}
                       </div>
                       <div className="min-w-0">
-                        <p className="truncate text-xs font-medium text-ink">
+                        <p className="truncate text-base font-medium text-ink">
                           {data.customer.name}
                         </p>
-                        <p className="truncate text-xs text-ink-soft">{data.customer.email}</p>
+                        <p className="truncate text-base text-ink-soft">{data.customer.email}</p>
                       </div>
                     </div>
 
                     <button
                       type="button"
                       onClick={() => handleCopyEmail(data.customer?.email)}
-                      className="rounded-[10px] p-1.5 text-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neel"
+                      className="rounded-control p-1.5 text-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neel"
                       title="Copy email"
                       aria-label="Copy email"
                     >
@@ -211,7 +225,7 @@ export const PeekCard: React.FC<PeekCardProps> = ({
                 )}
 
                 {data.metadata && (
-                  <dl className="space-y-1.5 text-xs">
+                  <dl className="space-y-1.5 text-base">
                     {data.metadata.map((item) => (
                       <div key={item.label} className="flex justify-between text-ink-soft">
                         <dt>{item.label}</dt>
@@ -222,7 +236,7 @@ export const PeekCard: React.FC<PeekCardProps> = ({
                 )}
 
                 {data.timestamp && (
-                  <div className="flex items-center justify-between border-t border-line pt-2 text-xs text-ink-soft">
+                  <div className="flex items-center justify-between border-t border-line pt-2 text-base text-ink-soft">
                     <span>{data.timestamp}</span>
                     <span className="flex items-center gap-1 text-tulsi">
                       <span className="h-1.5 w-1.5 rounded-full bg-tulsi" aria-hidden />

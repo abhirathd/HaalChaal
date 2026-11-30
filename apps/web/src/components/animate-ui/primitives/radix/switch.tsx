@@ -5,6 +5,7 @@ import * as React from "react";
 import { Switch as SwitchPrimitives } from "radix-ui";
 import {
   motion,
+  useReducedMotion,
   type TargetAndTransition,
   type VariantLabels,
   type HTMLMotionProps,
@@ -26,32 +27,58 @@ const [SwitchProvider, useSwitch] = getStrictContext<SwitchContextType>("SwitchC
 type SwitchProps = Omit<React.ComponentProps<typeof SwitchPrimitives.Root>, "asChild"> &
   HTMLMotionProps<"button">;
 
-function Switch({ checked, defaultChecked, onCheckedChange, ...buttonProps }: SwitchProps) {
+function Switch({
+  checked,
+  defaultChecked,
+  onCheckedChange,
+  disabled,
+  required,
+  name,
+  value,
+  onTapStart,
+  onTapCancel,
+  onTap,
+  ...buttonProps
+}: SwitchProps) {
   const [isPressed, setIsPressed] = React.useState(false);
-  const [isChecked, setIsChecked] = useControlledState({
+  const [checkedState, setIsChecked] = useControlledState({
     value: checked,
     defaultValue: defaultChecked,
     onChange: onCheckedChange,
   });
 
-  // The checked props go to Radix only; spreading them onto the <button> leaks unknown DOM props.
+  const isChecked = checkedState ?? false;
+
+  // Radix gets only the props it consumes; the rest go to the button so handlers run once.
   return (
     <SwitchProvider value={{ isChecked, setIsChecked, isPressed, setIsPressed }}>
       <SwitchPrimitives.Root
-        {...buttonProps}
         checked={checked}
         defaultChecked={defaultChecked}
         onCheckedChange={setIsChecked}
+        disabled={disabled}
+        required={required}
+        name={name}
+        value={value}
         asChild
       >
         <motion.button
           data-slot="switch"
           whileTap="tap"
           initial={false}
-          onTapStart={() => setIsPressed(true)}
-          onTapCancel={() => setIsPressed(false)}
-          onTap={() => setIsPressed(false)}
           {...buttonProps}
+          onTapStart={(event, info) => {
+            setIsPressed(true);
+            onTapStart?.(event, info);
+          }}
+          onTapCancel={(event, info) => {
+            setIsPressed(false);
+            onTapCancel?.(event, info);
+          }}
+          onTap={(event, info) => {
+            setIsPressed(false);
+            onTap?.(event, info);
+          }}
         />
       </SwitchPrimitives.Root>
     </SwitchProvider>
@@ -69,6 +96,7 @@ function SwitchThumb({
   ...props
 }: SwitchThumbProps) {
   const { isPressed } = useSwitch();
+  const prefersReducedMotion = useReducedMotion();
 
   return (
     <SwitchPrimitives.Thumb asChild>
@@ -77,7 +105,7 @@ function SwitchThumb({
         whileTap="tab"
         layout
         transition={transition}
-        animate={isPressed ? pressedAnimation : undefined}
+        animate={isPressed && !prefersReducedMotion ? pressedAnimation : undefined}
         {...props}
       />
     </SwitchPrimitives.Thumb>

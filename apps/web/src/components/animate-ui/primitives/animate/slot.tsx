@@ -23,14 +23,18 @@ type SlotProps<T extends HTMLElement = HTMLElement> = {
 
 function mergeRefs<T>(...refs: (React.Ref<T> | undefined)[]): React.RefCallback<T> {
   return (node) => {
-    refs.forEach((ref) => {
-      if (!ref) return;
+    const cleanups = refs.map((ref) => {
+      if (!ref) return undefined;
       if (typeof ref === "function") {
-        ref(node);
-      } else {
-        (ref as React.RefObject<T | null>).current = node;
+        const cleanup = ref(node) as unknown;
+        return typeof cleanup === "function" ? (cleanup as () => void) : () => ref(null);
       }
+      (ref as React.RefObject<T | null>).current = node;
+      return () => {
+        (ref as React.RefObject<T | null>).current = null;
+      };
     });
+    return () => cleanups.forEach((cleanup) => cleanup?.());
   };
 }
 
@@ -54,25 +58,33 @@ function mergeProps<T extends HTMLElement>(
   return merged;
 }
 
-function Slot<T extends HTMLElement = HTMLElement>({ children, ref, ...props }: SlotProps<T>) {
+function SlotElement<T extends HTMLElement>({
+  element,
+  forwardedRef,
+  ...props
+}: DOMMotionProps<T> & { element: React.ReactElement; forwardedRef?: React.Ref<T> }) {
+  const elementType = element.type;
   const isAlreadyMotion =
-    typeof children.type === "object" && children.type !== null && isMotionComponent(children.type);
+    typeof elementType === "object" && elementType !== null && isMotionComponent(elementType);
 
   const Base = React.useMemo(
     () =>
       isAlreadyMotion
-        ? (children.type as React.ElementType)
-        : motion.create(children.type as React.ElementType),
-    [isAlreadyMotion, children.type],
+        ? (elementType as React.ElementType)
+        : motion.create(elementType as React.ElementType),
+    [isAlreadyMotion, elementType],
   );
 
-  if (!React.isValidElement(children)) return null;
-
-  const { ref: childRef, ...childProps } = children.props as AnyProps;
+  const { ref: childRef, ...childProps } = element.props as AnyProps;
 
   const mergedProps = mergeProps(childProps, props);
 
-  return <Base {...mergedProps} ref={mergeRefs(childRef as React.Ref<T>, ref)} />;
+  return <Base {...mergedProps} ref={mergeRefs(childRef as React.Ref<T>, forwardedRef)} />;
+}
+
+function Slot<T extends HTMLElement = HTMLElement>({ children, ref, ...props }: SlotProps<T>) {
+  if (!React.isValidElement(children)) return null;
+  return <SlotElement element={children} forwardedRef={ref} {...props} />;
 }
 
 export { Slot, type SlotProps, type WithAsChild, type DOMMotionProps, type AnyProps };

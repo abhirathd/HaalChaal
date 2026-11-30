@@ -1,7 +1,7 @@
 // Restyled to HaalChaal tokens from the shadcn registries.
 "use client";
 
-import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   AnimatePresence,
@@ -168,6 +168,13 @@ const slide = {
   exit: (d: number) => ({ opacity: 0, x: d * -20, filter: "blur(3px)" }),
 };
 
+// Reduced motion: swap content with no travel or blur
+const slideStill = {
+  enter: { opacity: 0 },
+  center: { opacity: 1 },
+  exit: { opacity: 0 },
+};
+
 export function ProductTour({
   steps,
   open,
@@ -180,12 +187,13 @@ export function ProductTour({
   const reduce = useReducedMotion();
 
   const [mounted, setMounted] = useState(false);
-  const [index, setIndex] = useState(startAt);
+  const lastIndex = Math.max(0, steps.length - 1);
+  const [index, setIndex] = useState(() => clamp(startAt, 0, lastIndex));
   const [ready, setReady] = useState(false);
   const [prevOpen, setPrevOpen] = useState(open);
   if (open !== prevOpen) {
     setPrevOpen(open);
-    if (open) setIndex(clamp(startAt, 0, steps.length - 1));
+    if (open) setIndex(clamp(startAt, 0, lastIndex));
     else setReady(false);
   }
 
@@ -206,6 +214,7 @@ export function ProductTour({
 
   const rectRef = useRef<Rect | null>(null);
   const elRef = useRef<HTMLElement | null>(null);
+  const elTargetRef = useRef<TourTarget | undefined>(undefined);
   const cardHRef = useRef(0);
   const firstRef = useRef(true);
   const preparingRef = useRef(false);
@@ -223,7 +232,9 @@ export function ProductTour({
 
   const step = steps[index] ?? EMPTY_STEP;
   const stepRef = useRef(step);
-  stepRef.current = step;
+  useLayoutEffect(() => {
+    stepRef.current = step;
+  });
 
   const move = (
     mv: MotionValue<number>,
@@ -292,6 +303,7 @@ export function ProductTour({
       const el = await prepare(s, !!reduce, inset);
       if (cancelled) return;
       elRef.current = el;
+      elTargetRef.current = s.target;
       rectRef.current = el ? rectOf(el, s) : null;
       roRef.current?.disconnect();
       if (el) roRef.current?.observe(el);
@@ -310,7 +322,7 @@ export function ProductTour({
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, index, mounted]);
+  }, [open, index, mounted, step.target]);
 
   // 2) Measure the card content so the card can animate its height and be placed correctly
   useEffect(() => {
@@ -347,9 +359,11 @@ export function ProductTour({
       raf = requestAnimationFrame(() => {
         if (preparingRef.current) return;
         const s = stepRef.current;
-        const el = elRef.current?.isConnected ? elRef.current : resolve(s.target);
+        const isCachedTarget = elRef.current?.isConnected && elTargetRef.current === s.target;
+        const el = isCachedTarget ? elRef.current : resolve(s.target);
         if (el) {
           elRef.current = el;
+          elTargetRef.current = s.target;
           rectRef.current = rectOf(el, s);
         }
         const mode = movingRef.current ? "spring" : "instant";
@@ -453,7 +467,7 @@ export function ProductTour({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.2, ease: EASE_OUT }}
+          transition={{ duration: reduce ? 0 : 0.2, ease: EASE_OUT }}
         >
           {/* Dim layer with a springy cutout (blocks interaction with the page) */}
           <svg
@@ -511,9 +525,9 @@ export function ProductTour({
             onKeyDown={trapTab}
             className="absolute top-0 left-0 w-[calc(100vw-24px)] max-w-[440px] overflow-hidden rounded-xl border border-line bg-paper shadow-sm sm:w-[340px] sm:max-w-none"
             style={{ x: cx, y: cy }}
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: ready ? 1 : 0, scale: ready ? 1 : 0.96 }}
-            transition={{ duration: 0.2, ease: EASE_OUT }}
+            initial={{ opacity: 0, scale: reduce ? 1 : 0.96 }}
+            animate={{ opacity: ready ? 1 : 0, scale: ready || reduce ? 1 : 0.96 }}
+            transition={{ duration: reduce ? 0 : 0.2, ease: EASE_OUT }}
           >
             <div className="flex items-center justify-between px-4 pt-3 text-[11px] text-ink-soft tabular-nums">
               <span>
@@ -541,11 +555,11 @@ export function ProductTour({
                     if (el) contentEl.current = el;
                   }}
                   custom={dirRef.current}
-                  variants={slide}
+                  variants={reduce ? slideStill : slide}
                   initial="enter"
                   animate="center"
                   exit="exit"
-                  transition={{ duration: 0.2, ease: EASE_OUT }}
+                  transition={{ duration: reduce ? 0 : 0.2, ease: EASE_OUT }}
                   className="px-4 pt-2 pb-1"
                 >
                   <h2 className="text-[15px] font-semibold tracking-tight text-ink">

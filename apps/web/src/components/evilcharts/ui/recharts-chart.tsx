@@ -137,7 +137,7 @@ function LoadingIndicator({ isLoading }: { isLoading: boolean }) {
   return (
     <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
       <div className="flex items-center justify-center gap-2 rounded-md border bg-background px-2 py-0.5 text-sm text-primary">
-        <div className="h-3 w-3 animate-spin rounded-full border border-border border-t-primary" />
+        <div className="h-3 w-3 rounded-full border border-border border-t-primary motion-safe:animate-spin" />
         <span>Loading</span>
       </div>
     </div>
@@ -199,7 +199,7 @@ const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
   const css = Object.entries(THEMES)
     .map(
       ([theme, prefix]) =>
-        `${prefix} [data-chart=${id}] {\n${generateCssVars(theme as keyof typeof THEMES)}\n}`,
+        `${prefix} [data-chart="${id.replace(/["\\]/g, "\\$&")}"] {\n${generateCssVars(theme as keyof typeof THEMES)}\n}`,
     )
     .join("\n");
 

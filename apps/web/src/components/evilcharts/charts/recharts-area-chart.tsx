@@ -364,6 +364,7 @@ function Area({
         activeDot={activeDot}
         strokeWidth={strokeWidth}
         strokeDasharray={isDashed ? "3 3" : undefined}
+        className={isAnimatedDashed && !hasSelection ? ANIMATED_DASH_CLASS : undefined}
         // Recharts' built-in area animation is permanently disabled — it drew
         // the line after the dots had already popped in. The motion.dev reveal
         // mask drives the intro instead, wiping fill, stroke, and dots in together.
@@ -378,9 +379,8 @@ function Area({
           selectDataKey(isSelected ? null : dataKey);
         }}
         {...areaProps}
-      >
-        {isAnimatedDashed && !hasSelection && <AnimatedDashedStroke />}
-      </RechartsArea>
+      ></RechartsArea>
+      {isAnimatedDashed && !hasSelection && <AnimatedDashedStroke />}
       <defs>
         {revealType !== "none" && <RevealMask id={id} type={revealType} />}
         <ColorGradient id={id} dataKey={dataKey} config={config} isExpanded={isExpanded} />
@@ -469,7 +469,7 @@ function YAxis({
       tickMargin={tickMargin}
       minTickGap={minTickGap}
       width={width}
-      tickFormatter={isExpanded ? axisValueToPercentFormatter : tickFormatter}
+      tickFormatter={tickFormatter ?? (isExpanded ? axisValueToPercentFormatter : undefined)}
       {...props}
     />
   );
@@ -620,27 +620,14 @@ type StyleProps = {
   dataKey: string; // series key the colors belong to
 };
 
-// Animated dashed-stroke effect, rendered as a child of the Recharts Area
-const AnimatedDashedStroke = () => {
-  return (
-    <>
-      <animate
-        attributeName="stroke-dasharray"
-        values="3 3; 0 3; 3 3"
-        dur="1s"
-        repeatCount="indefinite"
-        keyTimes="0;0.5;1"
-      />
-      <animate
-        attributeName="stroke-dashoffset"
-        values="0; -6"
-        dur="1s"
-        repeatCount="indefinite"
-        keyTimes="0;1"
-      />
-    </>
-  );
-};
+// Marching-dashes effect. A CSS rule targets the curve path itself (an SVG <animate> child would
+// target the Area group), and it only applies when the visitor has not asked for reduced motion.
+const ANIMATED_DASH_CLASS = "evilcharts-animated-dash";
+
+const AnimatedDashedStroke = () => (
+  <style>{`@keyframes evilcharts-dash-march{to{stroke-dashoffset:-6}}
+@media (prefers-reduced-motion: no-preference){.${ANIMATED_DASH_CLASS} .recharts-area-curve{animation:evilcharts-dash-march 1s linear infinite}}`}</style>
+);
 
 // motion `originX` for each single-rect reveal — the edge the wipe grows from.
 // 0 = left edge, 1 = right edge, 0.5 = centre (grows outward to both edges).
@@ -734,7 +721,7 @@ const ColorGradient = ({
       id={`${id}-colors-${dataKey}`}
       x1="0"
       y1="0"
-      x2="1"
+      x2={isExpanded ? "100%" : "1"}
       y2="0"
       gradientUnits={isExpanded ? "userSpaceOnUse" : "objectBoundingBox"}
     >

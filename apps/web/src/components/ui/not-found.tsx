@@ -50,9 +50,9 @@ export interface NotFoundProps {
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 
 const primaryButton =
-  "inline-flex h-11 items-center justify-center rounded-[10px] bg-neel px-6 text-base font-medium text-primary-foreground transition-colors hover:bg-neel/90";
+  "inline-flex h-11 items-center justify-center rounded-control bg-neel px-6 text-base font-medium text-primary-foreground transition-colors hover:bg-neel/90";
 const secondaryButton =
-  "inline-flex h-11 items-center justify-center rounded-[10px] border border-line bg-paper px-6 text-base font-medium text-ink transition-colors hover:border-neel";
+  "inline-flex h-11 items-center justify-center rounded-control border border-line bg-paper px-6 text-base font-medium text-ink transition-colors hover:border-neel";
 
 /** A large "404" on a paper card. It follows the pointer a little, and stays still for reduced motion. */
 export function Illustration({ parallax = true }: { parallax?: boolean }) {
@@ -79,7 +79,7 @@ export function Illustration({ parallax = true }: { parallax?: boolean }) {
     <div
       role="img"
       aria-label="The number 404 on a sheet of paper"
-      className="relative mx-auto flex h-48 w-full max-w-[360px] items-center justify-center rounded-[20px] border border-line bg-paper"
+      className="relative mx-auto flex h-48 w-full max-w-[360px] items-center justify-center rounded-panel border border-line bg-paper"
     >
       <motion.span
         aria-hidden="true"
@@ -188,7 +188,7 @@ export function NotFound({
           <motion.p
             {...rise(0.25)}
             title={shownPath}
-            className="mt-5 max-w-full truncate rounded-[10px] border border-line bg-paper px-3 py-1.5 text-sm text-ink-soft"
+            className="mt-5 max-w-full truncate rounded-control border border-line bg-paper px-3 py-1.5 text-sm text-ink-soft"
           >
             {shownPath.length > 80 ? `${shownPath.slice(0, 79)}…` : shownPath}
           </motion.p>
@@ -232,7 +232,7 @@ export function NotFound({
                 <li key={suggestion.href}>
                   <Anchor
                     href={suggestion.href}
-                    className="flex h-full flex-col rounded-[14px] border border-line bg-paper p-4 transition-colors hover:border-neel"
+                    className="flex h-full flex-col rounded-card border border-line bg-paper p-4 transition-colors hover:border-neel"
                   >
                     <span className="text-base font-medium text-ink">{suggestion.label}</span>
                     {suggestion.description && (

@@ -326,6 +326,12 @@ function Line({
 
   const isAnimatedDashed = strokeVariant === "animated-dashed";
   const isDashed = strokeVariant === "dashed" || isAnimatedDashed;
+  // A single-colour series needs no gradient, and a gradient on a perfectly flat line has a
+  // zero-height bounding box, which paints nothing.
+  const lineStroke =
+    getColorsCount(config[dataKey] ?? {}) === 1
+      ? `var(--color-${dataKey}-0)`
+      : `url(#${id}-colors-${dataKey})`;
 
   return (
     <>
@@ -351,7 +357,8 @@ function Line({
           dataKey={dataKey}
           connectNulls={connectNulls}
           strokeOpacity={opacity.stroke}
-          stroke={`url(#${id}-colors-${dataKey})`}
+          stroke={lineStroke}
+          className={isAnimatedDashed && !hasSelection ? ANIMATED_DASH_CLASS : undefined}
           dot={dot}
           activeDot={activeDot}
           strokeWidth={strokeWidth}
@@ -371,9 +378,8 @@ function Line({
             selectDataKey(isSelected ? null : dataKey);
           }}
           {...lineProps}
-        >
-          {isAnimatedDashed && !hasSelection && <AnimatedDashedStroke />}
-        </RechartsLine>
+        />
+        {isAnimatedDashed && !hasSelection && <AnimatedDashedStroke />}
       </g>
       <defs>
         {revealType !== "none" && <RevealMask id={id} type={revealType} />}
@@ -634,8 +640,10 @@ const bufferLineShape = (props: CurveProps) => {
   }
 
   const drawablePoints = points.filter(isDrawableCurvePoint);
+  const lastPoint = points[points.length - 1];
 
-  if (drawablePoints.length < 2) {
+  // Without a drawable final segment there is nothing to dash, so the stroke stays solid.
+  if (drawablePoints.length < 2 || !lastPoint || !isDrawableCurvePoint(lastPoint)) {
     return <Curve {...props} />;
   }
 
@@ -665,7 +673,7 @@ const bufferLineShape = (props: CurveProps) => {
 
   return (
     <g ref={gRef}>
-      <Curve {...rest} points={drawablePoints} />
+      <Curve {...rest} points={points} />
     </g>
   );
 };
@@ -679,27 +687,14 @@ type StyleProps = {
   dataKey: string; // series key the style belongs to
 };
 
-// Animated dashed-stroke effect, rendered as a child of the Recharts Line
-const AnimatedDashedStroke = () => {
-  return (
-    <>
-      <animate
-        attributeName="stroke-dasharray"
-        values="5 5; 0 5; 5 5"
-        dur="1s"
-        repeatCount="indefinite"
-        keyTimes="0;0.5;1"
-      />
-      <animate
-        attributeName="stroke-dashoffset"
-        values="0; -10"
-        dur="1s"
-        repeatCount="indefinite"
-        keyTimes="0;1"
-      />
-    </>
-  );
-};
+// Marching-dashes effect. A CSS rule targets the line path itself (an SVG <animate> child would
+// target the Line group), and it only applies when the visitor has not asked for reduced motion.
+const ANIMATED_DASH_CLASS = "evilcharts-animated-dash";
+
+const AnimatedDashedStroke = () => (
+  <style>{`@keyframes evilcharts-dash-march{to{stroke-dashoffset:-10}}
+@media (prefers-reduced-motion: no-preference){.${ANIMATED_DASH_CLASS} .recharts-line-curve{animation:evilcharts-dash-march 1s linear infinite}}`}</style>
+);
 
 // motion `originX` for each single-rect reveal — the edge the wipe grows from.
 // 0 = left edge, 1 = right edge, 0.5 = centre (grows outward to both edges).
@@ -784,7 +779,14 @@ const ColorGradient = ({ id, dataKey, config }: StyleProps & { config: ChartConf
   const colorsCount = getColorsCount(config[dataKey] ?? {});
 
   return (
-    <linearGradient id={`${id}-colors-${dataKey}`} x1="0" y1="0" x2="1" y2="0">
+    <linearGradient
+      id={`${id}-colors-${dataKey}`}
+      x1="0"
+      y1="0"
+      x2="100%"
+      y2="0"
+      gradientUnits="userSpaceOnUse"
+    >
       {colorsCount === 1 ? (
         <>
           <stop offset="0%" stopColor={`var(--color-${dataKey}-0)`} />

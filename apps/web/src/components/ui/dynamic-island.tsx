@@ -304,7 +304,7 @@ export const DynamicIsland: React.FC<DynamicIslandProps> = ({
           "border-line",
           "text-ink",
           "shadow-sm",
-          currentState === "profile" ? "rounded-[20px]" : "rounded-full",
+          currentState === "profile" ? "rounded-panel" : "rounded-full",
           className,
         )}
       >
@@ -550,16 +550,22 @@ export const DynamicIsland: React.FC<DynamicIslandProps> = ({
 export interface DynamicIslandStatusProps {
   /** Changes when the island should morph to a new shape, e.g. "idle", "calling", "live". */
   stateKey: string;
+  /**
+   * Text a screen reader hears when the state changes. Pass it when the children hold a ticking
+   * value such as a call timer, so the timer itself is not announced every second.
+   */
+  announcement?: string;
   children: React.ReactNode;
   className?: string;
 }
 
 /**
  * The island's pill without the profile parts: it springs to fit whatever status it holds and
- * cross-fades between states. Screen readers hear each new state once.
+ * cross-fades between states. Without an announcement the pill is the live region itself.
  */
 export const DynamicIslandStatus: React.FC<DynamicIslandStatusProps> = ({
   stateKey,
+  announcement,
   children,
   className,
 }) => {
@@ -568,12 +574,17 @@ export const DynamicIslandStatus: React.FC<DynamicIslandStatusProps> = ({
     <motion.div
       layout={!shouldReduceMotion}
       transition={{ type: "spring", stiffness: 400, damping: 32, mass: 0.8 }}
-      role="status"
+      role={announcement === undefined ? "status" : undefined}
       className={cn(
         "relative inline-flex min-h-11 max-w-full items-center overflow-hidden rounded-full bg-ink text-paper",
         className,
       )}
     >
+      {announcement === undefined ? null : (
+        <span role="status" className="sr-only">
+          {announcement}
+        </span>
+      )}
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.div
           key={stateKey}

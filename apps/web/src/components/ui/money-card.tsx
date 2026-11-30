@@ -864,7 +864,7 @@ export function MoneyCard({
   onViewAll,
   currency = "USD",
   locale = "en-US",
-  paymentLink = "pay.example/ana",
+  paymentLink,
   showActions = true,
   className = "",
   style,
@@ -990,7 +990,7 @@ export function MoneyCard({
           </div>
 
           <div className="mt-[1.6cqw] flex justify-center">
-            <span className="rounded-full border border-paper/35 bg-paper/15 px-[3.4cqw] py-[1.2cqw] text-[clamp(10px,2.9cqw,13px)] font-medium tracking-[0.05em] text-paper/85 uppercase">
+            <span className="rounded-full border border-paper/35 bg-paper/15 px-[3.4cqw] py-[1.2cqw] text-[clamp(10px,2.9cqw,13px)] font-medium tracking-[0.05em] text-paper/85">
               Your balance
             </span>
           </div>

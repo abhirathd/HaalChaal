@@ -91,7 +91,7 @@ export function AvatarStack({
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: reduceMotion ? 0 : 0.15 }}
-                  className="pointer-events-none absolute -top-9 left-1/2 z-50 -translate-x-1/2 rounded-[10px] border border-line bg-paper px-2 py-0.5 text-xs font-medium whitespace-nowrap text-ink"
+                  className="pointer-events-none absolute -top-9 left-1/2 z-50 -translate-x-1/2 rounded-control border border-line bg-paper px-2 py-0.5 text-xs font-medium whitespace-nowrap text-ink"
                 >
                   {displayName}
                 </motion.div>

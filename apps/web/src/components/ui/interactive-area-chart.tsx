@@ -144,6 +144,13 @@ function niceScale(min: number, max: number, count = 4) {
   return { lo, hi, ticks };
 }
 
+/** A flat series has no height to scale, so give it some room either side of its value. */
+function withSpread(min: number, max: number): [number, number] {
+  if (min !== max) return [min, max];
+  const room = Math.abs(min) * 0.05 || 1;
+  return [min - room, max + room];
+}
+
 interface Series {
   pts: ChartPoint[];
   ny: number[];
@@ -155,9 +162,17 @@ interface Series {
 function buildSeries(pts: ChartPoint[], domain?: [number, number]): Series | null {
   if (pts.length === 0) return null;
   const values = pts.map((point) => point.value);
+  const [min, max] = withSpread(
+    domain ? domain[0] : Math.min(...values),
+    domain ? domain[1] : Math.max(...values),
+  );
   const { lo, hi, ticks } = domain
-    ? { lo: domain[0], hi: domain[1], ticks: niceScale(domain[0], domain[1]).ticks }
-    : niceScale(Math.min(...values), Math.max(...values));
+    ? {
+        lo: min,
+        hi: max,
+        ticks: niceScale(min, max).ticks.filter((tick) => tick >= min && tick <= max),
+      }
+    : niceScale(min, max);
   const tangents = monotoneTangents(values);
   const ny = Array.from({ length: N }, (_, k) =>
     clamp(
@@ -230,7 +245,10 @@ function ChartBody({
   const keys = Object.keys(seriesByRange);
   const pad = compact ? COMPACT_PAD : FULL_PAD;
 
-  const [range, setRange] = useState(keys.includes(defaultRange) ? defaultRange : (keys[0] ?? ""));
+  const startRange = keys.includes(defaultRange) ? defaultRange : (keys[0] ?? "");
+  const [chosenRange, setChosenRange] = useState(startRange);
+  // The chosen range can disappear when the data changes; fall back so tabs, labels and values agree
+  const range = keys.includes(chosenRange) ? chosenRange : startRange;
   const [hover, setHover] = useState<number | null>(null);
   const [width, setWidth] = useState(0);
 
@@ -318,24 +336,36 @@ function ChartBody({
       duration: reduceMotion ? 0 : 0.55,
       ease: EASE_IN_OUT,
     });
-    setRange(nextKey);
+    setChosenRange(nextKey);
     setHover(null);
   };
 
-  const dataSignature = m.pts;
   const lastSeries = useRef(m);
   useEffect(() => {
     if (lastSeries.current === m) return;
     lastSeries.current = m;
     changeSeries(range, m);
-    // Only a change of data should trigger a morph; changeSeries reads refs and motion values.
+    // Any new displayed series (new data or a new domain) morphs; a tab click already set
+    // lastSeries, so it does not morph twice. changeSeries only reads refs and motion values.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dataSignature]);
+  }, [m]);
 
   const len = m.pts.length;
-  const moveTo = (index: number) => {
+  const crosshairTarget = (index: number) => {
     const iw = Math.max(1, width - pad.l - pad.r);
-    const target = pad.l + (len > 1 ? index / (len - 1) : 0.5) * iw;
+    return pad.l + (len > 1 ? index / (len - 1) : 0.5) * iw;
+  };
+
+  // Keep the marker on the selected sample when the plot width changes
+  useEffect(() => {
+    const target = crosshairTarget(Math.min(lastHover.current, len - 1));
+    crosshairX.set(target);
+    crosshairSpring.jump(target);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [width, len]);
+
+  const moveTo = (index: number) => {
+    const target = crosshairTarget(index);
     crosshairX.set(target);
     if (hover === null) crosshairSpring.jump(target);
     lastHover.current = index;
@@ -391,7 +421,7 @@ function ChartBody({
             <div
               role="tablist"
               aria-label="Range"
-              className="flex shrink-0 self-start rounded-[10px] border border-line bg-wall p-0.5 sm:self-auto"
+              className="flex shrink-0 self-start rounded-control border border-line bg-wall p-0.5 sm:self-auto"
             >
               {keys.map((key) => (
                 <button
@@ -406,14 +436,14 @@ function ChartBody({
                       changeSeries(key, next);
                     }
                   }}
-                  className={`relative z-10 rounded-[10px] px-3 py-1 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neel ${
+                  className={`relative z-10 rounded-control px-3 py-1 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neel ${
                     key === range ? "text-ink" : "text-ink-soft"
                   }`}
                 >
                   {key === range && (
                     <motion.span
                       layoutId={`${uid}-pill`}
-                      className="absolute inset-0 -z-10 rounded-[10px] border border-line bg-paper"
+                      className="absolute inset-0 -z-10 rounded-control border border-line bg-paper"
                       transition={{ duration: reduceMotion ? 0 : 0.2 }}
                     />
                   )}
@@ -424,6 +454,10 @@ function ChartBody({
           )}
         </div>
       )}
+
+      <p role="status" className="sr-only">
+        {hover === null ? "" : `${formatDate(shown.date)}: ${formatValue(shown.value)}`}
+      </p>
 
       <div ref={wrapRef} className="relative" style={{ height }}>
         {width > 0 && (
@@ -538,7 +572,7 @@ function ChartBody({
 
             <motion.div
               aria-hidden
-              className="pointer-events-none absolute top-0 left-0 rounded-[10px] border border-line bg-paper px-2.5 py-1.5"
+              className="pointer-events-none absolute top-0 left-0 rounded-control border border-line bg-paper px-2.5 py-1.5"
               style={{ x: tipX, width: TIP_W }}
               initial={false}
               animate={{ opacity: hover !== null ? 1 : 0 }}

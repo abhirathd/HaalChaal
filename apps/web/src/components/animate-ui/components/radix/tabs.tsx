@@ -63,7 +63,7 @@ function TabsContents(props: TabsContentsProps) {
 type TabsContentProps = TabsContentPrimitiveProps;
 
 function TabsContent({ className, ...props }: TabsContentProps) {
-  return <TabsContentPrimitive className={cn("flex-1 outline-none", className)} {...props} />;
+  return <TabsContentPrimitive className={cn("flex-1", className)} {...props} />;
 }
 
 export {

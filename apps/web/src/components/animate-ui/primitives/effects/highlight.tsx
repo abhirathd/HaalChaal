@@ -27,8 +27,8 @@ type HighlightContextType<T extends string> = {
   mode: HighlightMode;
   activeValue: T | null;
   setActiveValue: (value: T | null) => void;
-  setBounds: (bounds: DOMRect) => void;
-  clearBounds: () => void;
+  setBounds: (bounds: DOMRect, owner?: string) => void;
+  clearBounds: (owner?: string) => void;
   id: string;
   hover: boolean;
   click: boolean;
@@ -168,21 +168,28 @@ function Highlight<T extends React.ElementType = "div">({ ref, ...props }: Highl
   const [boundsState, setBoundsState] = React.useState<Bounds | null>(null);
   const [activeClassNameState, setActiveClassNameState] = React.useState<string>("");
 
+  const activeValueRef = React.useRef(activeValue);
+  React.useEffect(() => {
+    activeValueRef.current = activeValue;
+  }, [activeValue]);
+
+  // The notification lives outside the state updater so each interaction fires it once.
   const safeSetActiveValue = (id: string | null) => {
-    setActiveValue((prev) => {
-      if (prev !== id) {
-        onValueChange?.(id);
-        return id;
-      }
-      return prev;
-    });
+    if (activeValueRef.current === id) return;
+    activeValueRef.current = id;
+    setActiveValue(id);
+    onValueChange?.(id);
   };
 
-  const safeSetBoundsRef = React.useRef<((bounds: DOMRect) => void) | undefined>(undefined);
+  const boundsOwnerRef = React.useRef<string | undefined>(undefined);
+  const safeSetBoundsRef = React.useRef<((bounds: DOMRect, owner?: string) => void) | undefined>(
+    undefined,
+  );
 
   React.useEffect(() => {
-    safeSetBoundsRef.current = (bounds: DOMRect) => {
+    safeSetBoundsRef.current = (bounds: DOMRect, owner?: string) => {
       if (!localRef.current) return;
+      if (owner !== undefined) boundsOwnerRef.current = owner;
 
       const containerRect = localRef.current.getBoundingClientRect();
       const offset = boundsOffsetRef.current;
@@ -208,11 +215,14 @@ function Highlight<T extends React.ElementType = "div">({ ref, ...props }: Highl
     };
   });
 
-  const safeSetBounds = (bounds: DOMRect) => {
-    safeSetBoundsRef.current?.(bounds);
+  const safeSetBounds = (bounds: DOMRect, owner?: string) => {
+    safeSetBoundsRef.current?.(bounds, owner);
   };
 
-  const clearBounds = React.useCallback(() => {
+  // An item may only clear bounds it measured itself, so a stale cleanup cannot wipe a newer one.
+  const clearBounds = React.useCallback((owner?: string) => {
+    if (owner !== undefined && boundsOwnerRef.current !== owner) return;
+    boundsOwnerRef.current = undefined;
     setBoundsState((prev) => (prev === null ? prev : null));
   }, []);
 
@@ -230,9 +240,9 @@ function Highlight<T extends React.ElementType = "div">({ ref, ...props }: Highl
 
     const onScroll = () => {
       if (!activeValue) return;
-      const activeEl = container.querySelector<HTMLElement>(
-        `[data-value="${activeValue}"][data-highlight="true"]`,
-      );
+      const activeEl = Array.from(
+        container.querySelectorAll<HTMLElement>('[data-highlight="true"]'),
+      ).find((element) => element.getAttribute("data-value") === activeValue);
       if (activeEl) safeSetBoundsRef.current?.(activeEl.getBoundingClientRect());
     };
 
@@ -373,7 +383,7 @@ function HighlightItem<T extends React.ElementType>({
   className,
   style,
   transition,
-  disabled = false,
+  disabled,
   activeClassName,
   exitDelay,
   asChild = false,
@@ -404,7 +414,7 @@ function HighlightItem<T extends React.ElementType>({
   const element = children as React.ReactElement<ExtendedChildProps>;
   const childValue = id ?? value ?? element.props?.["data-value"] ?? element.props?.id ?? itemId;
   const isActive = activeValue === childValue;
-  const isDisabled = disabled === undefined ? contextDisabled : disabled;
+  const isDisabled = disabled ?? contextDisabled ?? false;
   const itemTransition = transition ?? contextTransition;
 
   const localRef = React.useRef<HTMLDivElement>(null);
@@ -441,18 +451,20 @@ function HighlightItem<T extends React.ElementType>({
         rafId = requestAnimationFrame(updateBounds);
       }
 
-      setBounds(bounds);
+      setBounds(bounds, itemId);
     };
 
-    if (isActive) {
+    if (isActive && !isDisabled) {
       updateBounds();
       setActiveClassName(activeClassName ?? "");
-    } else if (!activeValue) clearBounds();
+    } else if (!activeValue || isActive) clearBounds(itemId);
 
     if (shouldUpdateBounds) return () => cancelAnimationFrame(rafId);
   }, [
     mode,
     isActive,
+    isDisabled,
+    itemId,
     activeValue,
     setBounds,
     clearBounds,
@@ -461,6 +473,8 @@ function HighlightItem<T extends React.ElementType>({
     forceUpdateBounds,
     contextForceUpdateBounds,
   ]);
+
+  React.useEffect(() => () => clearBounds(itemId), [clearBounds, itemId]);
 
   if (!React.isValidElement(children)) return children;
 
@@ -472,25 +486,27 @@ function HighlightItem<T extends React.ElementType>({
     "data-highlight": true,
   };
 
-  const commonHandlers = hover
-    ? {
-        onMouseEnter: (e: React.MouseEvent<HTMLDivElement>) => {
-          setActiveValue(childValue);
-          element.props.onMouseEnter?.(e);
-        },
-        onMouseLeave: (e: React.MouseEvent<HTMLDivElement>) => {
-          setActiveValue(null);
-          element.props.onMouseLeave?.(e);
-        },
-      }
-    : click
+  const commonHandlers = isDisabled
+    ? {}
+    : hover
       ? {
-          onClick: (e: React.MouseEvent<HTMLDivElement>) => {
+          onMouseEnter: (e: React.MouseEvent<HTMLDivElement>) => {
             setActiveValue(childValue);
-            element.props.onClick?.(e);
+            element.props.onMouseEnter?.(e);
+          },
+          onMouseLeave: (e: React.MouseEvent<HTMLDivElement>) => {
+            setActiveValue(null);
+            element.props.onMouseLeave?.(e);
           },
         }
-      : {};
+      : click
+        ? {
+            onClick: (e: React.MouseEvent<HTMLDivElement>) => {
+              setActiveValue(childValue);
+              element.props.onClick?.(e);
+            },
+          }
+        : {};
 
   if (asChild) {
     if (mode === "children") {
@@ -542,7 +558,7 @@ function HighlightItem<T extends React.ElementType>({
             className={className}
             {...dataAttributes}
           >
-            {children}
+            {element.props.children}
           </Component>
         </>,
       );

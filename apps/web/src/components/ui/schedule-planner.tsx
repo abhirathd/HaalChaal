@@ -137,9 +137,13 @@ const COLOR_ORDER = Object.keys(TASK_COLORS) as ScheduleTaskColor[];
 /* ---------------- Date & Layout Helpers ---------------- */
 
 const MINUTES_PER_DAY = 24 * 60;
+const DEFAULT_START_MINUTE = 9 * 60;
 const SNAP_MINUTES = 15;
 const HOUR_PX = 56;
 const PX_PER_MIN = HOUR_PX / 60;
+// A card never renders shorter than this, so layout treats short tasks as this long
+const MIN_CARD_PX = 24;
+const MIN_CARD_MINUTES = MIN_CARD_PX / PX_PER_MIN;
 const DRAG_THRESHOLD_PX = 4;
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -219,9 +223,9 @@ interface PlacedTask {
 }
 
 function layoutDay(dayTasks: ScheduleTask[]): PlacedTask[] {
-  const sorted = [...dayTasks]
-    .filter((t) => t.start !== null)
-    .sort((a, b) => a.start! - b.start! || b.duration - a.duration);
+  const sorted = dayTasks
+    .flatMap((task) => (task.start === null ? [] : [{ task, start: task.start }]))
+    .sort((a, b) => a.start - b.start || b.task.duration - a.task.duration);
 
   const placed: PlacedTask[] = [];
   let cluster: PlacedTask[] = [];
@@ -235,9 +239,8 @@ function layoutDay(dayTasks: ScheduleTask[]): PlacedTask[] {
     colEnds = [];
   };
 
-  for (const task of sorted) {
-    const start = task.start!;
-    const end = start + Math.max(15, task.duration);
+  for (const { task, start } of sorted) {
+    const end = start + Math.max(MIN_CARD_MINUTES, task.duration);
     if (cluster.length && start >= clusterEnd) flush();
     let col = colEnds.findIndex((e) => e <= start);
     if (col === -1) {
@@ -407,7 +410,7 @@ export const SchedulePlanner: React.FC<SchedulePlannerProps> = ({
 
   const updateMany = (patches: { id: string; patch: Partial<ScheduleTask> }[]) => {
     const map = new Map(patches.map((p) => [p.id, p.patch]));
-    commitTasks((prev) => prev.map((t) => (map.has(t.id) ? { ...t, ...map.get(t.id)! } : t)));
+    commitTasks((prev) => prev.map((t) => ({ ...t, ...map.get(t.id) })));
   };
 
   const addTask = (task: Omit<ScheduleTask, "id">) => {
@@ -539,6 +542,7 @@ export const SchedulePlanner: React.FC<SchedulePlannerProps> = ({
               onSelectDate={setSelected}
               onOpenDay={(d) => {
                 setCursor(d);
+                setSelected(d);
                 setView("day");
               }}
               onCreateAt={(date, start) => setComposer({ date, start })}
@@ -632,7 +636,7 @@ const TimeGrid: React.FC<{
     if (!el) return;
     const starts = tasks
       .filter((t) => days.includes(t.date) && t.start !== null)
-      .map((t) => t.start!);
+      .flatMap((t) => (t.start === null ? [] : [t.start]));
     const target = starts.length ? Math.min(...starts) - 90 : 8 * 60;
     el.scrollTop = Math.max(0, target * PX_PER_MIN);
   }, [days[0], days.length]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -656,6 +660,7 @@ const TimeGrid: React.FC<{
     dragRef.current = initial;
 
     const onMove = (ev: PointerEvent) => {
+      if (ev.pointerId !== e.pointerId) return;
       const s = dragRef.current;
       if (!s) return;
       if (
@@ -686,10 +691,23 @@ const TimeGrid: React.FC<{
       setDrag(next);
     };
 
-    const onUp = () => {
+    const stopListening = () => {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
-      window.removeEventListener("pointercancel", onUp);
+      window.removeEventListener("pointercancel", onCancel);
+    };
+
+    // A cancelled gesture (for example the browser takes over for scrolling) edits nothing
+    const onCancel = (ev: PointerEvent) => {
+      if (ev.pointerId !== e.pointerId) return;
+      stopListening();
+      dragRef.current = null;
+      setDrag(null);
+    };
+
+    const onUp = (ev: PointerEvent) => {
+      if (ev.pointerId !== e.pointerId) return;
+      stopListening();
       const s = dragRef.current;
       dragRef.current = null;
       setDrag(null);
@@ -701,7 +719,7 @@ const TimeGrid: React.FC<{
 
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
-    window.addEventListener("pointercancel", onUp);
+    window.addEventListener("pointercancel", onCancel);
   };
 
   const hours = Array.from({ length: 24 }, (_, h) => h);
@@ -848,8 +866,9 @@ const TimeGrid: React.FC<{
               >
                 {placed.map(({ task, col, cols }) => {
                   const style = TASK_COLORS[task.color ?? "sky"];
-                  const top = task.start! * PX_PER_MIN;
-                  const height = Math.max(24, task.duration * PX_PER_MIN);
+                  const startMinute = task.start ?? 0;
+                  const top = startMinute * PX_PER_MIN;
+                  const height = Math.max(MIN_CARD_PX, task.duration * PX_PER_MIN);
                   const widthPct = 100 / cols;
                   return (
                     <div
@@ -896,7 +915,7 @@ const TimeGrid: React.FC<{
                       </div>
                       {height >= 38 && (
                         <span className="mt-0.5 text-[11px] tabular-nums opacity-75">
-                          {formatRange(task.start!, task.duration)}
+                          {formatRange(startMinute, task.duration)}
                         </span>
                       )}
                       {/* Resize handle */}
@@ -1021,7 +1040,7 @@ const AgendaPanel: React.FC<{
   const doneCount = dayTasks.filter((t) => t.done).length;
 
   const handleReorder = (ids: string[]) => {
-    const slots = timed.map((t) => t.start!).sort((a, b) => a - b);
+    const slots = timed.flatMap((t) => (t.start === null ? [] : [t.start])).sort((a, b) => a - b);
     onUpdateMany(ids.map((id, i) => ({ id, patch: { start: slots[i] } })));
   };
 
@@ -1279,7 +1298,8 @@ const TaskComposerModal: React.FC<{
 }> = ({ draft, onClose, onSave, onDelete }) => {
   const [title, setTitle] = useState(draft.task?.title ?? "");
   const [date, setDate] = useState(draft.task?.date ?? draft.date);
-  const [start, setStart] = useState<number>(draft.task?.start ?? draft.start ?? 9 * 60);
+  // null means all day; it stays null unless the user picks a time
+  const [start, setStart] = useState<number | null>(draft.task ? draft.task.start : draft.start);
   const [duration, setDuration] = useState<number>(draft.task?.duration ?? draft.duration ?? 60);
   const [color, setColor] = useState<ScheduleTaskColor>(draft.task?.color ?? "sky");
 
@@ -1350,12 +1370,13 @@ const TaskComposerModal: React.FC<{
               Start
               <input
                 type="time"
-                value={formatTime(start)}
+                value={formatTime(start ?? DEFAULT_START_MINUTE)}
+                disabled={start === null}
                 onChange={(e) => {
                   const [h = 0, m = 0] = e.target.value.split(":").map(Number);
                   setStart(h * 60 + m);
                 }}
-                className="mt-1 w-full rounded-lg border border-line bg-transparent px-2 py-1.5 text-[12.5px] text-ink"
+                className="mt-1 w-full rounded-card border border-line bg-transparent px-2 py-1.5 text-[12.5px] text-ink disabled:opacity-50"
               />
             </label>
             <label className="text-[11.5px] text-ink-soft">
@@ -1370,6 +1391,15 @@ const TaskComposerModal: React.FC<{
               />
             </label>
           </div>
+
+          <label className="flex items-center gap-2 text-[12.5px] text-ink">
+            <input
+              type="checkbox"
+              checked={start === null}
+              onChange={(e) => setStart(e.target.checked ? null : DEFAULT_START_MINUTE)}
+            />
+            All day
+          </label>
 
           <div className="flex items-center gap-2 pt-1">
             {COLOR_ORDER.map((c) => (

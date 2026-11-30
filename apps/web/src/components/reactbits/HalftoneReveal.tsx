@@ -1,7 +1,7 @@
 // Restyled to HaalChaal tokens from React Bits.
 "use client";
 
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, type CSSProperties } from "react";
 
 export type HalftoneRevealMode = "mono" | "duotone" | "color";
 
@@ -259,7 +259,7 @@ float dots(vec2 p, float angle, float t, float seed, float grow) {
   d += (noise(p * 0.42 + seed * 17.0) - 0.5) * uRough * 0.18;
   float r = reach(t) * uScale * grow;
   float w = max(fwidth(d), 0.0001) * 0.75;
-  return smoothstep(r + w, r - w, d) * clamp(r / (w * 2.0), 0.0, 1.0);
+  return (1.0 - smoothstep(r - w, r + w, d)) * clamp(r / (w * 2.0), 0.0, 1.0);
 }
 
 float coverage(vec4 image) {
@@ -344,7 +344,7 @@ void main() {
   float d = metric(fract(q) - 0.5);
   float r = reach(1.0) * 1.08 * shown;
   float w = max(fwidth(d), 0.0001) * 0.75;
-  float k = smoothstep(r + w, r - w, d) * clamp(r / (w * 2.0), 0.0, 1.0);
+  float k = (1.0 - smoothstep(r - w, r + w, d)) * clamp(r / (w * 2.0), 0.0, 1.0);
   vec4 sharp = photo(p, 0.0, 0.0);
   vec3 real = mix(uPaper, sharp.rgb, sharp.a);
   outColor = vec4(mix(print, real, k), 1.0);
@@ -380,7 +380,12 @@ const link = (gl: WebGL2RenderingContext, fragmentSource: string) => {
   const vertex = compile(gl, gl.VERTEX_SHADER, VERTEX);
   const fragment = compile(gl, gl.FRAGMENT_SHADER, fragmentSource);
   const program = gl.createProgram();
-  if (!vertex || !fragment || !program) return null;
+  if (!vertex || !fragment || !program) {
+    if (vertex) gl.deleteShader(vertex);
+    if (fragment) gl.deleteShader(fragment);
+    if (program) gl.deleteProgram(program);
+    return null;
+  }
   gl.attachShader(program, vertex);
   gl.attachShader(program, fragment);
   gl.bindAttribLocation(program, 0, "aPosition");
@@ -494,7 +499,10 @@ const HalftoneReveal = ({
     intro,
   };
   const settingsRef = useRef(settings);
-  settingsRef.current = settings;
+  // Committed renders only, so a render that suspends never feeds the frame loop.
+  useLayoutEffect(() => {
+    settingsRef.current = settings;
+  });
 
   useEffect(() => {
     const container = containerRef.current;
@@ -889,6 +897,13 @@ const HalftoneReveal = ({
     };
     const onVisibility = () => {
       last = 0;
+      // A trail that expired while the tab was hidden still needs frames to fade out.
+      if (!document.hidden) {
+        state.trailUntil = Math.max(
+          state.trailUntil,
+          performance.now() + settingsRef.current.linger * 1000 + 200,
+        );
+      }
       wake();
     };
 

@@ -173,14 +173,14 @@ export const ScrollProgressNav: React.FC<ScrollProgressNavProps> = ({
         layout
         transition={isReducedMotion ? { duration: 0 } : motionTransitions.springMorph}
         className={cn(
-          "relative flex items-center gap-1 rounded-[14px] border bg-paper p-1",
+          "relative flex items-center gap-1 rounded-card border bg-paper p-1",
           isFloating ? "border-neel" : "border-line",
         )}
         role="navigation"
         aria-label="Table of contents"
       >
         {/* Ambient progress line */}
-        <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[14px]">
+        <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-card">
           <div
             className="absolute top-0 left-0 h-[2px] bg-neel"
             style={{ width: `${scrollProgress}%` }}
@@ -194,7 +194,7 @@ export const ScrollProgressNav: React.FC<ScrollProgressNavProps> = ({
           <button
             type="button"
             onClick={() => setIsExpanded(!isExpanded)}
-            className="cursor-pointer rounded-[10px] p-1 text-ink-soft transition-colors hover:text-ink"
+            className="cursor-pointer rounded-control p-1 text-ink-soft transition-colors hover:text-ink"
             aria-label="Toggle section menu"
           >
             <ChevronRight
@@ -208,7 +208,7 @@ export const ScrollProgressNav: React.FC<ScrollProgressNavProps> = ({
           className={cn(
             "hidden items-center gap-0.5 md:flex",
             isExpanded
-              ? "absolute top-12 right-0 left-0 !flex flex-col rounded-[14px] border border-line bg-paper p-2 md:relative md:top-auto md:flex-row md:border-none md:bg-transparent md:p-0"
+              ? "absolute top-12 right-0 left-0 !flex flex-col rounded-card border border-line bg-paper p-2 md:relative md:top-auto md:flex-row md:border-none md:bg-transparent md:p-0"
               : "",
           )}
         >
@@ -222,7 +222,7 @@ export const ScrollProgressNav: React.FC<ScrollProgressNavProps> = ({
                 type="button"
                 onClick={() => scrollToSection(section.id)}
                 className={cn(
-                  "relative inline-flex cursor-pointer items-center gap-1.5 rounded-[10px] px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors",
+                  "relative inline-flex cursor-pointer items-center gap-1.5 rounded-control px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors",
                   isActive ? "text-neel" : "text-ink-soft hover:text-ink",
                 )}
               >
@@ -230,7 +230,7 @@ export const ScrollProgressNav: React.FC<ScrollProgressNavProps> = ({
                   <motion.div
                     layoutId={`active-scroll-pill-${uniqueId}`}
                     transition={isReducedMotion ? { duration: 0 } : motionTransitions.springMorph}
-                    className="absolute inset-0 z-0 rounded-[10px] border border-line bg-neel-soft"
+                    className="absolute inset-0 z-0 rounded-control border border-line bg-neel-soft"
                   />
                 )}
                 <span className="relative z-10 text-[13px] text-ink-soft">{indexStr}</span>
@@ -245,7 +245,7 @@ export const ScrollProgressNav: React.FC<ScrollProgressNavProps> = ({
           <button
             type="button"
             onClick={scrollToTop}
-            className="ml-0.5 flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[10px] border border-line bg-wall text-ink-soft transition-colors hover:border-neel hover:text-ink"
+            className="ml-0.5 flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-control border border-line bg-wall text-ink-soft transition-colors hover:border-neel hover:text-ink"
             aria-label="Scroll back to top"
           >
             <ArrowUp className="h-3 w-3" />

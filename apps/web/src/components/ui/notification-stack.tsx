@@ -97,23 +97,18 @@ function StackView({ notifications, maxVisible, isExpanded, onToggle, onDismiss 
   const reduceMotion = useReducedMotion();
   const visible = isExpanded ? notifications : notifications.slice(0, maxVisible);
   const canExpand = notifications.length > maxVisible;
+  const isStacked = !isExpanded && canExpand;
 
   return (
     <div
-      className={cn(
-        "relative",
-        isExpanded ? "flex flex-col gap-2" : "grid",
-        !isExpanded && canExpand && "cursor-pointer",
-      )}
-      style={!isExpanded ? { paddingBottom: (visible.length - 1) * 10 } : undefined}
-      role={!isExpanded && canExpand ? "button" : undefined}
-      tabIndex={!isExpanded && canExpand ? 0 : undefined}
-      aria-label={
-        !isExpanded && canExpand ? `Show all ${notifications.length} notifications` : undefined
-      }
-      onClick={!isExpanded && canExpand ? onToggle : undefined}
+      className={cn("relative", isStacked ? "grid cursor-pointer" : "flex flex-col gap-2")}
+      style={isStacked ? { paddingBottom: (visible.length - 1) * 10 } : undefined}
+      role={isStacked ? "button" : undefined}
+      tabIndex={isStacked ? 0 : undefined}
+      aria-label={isStacked ? `Show all ${notifications.length} notifications` : undefined}
+      onClick={isStacked ? onToggle : undefined}
       onKeyDown={
-        !isExpanded && canExpand
+        isStacked
           ? (event) => {
               if (event.key === "Enter" && event.target === event.currentTarget) onToggle();
             }
@@ -123,7 +118,7 @@ function StackView({ notifications, maxVisible, isExpanded, onToggle, onDismiss 
       <AnimatePresence initial={false} mode="popLayout">
         {visible.map((item, index) => {
           const tone = TONE_STYLES[item.tone ?? "neutral"];
-          const depth = isExpanded ? 0 : index;
+          const depth = isStacked ? index : 0;
           return (
             <motion.div
               key={item.id}
@@ -137,10 +132,10 @@ function StackView({ notifications, maxVisible, isExpanded, onToggle, onDismiss 
               exit={{ opacity: 0 }}
               transition={{ duration: reduceMotion ? 0 : 0.2 }}
               style={{
-                gridArea: isExpanded ? undefined : "1 / 1",
+                gridArea: isStacked ? "1 / 1" : undefined,
                 zIndex: notifications.length - index,
               }}
-              className="rounded-[14px] border border-line bg-paper p-3.5"
+              className="rounded-card border border-line bg-paper p-3.5"
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex min-w-0 items-start gap-2.5">
@@ -167,7 +162,7 @@ function StackView({ notifications, maxVisible, isExpanded, onToggle, onDismiss 
                       event.stopPropagation();
                       onDismiss(item.id);
                     }}
-                    className="shrink-0 rounded-[10px] p-1 text-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neel"
+                    className="shrink-0 rounded-control p-1 text-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neel"
                     aria-label={`Dismiss ${item.title}`}
                   >
                     <X className="h-3.5 w-3.5" aria-hidden />
@@ -236,7 +231,7 @@ export const NotificationStack: React.FC<NotificationStackProps> = ({
             <button
               type="button"
               onClick={addSampleNotification}
-              className="rounded-[10px] text-xs font-medium text-neel focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neel"
+              className="rounded-control text-xs font-medium text-neel focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neel"
             >
               + Simulate
             </button>
@@ -246,7 +241,7 @@ export const NotificationStack: React.FC<NotificationStackProps> = ({
               type="button"
               onClick={toggle}
               aria-expanded={isExpanded}
-              className="rounded-[10px] text-xs text-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neel"
+              className="rounded-control text-xs text-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neel"
             >
               {isExpanded ? "Show fewer" : "Show all"}
             </button>
@@ -255,7 +250,7 @@ export const NotificationStack: React.FC<NotificationStackProps> = ({
       </div>
 
       {notifications.length === 0 ? (
-        <div className="rounded-[14px] border border-line bg-paper p-6 text-center text-sm text-ink-soft">
+        <div className="rounded-card border border-line bg-paper p-6 text-center text-sm text-ink-soft">
           No pending notifications
         </div>
       ) : (

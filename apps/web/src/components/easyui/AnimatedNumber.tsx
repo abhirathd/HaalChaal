@@ -45,7 +45,7 @@ const DigitColumn: React.FC<{
     mass,
   });
 
-  const y = useTransform(spring, (current) => `-${current * 10}%`);
+  const y = useTransform(spring, (current) => `-${Math.max(0, current) * 10}%`);
 
   useEffect(() => {
     if (reduceMotion) spring.jump(numValue);
@@ -112,10 +112,14 @@ export const AnimatedNumber: React.FC<AnimatedNumberProps> = ({
         "inline-flex items-baseline tracking-tight text-ink tabular-nums select-none",
         className,
       )}
-      aria-label={`${prefix}${formattedStr}${suffix}`}
     >
-      {prefix && <span className="mr-0.5">{prefix}</span>}
-      <span className="inline-flex items-baseline overflow-hidden">
+      <span className="sr-only">{`${prefix}${formattedStr}${suffix}`}</span>
+      {prefix && (
+        <span aria-hidden="true" className="mr-0.5">
+          {prefix}
+        </span>
+      )}
+      <span aria-hidden="true" className="inline-flex items-baseline overflow-hidden">
         {chars.map((char, index) => (
           <DigitColumn
             key={`${index}-${char === "," || char === "." || char === "-" ? char : "num"}`}
@@ -126,7 +130,11 @@ export const AnimatedNumber: React.FC<AnimatedNumberProps> = ({
           />
         ))}
       </span>
-      {suffix && <span className="ml-0.5">{suffix}</span>}
+      {suffix && (
+        <span aria-hidden="true" className="ml-0.5">
+          {suffix}
+        </span>
+      )}
     </span>
   );
 };

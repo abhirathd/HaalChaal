@@ -8,7 +8,7 @@ import {
   useTransform,
   type SpringOptions,
 } from "motion/react";
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 
 export type AnimatedNumberProps = {
   value: number;
@@ -23,7 +23,7 @@ export function AnimatedNumber({
   springOptions,
   as = "span",
 }: AnimatedNumberProps) {
-  const MotionComponent = motion.create(as);
+  const MotionComponent = useMemo(() => motion.create(as), [as]);
 
   const reduceMotion = useReducedMotion();
   const spring = useSpring(value, springOptions);

@@ -56,22 +56,27 @@ export const OTPInput: React.FC<OTPInputProps> = ({
     }
   };
 
+  // The value is a plain string, so a gap cannot exist: editing closes it, in both modes,
+  // and returns how many digits are filled.
   const setDigitAt = (index: number, char: string) => {
-    const next = [...digits];
-    next[index] = char;
+    const edited = [...digits];
+    edited[index] = char;
+    const filled = edited.filter(Boolean);
+    const next = Array.from({ length }, (_, i) => filled[i] ?? "");
     if (!isControlled) setDigits(next);
     emit(next);
     setPoppedIndex(index);
+    return filled.length;
   };
 
   const handleChange = (index: number, raw: string) => {
     const char = raw.slice(-1);
     if (char && !DIGIT_REGEX.test(char)) return;
 
-    setDigitAt(index, char);
+    const filledCount = setDigitAt(index, char);
 
     if (char && index < length - 1) {
-      inputRefs.current[index + 1]?.focus();
+      inputRefs.current[Math.min(index + 1, filledCount)]?.focus();
     }
   };
 

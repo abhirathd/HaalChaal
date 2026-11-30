@@ -20,7 +20,9 @@ export function DotTrackerPercent({
   const shouldReduceMotion = useReducedMotion() ?? false;
   const [ownIndex, setOwnIndex] = useState(0);
   const [hasReaderPicked, setHasReaderPicked] = useState(false);
-  const [isPaused, setIsPaused] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+  const isPaused = isHovered || isFocused;
   // One full round, then it rests on the first metric: moving forever would never let it be read.
   const [stepsLeft, setStepsLeft] = useState(metrics.length);
 
@@ -58,10 +60,12 @@ export function DotTrackerPercent({
   return (
     <div
       className={cn("flex flex-col gap-4", className)}
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-      onFocus={() => setIsPaused(true)}
-      onBlur={() => setIsPaused(false)}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      onFocus={() => setIsFocused(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setIsFocused(false);
+      }}
     >
       <div className="flex flex-wrap items-center gap-6">
         <div role="img" aria-label={summary}>

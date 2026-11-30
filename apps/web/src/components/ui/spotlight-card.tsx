@@ -44,7 +44,7 @@ export const SpotlightCard: React.FC<SpotlightCardProps> = ({
         mouseY.set(-1000);
       }}
       className={cn(
-        "group relative overflow-hidden rounded-[14px] border border-line bg-paper p-6 text-ink transition-colors duration-300 hover:border-neel",
+        "group relative overflow-hidden rounded-card border border-line bg-paper p-6 text-ink transition-colors duration-300 hover:border-neel",
         className,
       )}
       {...props}

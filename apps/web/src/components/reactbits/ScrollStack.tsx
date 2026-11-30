@@ -88,7 +88,7 @@ const scrollsInside = (node: Element | null, stop: Element, delta: number) => {
 
 export const ScrollStackItem = ({ children, itemClassName = "", style }: ScrollStackItemProps) => (
   <div
-    className={`relative box-border h-80 w-full origin-top rounded-[20px] border border-line bg-paper p-8 text-ink sm:p-10 ${itemClassName}`.trim()}
+    className={`relative box-border h-80 w-full origin-top rounded-panel border border-line bg-paper p-8 text-ink sm:p-10 ${itemClassName}`.trim()}
     style={style}
   >
     {children}
@@ -146,11 +146,18 @@ const ScrollStack = ({
   });
 
   // With no explicit mode, a parent that does not constrain our height means the page scrolls.
+  // Layout changes (resize, new content) can flip that, so the check is repeated when they happen.
   useLayoutEffect(() => {
     const root = rootRef.current;
-    if (useWindowScroll !== undefined || !root) return;
-    setIsAutoWindowed(root.scrollHeight - root.clientHeight <= 1);
-  }, [isWindowed]);
+    if (useWindowScroll !== undefined || !root) return undefined;
+    const detect = () => setIsAutoWindowed(root.scrollHeight - root.clientHeight <= 1);
+    detect();
+    const observer = new ResizeObserver(detect);
+    observer.observe(root);
+    if (root.parentElement) observer.observe(root.parentElement);
+    if (innerRef.current) observer.observe(innerRef.current);
+    return () => observer.disconnect();
+  }, [useWindowScroll]);
 
   useLayoutEffect(() => {
     const root = rootRef.current;
@@ -319,9 +326,12 @@ const ScrollStack = ({
       rest = 0;
       if (!settingsRef.current?.snap || gliding || pressed || !points.length) return;
       const now = readScroll();
-      const nearest = points.reduce((best, point) =>
-        Math.abs(point - now) < Math.abs(best - now) ? point : best,
-      );
+      // Pins past the end of the scroll range cannot be reached, so they are clamped first;
+      // otherwise settling would keep chasing a pin it can never arrive at.
+      const limit = maxScroll();
+      const nearest = points
+        .map((point) => Math.min(point, limit))
+        .reduce((best, point) => (Math.abs(point - now) < Math.abs(best - now) ? point : best));
       const gap = Math.abs(nearest - now);
       if (gap > 1 && gap < reach) glideTo(nearest);
     };

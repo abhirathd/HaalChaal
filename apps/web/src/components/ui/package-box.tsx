@@ -3,6 +3,7 @@
 
 import {
   type CSSProperties,
+  type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
   useCallback,
   useEffect,
@@ -251,10 +252,7 @@ function Slip({ data }: { data: Required<PackageSlip> }) {
   const hasShipping = Boolean(data.recipient || data.address || data.date);
   return (
     <div className="flex h-full flex-col px-6 pt-6 pb-5">
-      <div
-        className="flex items-center justify-between text-[8.5px] font-medium tracking-[0.18em] uppercase"
-        style={soft}
-      >
+      <div className="flex items-center justify-between text-[11px] font-medium" style={soft}>
         <span>{data.eyebrow}</span>
         <span className="tracking-normal tabular-nums">{data.reference}</span>
       </div>
@@ -287,7 +285,11 @@ function Slip({ data }: { data: Required<PackageSlip> }) {
 
       {data.items.length > 0 && rule}
 
-      <ul className="space-y-1.5 text-[10.5px]">
+      <ul
+        tabIndex={0}
+        aria-label="Items in this order"
+        className="min-h-0 space-y-1.5 overflow-y-auto overscroll-contain text-[10.5px]"
+      >
         {data.items.map((it, i) => (
           <li key={i} className="flex items-baseline justify-between gap-3">
             <span className="min-w-0 truncate">
@@ -304,7 +306,7 @@ function Slip({ data }: { data: Required<PackageSlip> }) {
           className="mt-3 flex items-baseline justify-between border-t pt-2.5"
           style={{ borderColor: "color-mix(in srgb, var(--ink) 14%, transparent)" }}
         >
-          <span className="text-[8.5px] font-medium tracking-[0.18em] uppercase" style={soft}>
+          <span className="text-[11px] font-medium" style={soft}>
             Total
           </span>
           <span className="font-display text-[18px] leading-none tracking-[-0.02em] tabular-nums">
@@ -452,7 +454,7 @@ export function PackageBox({
   // One value drives everything: 0 = closed, 1 = fully open. Each part of the
   // choreography reads its own slice, so closing is just the same film in reverse
   // and clicking mid-way simply changes direction.
-  const t = useMotionValue(defaultOpen ? 1 : 0);
+  const t = useMotionValue(isOpen ? 1 : 0);
   useEffect(() => {
     const controls = animate(
       t,
@@ -511,17 +513,10 @@ export function PackageBox({
     }
   }, [scale]);
 
-  // Esc closes
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") toggle();
-    };
-    if (typeof window !== "undefined") {
-      window.addEventListener("keydown", onKey);
-      return () => window.removeEventListener("keydown", onKey);
-    }
-  }, [isOpen, toggle]);
+  // Esc closes the package that holds focus, so several packages on a page do not all close together
+  const closeOnEscape = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "Escape" && isOpen) toggle();
+  };
 
   /* ---------------------------------- Theme --------------------------------- */
   const theme = {
@@ -547,6 +542,7 @@ export function PackageBox({
       style={{ maxWidth }}
       aria-hidden={decorative ? true : undefined}
       inert={decorative}
+      onKeyDown={decorative ? undefined : closeOnEscape}
     >
       <div ref={wrapRef} className="relative w-full" style={{ ...theme, opacity: ready ? 1 : 0 }}>
         <motion.div className="relative w-full" style={{ height }}>

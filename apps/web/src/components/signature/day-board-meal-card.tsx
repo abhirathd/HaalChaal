@@ -18,14 +18,10 @@ const MEAL_NAMES: Record<Meal["meal"], string> = {
 export function DayBoardMealCard({ meal, layoutId }: DayBoardMealCardProps) {
   const details = [meal.items.join(", "), meal.quantity].filter(Boolean).join(". ");
   return (
-    <motion.li
-      layout
-      layoutId={layoutId}
-      className="rounded-[14px] border border-line bg-paper p-3"
-    >
+    <motion.li layout layoutId={layoutId} className="rounded-card border border-line bg-paper p-3">
       <div className="flex min-w-0 items-center justify-between gap-2">
         <p className="truncate font-medium whitespace-nowrap text-ink">{MEAL_NAMES[meal.meal]}</p>
-        <Badge variant={meal.dietFlag ? "attention" : "fine"} className="shrink-0 rounded-[10px]">
+        <Badge variant={meal.dietFlag ? "attention" : "fine"} className="shrink-0 rounded-control">
           {meal.dietFlag ? "Diet note" : "Eaten"}
         </Badge>
       </div>

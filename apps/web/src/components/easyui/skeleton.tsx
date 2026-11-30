@@ -13,7 +13,7 @@ export function Skeleton({ className, ...props }: SkeletonProps) {
   return (
     <div
       aria-hidden
-      className={cn("relative overflow-hidden rounded-[10px] bg-line", className)}
+      className={cn("relative overflow-hidden rounded-control bg-line", className)}
       {...props}
     >
       {!reduceMotion && (

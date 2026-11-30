@@ -45,7 +45,7 @@ export const SmoothAccordion: React.FC<SmoothAccordionProps> = ({
   return (
     <div
       className={cn(
-        "flex flex-col divide-y divide-line overflow-hidden rounded-[14px] border border-line bg-paper",
+        "flex flex-col divide-y divide-line overflow-hidden rounded-card border border-line bg-paper",
         className,
       )}
     >

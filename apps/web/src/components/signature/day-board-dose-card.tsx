@@ -47,16 +47,12 @@ function statusSentence(dose: MedicineDose, aiName: string, addressAs: string): 
 /** One medicine dose as a card whose colour and word follow its status. */
 export function DayBoardDoseCard({ dose, layoutId, aiName, addressAs }: DayBoardDoseCardProps) {
   return (
-    <motion.li
-      layout
-      layoutId={layoutId}
-      className="rounded-[14px] border border-line bg-paper p-3"
-    >
+    <motion.li layout layoutId={layoutId} className="rounded-card border border-line bg-paper p-3">
       <div className="flex min-w-0 items-center justify-between gap-2">
         <p className="truncate font-medium whitespace-nowrap text-ink">
           {dose.name} {dose.dose}
         </p>
-        <Badge variant={STATUS_CHIP[dose.status]} className="shrink-0 rounded-[10px]">
+        <Badge variant={STATUS_CHIP[dose.status]} className="shrink-0 rounded-control">
           {statusWord(dose)}
         </Badge>
       </div>

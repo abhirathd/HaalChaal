@@ -1,6 +1,6 @@
 // Restyled to HaalChaal tokens from Motion Primitives.
 "use client";
-import { type JSX, useEffect, useState } from "react";
+import { type JSX, useEffect, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion, type MotionProps } from "motion/react";
 
 export type TextScrambleProps = {
@@ -27,15 +27,24 @@ export function TextScramble({
   onScrambleComplete,
   ...props
 }: TextScrambleProps) {
-  const MotionComponent = motion.create(Component as keyof JSX.IntrinsicElements);
+  // Memoised so the rendered element is not remounted (and entrance animations restarted) per render
+  const MotionComponent = useMemo(
+    () => motion.create(Component as keyof JSX.IntrinsicElements),
+    [Component],
+  );
   const [displayText, setDisplayText] = useState(children);
   const reduceMotion = useReducedMotion();
-  const [isAnimating, setIsAnimating] = useState(false);
   const text = children;
+  const onCompleteRef = useRef(onScrambleComplete);
+  useEffect(() => {
+    onCompleteRef.current = onScrambleComplete;
+  });
 
-  const scramble = async () => {
-    if (isAnimating) return;
-    setIsAnimating(true);
+  useEffect(() => {
+    if (!trigger || reduceMotion) {
+      setDisplayText(text);
+      return;
+    }
 
     const steps = duration / speed;
     let step = 0;
@@ -63,17 +72,12 @@ export function TextScramble({
       if (step > steps) {
         clearInterval(interval);
         setDisplayText(text);
-        setIsAnimating(false);
-        onScrambleComplete?.();
+        onCompleteRef.current?.();
       }
     }, speed * 1000);
-  };
 
-  useEffect(() => {
-    if (!trigger || reduceMotion) return;
-
-    scramble();
-  }, [trigger]);
+    return () => clearInterval(interval);
+  }, [trigger, reduceMotion, text, duration, speed, characterSet]);
 
   return (
     <MotionComponent className={className} {...props}>

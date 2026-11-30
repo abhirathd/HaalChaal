@@ -58,39 +58,58 @@ function ChartLegendContent({
         .map((item) => {
           // For pie charts, item.value contains the sector name (e.g., "chrome")
           // For radial charts, the name is in item.payload[nameKey]
-          // For other charts, item.dataKey contains the series name (e.g., "desktop")
+          // For Cartesian charts, item.dataKey is the series identity; item.value is only its label
           const payloadName =
             nameKey && item.payload
               ? (item.payload as Record<string, unknown>)[nameKey]
               : undefined;
-          const key = `${payloadName ?? item.value ?? item.dataKey ?? "value"}`;
+          const seriesKey =
+            typeof item.dataKey === "string" || typeof item.dataKey === "number"
+              ? item.dataKey
+              : undefined;
+          const key = `${payloadName ?? seriesKey ?? item.value ?? "value"}`;
           const itemConfig = getPayloadConfigFromPayload(config, item, key);
           const isSelected = selected === null || selected === key;
 
           // Get colors count for this item to determine gradient vs solid
           const colorsCount = itemConfig ? getColorsCount(itemConfig) : 1;
 
-          return (
-            <div
-              key={key}
-              className={cn(
-                "flex items-center gap-1.5 transition-opacity [&>svg]:h-3 [&>svg]:w-3 [&>svg]:text-muted-foreground",
-                !isSelected && "opacity-30",
-                isClickable && "cursor-pointer",
-              )}
-              onClick={() => {
-                if (!isClickable) return;
-
-                onSelectChange?.(selected === key ? null : key);
-              }}
-            >
+          const itemClassName = cn(
+            "flex items-center gap-1.5 transition-opacity [&>svg]:h-3 [&>svg]:w-3 [&>svg]:text-muted-foreground",
+            !isSelected && "opacity-30",
+          );
+          const itemContent = (
+            <>
               {itemConfig?.icon && !hideIcon ? (
                 <itemConfig.icon />
               ) : (
                 <LegendIndicator variant={variant} dataKey={key} colorsCount={colorsCount} />
               )}
-              {itemConfig?.label}
-            </div>
+              {itemConfig?.label ?? (typeof item.value === "string" ? item.value : undefined)}
+            </>
+          );
+
+          if (!isClickable) {
+            return (
+              <div key={key} className={itemClassName}>
+                {itemContent}
+              </div>
+            );
+          }
+
+          return (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={selected === key}
+              className={cn(
+                itemClassName,
+                "cursor-pointer rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+              )}
+              onClick={() => onSelectChange?.(selected === key ? null : key)}
+            >
+              {itemContent}
+            </button>
           );
         })}
     </div>

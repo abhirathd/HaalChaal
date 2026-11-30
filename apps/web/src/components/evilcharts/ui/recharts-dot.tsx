@@ -85,7 +85,7 @@ const DefaultDot = React.memo(
   ({ cx, cy, dotId, fillOpacity, gradientUrl, className, maskId }: DotVariantProps) => {
     const r = 3;
     return (
-      <g className={className} mask={maskId ? `url(#${maskId})` : undefined}>
+      <g className={className} opacity={fillOpacity} mask={maskId ? `url(#${maskId})` : undefined}>
         <defs>
           <clipPath id={`dot-clip-${dotId}`}>
             <circle cx={cx} cy={cy} r={r} />
@@ -98,7 +98,6 @@ const DefaultDot = React.memo(
           width="100%"
           height={r * 2}
           fill={gradientUrl}
-          fillOpacity={fillOpacity}
           clipPath={`url(#dot-clip-${dotId})`}
         />
       </g>
@@ -113,7 +112,11 @@ const PrimaryBorderDot = React.memo(
     const r = 6;
     const strokeWidth = 5;
     return (
-      <g className={cn(className, "text-background")} mask={maskId ? `url(#${maskId})` : undefined}>
+      <g
+        className={cn(className, "text-background")}
+        opacity={fillOpacity}
+        mask={maskId ? `url(#${maskId})` : undefined}
+      >
         <defs>
           <clipPath id={`dot-clip-${dotId}`}>
             <circle cx={cx} cy={cy} r={r} />
@@ -128,7 +131,6 @@ const PrimaryBorderDot = React.memo(
           width="100%"
           height={(r - strokeWidth / 2) * 2}
           fill={gradientUrl}
-          fillOpacity={fillOpacity}
           clipPath={`url(#dot-clip-inner-${dotId})`}
         />
         <defs>
@@ -148,7 +150,11 @@ const ColoredBorderDot = React.memo(
     const r = 3;
     const strokeWidth = 1;
     return (
-      <g className={cn(className, "text-background")} mask={maskId ? `url(#${maskId})` : undefined}>
+      <g
+        className={cn(className, "text-background")}
+        opacity={fillOpacity}
+        mask={maskId ? `url(#${maskId})` : undefined}
+      >
         <defs>
           <clipPath id={`dot-clip-${dotId}`}>
             <circle cx={cx} cy={cy} r={r + strokeWidth / 2} />
@@ -161,7 +167,6 @@ const ColoredBorderDot = React.memo(
           width="100%"
           height={(r + strokeWidth / 2) * 2}
           fill={gradientUrl}
-          fillOpacity={fillOpacity}
           clipPath={`url(#dot-clip-${dotId})`}
         />
         {/* Inner solid fill */}

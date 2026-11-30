@@ -1,7 +1,14 @@
 // Restyled to HaalChaal tokens from the shadcn registries.
 "use client";
 
-import React, { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import React, {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   animate,
   motion,
@@ -78,14 +85,16 @@ export function StatCard({
   const [boxRef, width] = useElementWidth<HTMLDivElement>(220);
   const svgRef = useRef<SVGSVGElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState<number | null>(null);
+  const [selectedIndex, setActive] = useState<number | null>(null);
+  const n = trend.length;
+  // The trend can change under a selection; only a point that still exists counts as selected
+  const active = n > 1 && selectedIndex !== null && selectedIndex < n ? selectedIndex : null;
   useDismissOutside(
     cardRef,
     active !== null,
     useCallback(() => setActive(null), []),
   );
 
-  const n = trend.length;
   const H = 52,
     padX = 0,
     padT = 8,
@@ -117,38 +126,48 @@ export function StatCard({
 
   /* number: counts up on mount, follows the scrubber afterwards */
   const fmt = useRef(format);
-  fmt.current = format;
+  const fmtVersion = useMotionValue(0);
   const shown = useMotionValue(anim ? 0 : value);
-  const text = useTransform(shown, (v) => fmt.current(v));
+  const text = useTransform([shown, fmtVersion], (latest: number[]) => fmt.current(latest[0] ?? 0));
+  // Publish the formatter after commit, then redraw the text even when the number is unchanged
+  useLayoutEffect(() => {
+    fmt.current = format;
+    fmtVersion.set(fmtVersion.get() + 1);
+  }, [format, fmtVersion]);
   const mounted = useRef(false);
   useEffect(() => {
     const target = active === null ? value : (trend[active] ?? value);
     const intro = !mounted.current;
     mounted.current = true;
-    const c = animate(shown, target, { duration: reduce ? 0 : intro ? 1.1 : 0.22, ease: EASE_OUT });
+    if (!anim) {
+      shown.set(target);
+      return;
+    }
+    const c = animate(shown, target, { duration: intro ? 1.1 : 0.22, ease: EASE_OUT });
     return () => c.stop();
-  }, [active, value, trend, shown, reduce]);
+  }, [active, value, trend, shown, anim]);
 
   /* scrub cursor */
   const curX = useSpring(0, { stiffness: 600, damping: 44, mass: 0.5 });
   const curY = useSpring(0, { stiffness: 600, damping: 44, mass: 0.5 });
   const seen = useRef(false);
+  const activePoint = active === null ? undefined : pts[active];
+  const activeX = activePoint?.[0];
+  const activeY = activePoint?.[1];
   useEffect(() => {
-    if (active === null || !pts[active]) {
+    if (activeX === undefined || activeY === undefined) {
       seen.current = false;
       return;
     }
-    const [px, py] = pts[active];
-    if (!seen.current) {
-      curX.jump(px);
-      curY.jump(py);
+    if (!seen.current || !anim) {
+      curX.jump(activeX);
+      curY.jump(activeY);
       seen.current = true;
     } else {
-      curX.set(px);
-      curY.set(py);
+      curX.set(activeX);
+      curY.set(activeY);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, width, curX, curY]);
+  }, [activeX, activeY, anim, curX, curY]);
 
   const move = (e: React.PointerEvent) => {
     if (n < 2 || !svgRef.current) return;
@@ -156,6 +175,7 @@ export function StatCard({
     setActive(clamp(Math.round((e.clientX - box.left - padX) / stepX), 0, n - 1));
   };
   const onKey = (e: React.KeyboardEvent) => {
+    if (n < 2) return;
     if (e.key === "ArrowRight") setActive((a) => clamp((a ?? n - 2) + 1, 0, n - 1));
     else if (e.key === "ArrowLeft") setActive((a) => clamp((a ?? n) - 1, 0, n - 1));
     else if (e.key === "Escape") setActive(null);
@@ -179,7 +199,7 @@ export function StatCard({
       className={`group relative min-w-0 overflow-hidden rounded-xl bg-paper pt-4 text-ink transition-[box-shadow] duration-200 select-none ${ring} ${focus} [@media(hover:hover)]:hover:ring-ink/15 ${className}`}
     >
       <div className="flex items-start justify-between gap-3 px-4">
-        <p className={`truncate text-sm ${muted}`}>{label}</p>
+        <p className={`truncate ${muted}`}>{label}</p>
         {showDelta && (
           <span
             className={cx(
@@ -207,7 +227,7 @@ export function StatCard({
       <p className="mt-1.5 px-4 text-[28px] leading-none font-semibold tracking-[-0.035em] text-ink tabular-nums sm:text-[30px]">
         <motion.span>{text}</motion.span>
       </p>
-      <p className={`mt-1.5 truncate px-4 text-sm ${muted}`}>{sub}</p>
+      <p className={`mt-1.5 truncate px-4 ${muted}`}>{sub}</p>
 
       <div ref={boxRef} className="mt-3" style={{ height: H }}>
         {n > 1 && (

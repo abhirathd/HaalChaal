@@ -154,7 +154,7 @@ export const FAQ: React.FC<FAQProps> = ({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={searchPlaceholder}
-            className="h-11 w-full rounded-[10px] border border-line bg-paper pr-4 pl-10 text-base text-ink transition-colors placeholder:text-ink-soft focus:border-neel"
+            className="h-11 w-full rounded-control border border-line bg-paper pr-4 pl-10 text-base text-ink transition-colors placeholder:text-ink-soft focus:border-neel"
           />
         </div>
       )}
@@ -168,7 +168,7 @@ export const FAQ: React.FC<FAQProps> = ({
               type="button"
               onClick={() => setSelectedCategory(cat)}
               className={cn(
-                "cursor-pointer rounded-[10px] px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors",
+                "cursor-pointer rounded-control px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors",
                 selectedCategory === cat
                   ? "border border-line bg-paper text-ink"
                   : "text-ink-soft hover:bg-paper hover:text-ink",
@@ -182,7 +182,7 @@ export const FAQ: React.FC<FAQProps> = ({
 
       {/* FAQ Items List */}
       {filteredItems.length === 0 ? (
-        <div className="rounded-[14px] border border-line bg-paper p-8 text-center">
+        <div className="rounded-card border border-line bg-paper p-8 text-center">
           <HelpCircle className="mx-auto mb-2 h-6 w-6 text-ink-soft" />
           <p className="text-base text-ink-soft">
             No questions match your search. Try a different word.
@@ -200,7 +200,7 @@ export const FAQ: React.FC<FAQProps> = ({
               <div
                 key={item.id}
                 className={cn(
-                  "overflow-hidden rounded-[14px] border bg-paper transition-colors duration-200",
+                  "overflow-hidden rounded-card border bg-paper transition-colors duration-200",
                   isOpen ? "border-neel" : "border-line hover:border-neel",
                 )}
               >
@@ -221,7 +221,7 @@ export const FAQ: React.FC<FAQProps> = ({
                     <div>
                       <div className="text-base font-medium text-ink">{item.question}</div>
                       {item.badge && (
-                        <span className="mt-1 inline-block rounded-[10px] border border-line bg-neel-soft px-2 py-0.5 text-[13px] leading-snug text-neel">
+                        <span className="mt-1 inline-block rounded-control border border-line bg-neel-soft px-2 py-0.5 text-[13px] leading-snug text-neel">
                           {item.badge}
                         </span>
                       )}
@@ -254,7 +254,7 @@ export const FAQ: React.FC<FAQProps> = ({
         </div>
       ) : (
         /* Unified Accordion Card Mode */
-        <div className="flex flex-col divide-y divide-line overflow-hidden rounded-[14px] border border-line bg-paper">
+        <div className="flex flex-col divide-y divide-line overflow-hidden rounded-card border border-line bg-paper">
           {filteredItems.map((item) => {
             const isOpen = activeOpenIds.includes(item.id);
             const contentId = `${baseId}-content-${item.id}`;
@@ -279,7 +279,7 @@ export const FAQ: React.FC<FAQProps> = ({
                     <div>
                       <div className="text-base font-medium text-ink">{item.question}</div>
                       {item.badge && (
-                        <span className="mt-1 inline-block rounded-[10px] border border-line bg-neel-soft px-2 py-0.5 text-[13px] leading-snug text-neel">
+                        <span className="mt-1 inline-block rounded-control border border-line bg-neel-soft px-2 py-0.5 text-[13px] leading-snug text-neel">
                           {item.badge}
                         </span>
                       )}

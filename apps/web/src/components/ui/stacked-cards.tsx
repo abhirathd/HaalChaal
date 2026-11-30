@@ -80,7 +80,7 @@ const CardItem: React.FC<CardItemProps> = ({ card, index, total, progress, isRed
       <motion.article
         style={isReducedMotion ? undefined : { scale, transformOrigin: "top center" }}
         className={cn(
-          "relative w-full overflow-hidden rounded-[20px] border border-line text-ink",
+          "relative w-full overflow-hidden rounded-panel border border-line text-ink",
           isEven ? "bg-neel-soft" : "bg-paper",
         )}
       >
@@ -102,7 +102,7 @@ const CardItem: React.FC<CardItemProps> = ({ card, index, total, progress, isRed
                 <div className="mt-6 sm:mt-8">
                   <a
                     href={card.href}
-                    className="inline-flex items-center rounded-[10px] bg-neel px-5 py-2.5 text-base font-medium text-primary-foreground transition-colors hover:bg-neel/90"
+                    className="inline-flex items-center rounded-control bg-neel px-5 py-2.5 text-base font-medium text-primary-foreground transition-colors hover:bg-neel/90"
                   >
                     {card.ctaLabel}
                   </a>

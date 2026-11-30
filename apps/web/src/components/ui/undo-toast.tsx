@@ -202,11 +202,11 @@ export const UndoToast: React.FC<UndoToastProps> = ({
 
               {/* Text copy */}
               <div className="min-w-0 flex-1 pr-1">
-                <p className="truncate text-xs font-semibold text-ink">
+                <p className="font-semibold break-words text-ink">
                   {isRestored ? restoredMessage : title}
                 </p>
                 {description && !isRestored && (
-                  <p className="mt-0.5 truncate text-[11px] text-ink-soft">{description}</p>
+                  <p className="mt-0.5 break-words text-ink-soft">{description}</p>
                 )}
               </div>
 

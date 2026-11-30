@@ -205,6 +205,10 @@ export function WalletBalance({
     return () => ro.disconnect();
   }, []);
 
+  // On narrow screens the pouch shrinks but the amount and the eye button must stay readable
+  // and tappable, so they are scaled back up to their design size
+  const counterScale = scale !== null && scale < 1 ? 1 / scale : 1;
+
   const spring = (delay: number) =>
     reduce ? { duration: 0 } : ({ type: "spring", duration: 0.5, bounce: 0.16, delay } as const);
 
@@ -308,7 +312,15 @@ export function WalletBalance({
         </svg>
 
         {/* Total + toggle (above the pocket) */}
-        <div className="absolute inset-x-0 text-center" style={{ top: 191, zIndex: 11 }}>
+        <div
+          className="absolute inset-x-0 text-center"
+          style={{
+            top: 191,
+            zIndex: 11,
+            transform: `scale(${counterScale})`,
+            transformOrigin: "50% 0%",
+          }}
+        >
           <div className="flex h-[36px] items-center justify-center">
             <Swap
               show={isVisible}
@@ -326,7 +338,12 @@ export function WalletBalance({
           aria-pressed={isVisible}
           aria-label={isVisible ? "Hide balances" : "Show balances"}
           className="absolute flex h-[56px] w-[56px] items-center justify-center rounded-full transition-transform duration-150 ease-out outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-paper active:scale-[0.92]"
-          style={{ left: STAGE_W / 2 - 28, top: 306, zIndex: 12 }}
+          style={{
+            left: STAGE_W / 2 - 28,
+            top: 306,
+            zIndex: 12,
+            transform: `scale(${counterScale})`,
+          }}
         >
           <EyeIcon open={isVisible} />
         </button>

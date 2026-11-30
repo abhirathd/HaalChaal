@@ -77,7 +77,7 @@ const SLOT_WIDTHS: Record<Layout, readonly string[]> = {
 };
 
 const navButtonClass =
-  "flex h-10 w-10 items-center justify-center rounded-[10px] border border-line bg-paper text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neel";
+  "flex h-10 w-10 items-center justify-center rounded-control border border-line bg-paper text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neel";
 
 function ArrowIcon({ direction }: { direction: "left" | "right" }) {
   return (
@@ -330,7 +330,7 @@ export const StoryCards: React.FC<StoryCardsProps> = ({
                   : { type: "spring", stiffness: 150, damping: 24, mass: 0.8 }
               }
               className={cn(
-                "group relative min-w-0 shrink-0 overflow-hidden rounded-[20px] border border-line bg-wall text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neel",
+                "group relative min-w-0 shrink-0 overflow-hidden rounded-panel border border-line bg-wall text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neel",
                 isActive || !hasMultipleCards ? "cursor-default" : "cursor-pointer",
                 isHidden && "pointer-events-none",
               )}
@@ -353,14 +353,14 @@ export const StoryCards: React.FC<StoryCardsProps> = ({
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0 }}
                     transition={{ duration: shouldReduceMotion ? 0 : 0.25 }}
-                    className="absolute inset-x-3 bottom-3 rounded-[14px] border border-line bg-paper p-4 sm:inset-x-4 sm:bottom-4"
+                    className="absolute inset-x-3 bottom-3 rounded-card border border-line bg-paper p-4 sm:inset-x-4 sm:bottom-4"
                   >
                     <h3 className="line-clamp-2 font-display text-lg font-semibold text-ink sm:text-xl">
                       {card.title}
                     </h3>
 
                     {card.description && (
-                      <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-ink-soft">
+                      <p className="mt-1.5 line-clamp-2 leading-relaxed text-ink-soft">
                         {card.description}
                       </p>
                     )}
@@ -369,7 +369,7 @@ export const StoryCards: React.FC<StoryCardsProps> = ({
                       <a
                         href={card.href}
                         onClick={(event) => event.stopPropagation()}
-                        className="mt-3 inline-flex min-h-11 items-center rounded-[10px] bg-neel px-3.5 py-2 text-sm font-medium text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neel"
+                        className="mt-3 inline-flex min-h-11 items-center rounded-control bg-neel px-3.5 py-2 text-sm font-medium text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neel"
                       >
                         {card.ctaLabel ?? "Read more"}
                       </a>
@@ -383,9 +383,7 @@ export const StoryCards: React.FC<StoryCardsProps> = ({
       </div>
 
       {cards.length > 1 && activeCard?.description && (
-        <p className="mt-4 max-w-3xl text-sm leading-relaxed text-ink-soft sm:text-base">
-          {activeCard.description}
-        </p>
+        <p className="mt-4 max-w-3xl leading-relaxed text-ink-soft">{activeCard.description}</p>
       )}
     </section>
   );

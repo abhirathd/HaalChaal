@@ -127,7 +127,7 @@ export const InteractiveTimeline: React.FC<InteractiveTimelineProps> = ({
       role="region"
       aria-label="Timeline"
       className={cn(
-        "w-full rounded-[20px] border border-line bg-paper text-ink",
+        "w-full rounded-panel border border-line bg-paper text-ink",
         compact ? "p-3" : "p-4 sm:p-5",
         className,
       )}
@@ -169,7 +169,7 @@ export const InteractiveTimeline: React.FC<InteractiveTimelineProps> = ({
               <div
                 className={cn(
                   "min-w-0 flex-1",
-                  !compact && "rounded-[14px] border bg-paper p-3 sm:p-4",
+                  !compact && "rounded-card border bg-paper p-3 sm:p-4",
                   !compact && (isSelected && collapsible ? "border-neel" : "border-line"),
                 )}
               >
@@ -182,7 +182,7 @@ export const InteractiveTimeline: React.FC<InteractiveTimelineProps> = ({
                       {item.chip && (
                         <span
                           className={cn(
-                            "shrink-0 rounded-[10px] px-2 py-0.5 text-sm font-medium",
+                            "shrink-0 rounded-control px-2 py-0.5 text-sm font-medium",
                             tone.chip,
                           )}
                         >
@@ -190,7 +190,7 @@ export const InteractiveTimeline: React.FC<InteractiveTimelineProps> = ({
                         </span>
                       )}
                       {item.tag && (
-                        <span className="shrink-0 rounded-[10px] border border-line px-2 py-0.5 text-sm text-ink-soft">
+                        <span className="shrink-0 rounded-control border border-line px-2 py-0.5 text-sm text-ink-soft">
                           {item.tag}
                         </span>
                       )}
@@ -205,7 +205,7 @@ export const InteractiveTimeline: React.FC<InteractiveTimelineProps> = ({
                       aria-expanded={isExpanded}
                       aria-controls={detailId}
                       aria-label={`${isExpanded ? "Hide" : "Show"} details for ${item.title}`}
-                      className="shrink-0 rounded-[10px] p-1 text-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neel"
+                      className="shrink-0 rounded-control p-1 text-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neel"
                     >
                       <ChevronDown
                         aria-hidden
@@ -241,7 +241,7 @@ export const InteractiveTimeline: React.FC<InteractiveTimelineProps> = ({
                             {item.metrics.map((metric) => (
                               <div
                                 key={metric.label}
-                                className="rounded-[10px] border border-line bg-wall p-2"
+                                className="rounded-control border border-line bg-wall p-2"
                               >
                                 <dt className="text-xs text-ink-soft">{metric.label}</dt>
                                 <dd className="text-sm font-medium text-ink">{metric.value}</dd>
@@ -264,7 +264,7 @@ export const InteractiveTimeline: React.FC<InteractiveTimelineProps> = ({
                               <button
                                 type="button"
                                 onClick={(event) => handleCopyHash(event, item.commitHash ?? "")}
-                                className="inline-flex items-center gap-1.5 rounded-[10px] border border-line px-2 py-1 text-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neel"
+                                className="inline-flex items-center gap-1.5 rounded-control border border-line px-2 py-1 text-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neel"
                                 title="Copy reference"
                               >
                                 <GitCommit className="h-3 w-3" aria-hidden />
