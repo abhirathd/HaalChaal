@@ -1,0 +1,46 @@
+# Start everything with:  docker compose up
+# Then open http://localhost:3000. No .env file or secret keys are needed.
+services:
+  web:
+    build:
+      context: .
+      target: web
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+  api:
+    build:
+      context: .
+      target: api
+    environment:
+      PORT: 8787
+      WEB_ORIGIN: http://localhost:3000
+      DATABASE_URL: postgres://haalchaal:haalchaal@db:5432/haalchaal?sslmode=disable
+      # Optional. Without them the API runs and "Call now" says calling is switched off.
+      HOLLR_API_KEY: ${HOLLR_API_KEY:-}
+      HOLLR_CAMPAIGN_ID: ${HOLLR_CAMPAIGN_ID:-}
+      DEMO_PARENT_PHONE: ${DEMO_PARENT_PHONE:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Local Postgres stands in for Supabase; the API creates the tables and seeds the demo data.
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: haalchaal
+      POSTGRES_PASSWORD: haalchaal
+      POSTGRES_DB: haalchaal
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U haalchaal -d haalchaal"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  db-data:

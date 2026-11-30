@@ -5,6 +5,20 @@ and gives their son or daughter abroad one calm dashboard: medicines, meals, moo
 
 Scaler × Wispr Flow hackathon, "India Runs on Voice". Full spec: [docs/spec/HAALCHAAL_SPEC.md](docs/spec/HAALCHAAL_SPEC.md).
 
+## Run with Docker
+
+```bash
+docker compose up
+```
+
+Open **http://localhost:3000**, click **Sign in**, then use Rohan's demo account.
+No `.env` file and no keys are needed. Compose starts three containers: the dashboard (nginx on
+port 3000), the API, and a local Postgres that the API fills with the demo data on first start.
+
+Without keys, every dashboard screen works with seed data, and **Call now** says calling is not set
+up. To place real calls, set `HOLLR_API_KEY`, `HOLLR_CAMPAIGN_ID` and `DEMO_PARENT_PHONE` in your
+shell or a `.env` file next to `docker-compose.yml`, then run `docker compose up` again.
+
 ## Run it
 
 ```bash
