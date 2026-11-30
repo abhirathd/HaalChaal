@@ -5,7 +5,7 @@ export interface CallDay {
   date: string;
   /** "Today", "Yesterday" or "Fri 27 Nov". */
   label: string;
-  outcome: "answered" | "missed" | "calling" | "none";
+  outcome: "answered" | "missed" | "none";
   /** When the answered call started, for "Answered 8:05 am". */
   answeredAt: string | null;
 }
@@ -21,9 +21,7 @@ const MS_PER_DAY = 86_400_000;
 
 function outcomeOf(calls: CallSummary[]): CallDay["outcome"] {
   if (calls.some((call) => call.status === "completed")) return "answered";
-  if (calls.some((call) => ["queued", "ringing", "in_progress"].includes(call.status))) {
-    return "calling";
-  }
+  // A call that is on right now counts for nothing yet: it is shown once it has ended.
   if (calls.some((call) => call.status === "no_answer" || call.status === "dropped")) {
     return "missed";
   }

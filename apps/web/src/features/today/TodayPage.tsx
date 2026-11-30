@@ -1,11 +1,8 @@
-import { useRef } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useParentId } from "@/hooks/use-parent-id";
-import { CallStatusLine } from "./components/CallStatusLine";
 import { CallsThisMonth } from "./components/CallsThisMonth";
 import { FamilyNote } from "./components/FamilyNote";
 import { HerDayPanel } from "./components/HerDayPanel";
-import { LiveCallSheet } from "./components/LiveCallSheet";
 import { MoodPanel } from "./components/MoodPanel";
 import { NeedsYouLine } from "./components/NeedsYouLine";
 import { NeedsALook } from "./components/NeedsALook";
@@ -27,26 +24,18 @@ export function TodayPage() {
   const parentId = useParentId();
   const data = useTodayData(parentId);
   const call = useCallNow(parentId, data.addressAs);
-  const callButton = useRef<HTMLButtonElement>(null);
   const { snapshot, today, trends, parent, calls } = data;
   const retryToday = () => void today.refetch();
   const retryTrends = () => void trends.refetch();
-  const isCallBusyElsewhere = snapshot?.call.status === "in_progress" && !call.activeCallId;
 
   return (
     <article className="mx-auto grid w-full max-w-[1200px] grid-cols-1 gap-x-6 gap-y-8 pb-24 md:grid-cols-12 md:gap-y-10 md:pb-0">
       <div className="order-1 md:order-none md:col-span-12">
         <StatusBar
           date={snapshot?.date}
-          call={snapshot?.call}
-          liveCall={call.live.call.data}
-          elapsedSeconds={call.live.elapsedSeconds}
-          addressAs={data.addressAs}
           buttonLabel={call.buttonLabel}
-          isButtonDisabled={call.isStarting || isCallBusyElsewhere}
-          callButtonRef={callButton}
+          isButtonDisabled={call.isStarting}
           onCallNow={call.callNow}
-          onListenIn={call.openSheet}
         />
       </div>
 
@@ -56,7 +45,6 @@ export function TodayPage() {
         ) : snapshot ? (
           <>
             <TodayHeadline headline={snapshot.headline} />
-            <CallStatusLine call={snapshot.call} aiName={data.aiName} addressAs={data.addressAs} />
             <NeedsYouLine alerts={data.alerts.data} />
           </>
         ) : (
@@ -165,15 +153,6 @@ export function TodayPage() {
           data.orders.data?.orders.some((order) => order.status === "pending") ?? false
         }
         onCallNow={call.callNow}
-      />
-      <LiveCallSheet
-        isOpen={call.isSheetOpen}
-        callId={call.activeCallId}
-        live={call.live}
-        aiName={data.aiName}
-        addressAs={data.addressAs}
-        onClose={call.closeSheet}
-        returnFocusTo={callButton}
       />
     </article>
   );

@@ -1,6 +1,5 @@
 import type { CallSummary } from "@haalchaal/contracts";
 import { istDateTimeAfter } from "@haalchaal/contracts/fixtures";
-import { MockError } from "../mock-error";
 import { newId, requireOwned, requireParent, type MockDatabase } from "../db/database";
 import { advanceLiveCall } from "../db/live-call";
 import type { MockResolvers } from "./types";
@@ -22,9 +21,6 @@ export function callResolvers(db: MockDatabase) {
     "calls.start": ({ params }, context) => {
       const record = requireParent(db, context, params.parentId);
       advanceLiveCall(record, context.now);
-      if (record.liveCallId) {
-        throw new MockError("CONFLICT", "A call is already in progress. Wait for it to end.");
-      }
       const call: CallSummary = {
         id: newId("cal"),
         type: "daily_checkin",

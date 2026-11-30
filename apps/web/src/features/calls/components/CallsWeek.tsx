@@ -1,5 +1,5 @@
 import type { CallSummary } from "@haalchaal/contracts";
-import { CheckCircle2Icon, PhoneCallIcon, PhoneMissedIcon } from "lucide-react";
+import { CheckCircle2Icon, PhoneMissedIcon } from "lucide-react";
 import { useMemo } from "react";
 import { Panel } from "@/components/layout/Panel";
 import { formatTime } from "@/lib/format";
@@ -9,14 +9,12 @@ import { weekOfCalls, type CallDay } from "../lib/call-week";
 const OUTCOME = {
   answered: { icon: CheckCircle2Icon, tone: "text-tulsi" },
   missed: { icon: PhoneMissedIcon, tone: "text-sindoor" },
-  calling: { icon: PhoneCallIcon, tone: "text-neel" },
   none: { icon: null, tone: "text-ink-soft" },
 } as const;
 
 function dayLine(day: CallDay): string {
   if (day.outcome === "answered" && day.answeredAt) return `Answered ${formatTime(day.answeredAt)}`;
   if (day.outcome === "missed") return "No answer";
-  if (day.outcome === "calling") return "Calling now";
   return "No call";
 }
 

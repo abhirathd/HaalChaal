@@ -37,10 +37,12 @@ describe("a call started with Call now", () => {
     expect(endpoints["today.get"].response.safeParse(today).success).toBe(true);
   });
 
-  it("refuses a second call while one is going", () => {
+  it("starts every call it is asked for, even while one is going", () => {
     const resolvers = createMockResolvers(seedDatabase(start));
-    resolvers["calls.start"](parent, at(0));
-    expect(() => resolvers["calls.start"](parent, at(10))).toThrow(/already in progress/);
-    expect(() => resolvers["calls.start"](parent, at(60))).not.toThrow();
+    const first = resolvers["calls.start"](parent, at(0));
+
+    const second = resolvers["calls.start"](parent, at(10));
+
+    expect(second.callId).not.toBe(first.callId);
   });
 });
