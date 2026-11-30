@@ -18,7 +18,16 @@ pnpm dev                             # web + API in auto mode: built endpoints g
   `GET /api/_meta/endpoints` and sends built endpoints to the API (today: `parents.list`,
   `parents.get`, `today.get`, `agent.context`), mocking the rest; `live` ships no mocks.
 - Mock data lives per browser tab (sessionStorage) and resets when the tab closes. A parent
-  added with the wizard starts empty, to show the empty states.
+  added with the wizard starts empty, to show the empty states. Seed dates are relative to
+  today, so a reload on a new India calendar date also throws away the saved database: every
+  mock account, parent and setting goes back to the seed data, not only the dates.
+- Mock passwords are never written to sessionStorage. After a reload only the demo account
+  can sign in again; an account made with sign-up keeps its session but not its password.
+- The API lane returns every Parent field for existing parents, including `maxCallMinutes`,
+  `emergencyContacts`, `features` and `transcriptsVisible`; the `CreateParentBody` defaults
+  apply only when a parent is created.
+- Mock routes check the signed-in account: a parent or item that belongs to another account
+  answers 404, the same as a missing one.
 
 ## Screens and their states
 

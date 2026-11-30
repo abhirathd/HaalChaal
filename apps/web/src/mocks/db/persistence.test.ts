@@ -1,4 +1,4 @@
-import { SUNITA_ID } from "@haalchaal/contracts/fixtures";
+import { DEMO_CREDENTIALS, SUNITA_ID } from "@haalchaal/contracts/fixtures";
 import { describe, expect, it } from "vitest";
 import { loadDatabase, saveDatabase } from "./persistence";
 import { seedDatabase } from "./seed";
@@ -38,6 +38,28 @@ describe("mock database persistence", () => {
 
     const tomorrow = new Date("2026-11-30T03:00:00Z");
     expect(loadDatabase(storage, tomorrow).admins).toHaveLength(1);
+  });
+
+  it("never writes passwords to storage, yet the demo account can still sign in", () => {
+    const storage = memoryStorage();
+    const db = seedDatabase(now);
+    db.passwords["priya@example.com"] = "typed-secret";
+    saveDatabase(storage, db);
+
+    expect(storage.getItem("haalchaal.mock-db")).not.toContain("typed-secret");
+    expect(loadDatabase(storage, now).passwords).toEqual({
+      [DEMO_CREDENTIALS.email]: DEMO_CREDENTIALS.password,
+    });
+  });
+
+  it("falls back to seed data when the saved shape is wrong", () => {
+    const storage = memoryStorage();
+    const bad = { ...seedDatabase(now), admins: "nobody" };
+    storage.setItem("haalchaal.mock-db", JSON.stringify(bad));
+    expect(loadDatabase(storage, now).admins).toHaveLength(1);
+
+    storage.setItem("haalchaal.mock-db", JSON.stringify({ ...seedDatabase(now), parents: [] }));
+    expect(loadDatabase(storage, now).parents[SUNITA_ID]).toBeDefined();
   });
 
   it("falls back to seed data when storage is missing or broken", () => {

@@ -1,9 +1,10 @@
 import { SUNITA_ID } from "@haalchaal/contracts/fixtures";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { apiRequest } from "@/lib/api/client";
-import { setupMockServer } from "./test-server";
+import { setupMockServer, signInAsDemo } from "./test-server";
 
 setupMockServer();
+beforeEach(signInAsDemo);
 
 const parent = { params: { parentId: SUNITA_ID } };
 

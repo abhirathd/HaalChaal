@@ -40,17 +40,20 @@ describe("mock API through the typed client", () => {
   });
 
   it("returns data that matches the contract", async () => {
+    await signInAsDemo();
     const today = await apiRequest("today.get", parent);
     expect(endpoints["today.get"].response.safeParse(today).success).toBe(true);
     expect(today.medicines).toHaveLength(3);
   });
 
   it("applies query defaults like the server", async () => {
+    await signInAsDemo();
     const trends = await apiRequest("trends.get", { ...parent, query: {} });
     expect(trends.points).toHaveLength(30);
   });
 
   it("raises a typed error for an unknown parent", async () => {
+    await signInAsDemo();
     const failure = apiRequest("today.get", { params: { parentId: "nobody" } });
     await expect(failure).rejects.toBeInstanceOf(ApiRequestError);
     await expect(failure).rejects.toMatchObject({ code: "NOT_FOUND", status: 404 });
@@ -114,5 +117,26 @@ describe("a parent added by the wizard", () => {
     expect(await apiRequest("facts.list", request)).toEqual([]);
     expect((await apiRequest("orders.list", request)).orders).toEqual([]);
     expect(await apiRequest("medicines.list", request)).toHaveLength(1);
+  });
+});
+
+describe("mock ownership", () => {
+  it("answers 401 for a parent route when nobody is signed in", async () => {
+    await expect(apiRequest("today.get", parent)).rejects.toMatchObject({ status: 401 });
+  });
+
+  it("hides another account's parent and its items behind 404", async () => {
+    await signInAsDemo();
+    const { id: medicineId } = (await apiRequest("medicines.list", parent))[0] ?? { id: "" };
+
+    const body = { name: "Priya", email: "priya@example.com", password: "long-enough" };
+    saveSessionToken((await apiRequest("auth.signUp", { body })).token);
+
+    await expect(apiRequest("today.get", parent)).rejects.toMatchObject({ status: 404 });
+    await expect(apiRequest("parents.get", parent)).rejects.toMatchObject({ status: 404 });
+    await expect(apiRequest("medicines.delete", { params: { medicineId } })).rejects.toMatchObject({
+      code: "NOT_FOUND",
+      status: 404,
+    });
   });
 });

@@ -24,7 +24,7 @@ export function seedDatabase(now: Date): MockDatabase {
     alerts: fixtures.alerts,
     orders: fixtures.orders.orders,
     weeklySpentPaise: fixtures.orders.weeklySpend.spentPaise,
-    lastWeekSpentPaise: fixtures.orders.weeklySpend.lastWeekPaise,
+    lastWeekSpentPaise: fixtures.orders.weeklySpend.lastWeekPaise ?? 0,
     orderSettings: fixtures.orderSettings,
     calls: fixtures.calls,
     callDetails: fixtures.callDetails,

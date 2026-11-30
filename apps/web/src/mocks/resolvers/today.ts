@@ -24,7 +24,7 @@ function todaysDoses(record: ParentRecord): MedicineDose[] {
 export function todayResolvers(db: MockDatabase) {
   return {
     "today.get": ({ params }, context) => {
-      const record = requireParent(db, params.parentId);
+      const record = requireParent(db, context, params.parentId);
       advanceLiveCall(record, context.now);
       return {
         ...record.today,
@@ -32,8 +32,8 @@ export function todayResolvers(db: MockDatabase) {
         openAlertCount: record.alerts.filter((alert) => alert.status === "open").length,
       };
     },
-    "trends.get": ({ params, query }) => {
-      const record = requireParent(db, params.parentId);
+    "trends.get": ({ params, query }, context) => {
+      const record = requireParent(db, context, params.parentId);
       const days = Number(query.days);
       return { parentId: record.parent.id, days, points: record.trendPoints.slice(-days) };
     },

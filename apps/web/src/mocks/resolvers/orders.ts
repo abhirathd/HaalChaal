@@ -7,8 +7,8 @@ const DECISION_STATUS = { approve: "placed", reject: "rejected", cancel: "cancel
 
 export function orderResolvers(db: MockDatabase) {
   return {
-    "orders.list": ({ params }) => {
-      const record = requireParent(db, params.parentId);
+    "orders.list": ({ params }, context) => {
+      const record = requireParent(db, context, params.parentId);
       return {
         orders: record.orders,
         weeklySpend: {
@@ -18,8 +18,8 @@ export function orderResolvers(db: MockDatabase) {
         },
       };
     },
-    "orders.decide": ({ params, body }) => {
-      const { record, item } = requireOwned(db, (r) => r.orders, params.orderId, "Order");
+    "orders.decide": ({ params, body }, context) => {
+      const { record, item } = requireOwned(db, context, (r) => r.orders, params.orderId, "Order");
       if (item.status !== "pending") {
         throw new MockError("CONFLICT", "This order was already decided. Refresh to see it.");
       }
@@ -31,9 +31,10 @@ export function orderResolvers(db: MockDatabase) {
       }
       return decided;
     },
-    "orderSettings.get": ({ params }) => requireParent(db, params.parentId).orderSettings,
-    "orderSettings.update": ({ params, body }) => {
-      const record = requireParent(db, params.parentId);
+    "orderSettings.get": ({ params }, context) =>
+      requireParent(db, context, params.parentId).orderSettings,
+    "orderSettings.update": ({ params, body }, context) => {
+      const record = requireParent(db, context, params.parentId);
       record.orderSettings = { ...body, parentId: record.parent.id };
       return record.orderSettings;
     },

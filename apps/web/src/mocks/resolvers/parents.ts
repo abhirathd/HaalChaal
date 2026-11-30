@@ -19,7 +19,7 @@ export function parentResolvers(db: MockDatabase) {
         .filter((record) => record.adminId === admin.id)
         .map((record) => toSummary(record.parent));
     },
-    "parents.get": ({ params }) => requireParent(db, params.parentId).parent,
+    "parents.get": ({ params }, context) => requireParent(db, context, params.parentId).parent,
     "parents.create": ({ body }, context) => {
       const admin = requireAdmin(db, context);
       const { medicines, admin: relationToParent, ...profile } = body;
@@ -41,8 +41,8 @@ export function parentResolvers(db: MockDatabase) {
       });
       return parent;
     },
-    "parents.update": ({ params, body }) => {
-      const record = requireParent(db, params.parentId);
+    "parents.update": ({ params, body }, context) => {
+      const record = requireParent(db, context, params.parentId);
       record.parent = { ...record.parent, ...body };
       return record.parent;
     },

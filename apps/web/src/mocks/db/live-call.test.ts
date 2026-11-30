@@ -1,11 +1,15 @@
 import { endpoints } from "@haalchaal/contracts";
-import { SUNITA_ID } from "@haalchaal/contracts/fixtures";
+import { DEMO_ADMIN, SUNITA_ID } from "@haalchaal/contracts/fixtures";
 import { describe, expect, it } from "vitest";
 import { createMockResolvers } from "../resolvers";
+import { tokenFor } from "./database";
 import { seedDatabase } from "./seed";
 
 const start = new Date("2026-11-29T09:00:00Z");
-const at = (seconds: number) => ({ token: null, now: new Date(start.getTime() + seconds * 1000) });
+const at = (seconds: number) => ({
+  token: tokenFor(DEMO_ADMIN),
+  now: new Date(start.getTime() + seconds * 1000),
+});
 const parent = { params: { parentId: SUNITA_ID } };
 
 describe("a call started with Call now", () => {
@@ -16,6 +20,7 @@ describe("a call started with Call now", () => {
 
     expect(resolvers["calls.get"](call, at(1)).status).toBe("queued");
     expect(resolvers["calls.get"](call, at(4)).status).toBe("ringing");
+    expect(resolvers["calls.get"](call, at(4)).transcript).toEqual([]);
 
     const talking = resolvers["calls.get"](call, at(15));
     expect(talking.status).toBe("in_progress");

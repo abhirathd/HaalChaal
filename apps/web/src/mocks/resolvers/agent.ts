@@ -8,6 +8,7 @@ export function agentResolvers(db: MockDatabase) {
     "agent.context": ({ params, query }, context) => {
       const { parent, medicines, topics, orderSettings, agentMemory } = requireParent(
         db,
+        context,
         params.parentId,
       );
       const { voiceId, ...memory } = agentMemory;

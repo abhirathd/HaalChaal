@@ -60,7 +60,10 @@ export interface MockDatabase {
   /** India date the seed data was made for; older saved data is replaced. */
   seededOn: string;
   admins: Admin[];
-  /** Email to password. Only a mock keeps passwords like this. */
+  /**
+   * Email to password, kept in memory only: saveDatabase leaves it out so a typed password
+   * never reaches sessionStorage. loadDatabase restores the demo account's known credentials.
+   */
   passwords: Record<string, string>;
   parents: Record<string, ParentRecord>;
 }
@@ -90,20 +93,34 @@ export function requireAdmin(db: MockDatabase, context: MockContext): Admin {
   return admin;
 }
 
-export function requireParent(db: MockDatabase, parentId: string): ParentRecord {
+/**
+ * A parent the signed-in admin owns. Someone else's parent answers 404, like a missing one,
+ * so the mock does not reveal which ids exist.
+ */
+export function requireParent(
+  db: MockDatabase,
+  context: MockContext,
+  parentId: string,
+): ParentRecord {
+  const admin = requireAdmin(db, context);
   const record = db.parents[parentId];
-  if (!record) throw new MockError("NOT_FOUND", `Parent ${parentId}`);
+  if (!record || record.adminId !== admin.id) {
+    throw new MockError("NOT_FOUND", `Parent ${parentId}`);
+  }
   return record;
 }
 
-/** Finds an item by id across every parent, for routes like /medicines/:medicineId. */
+/** Finds an item by id among the signed-in admin's parents, for routes like /medicines/:medicineId. */
 export function requireOwned<Item extends { id: string }>(
   db: MockDatabase,
+  context: MockContext,
   pick: (record: ParentRecord) => Item[],
   id: string,
   label: string,
 ): { record: ParentRecord; item: Item } {
+  const admin = requireAdmin(db, context);
   for (const record of Object.values(db.parents)) {
+    if (record.adminId !== admin.id) continue;
     const item = pick(record).find((candidate) => candidate.id === id);
     if (item) return { record, item };
   }

@@ -101,7 +101,11 @@ export function advanceLiveCall(record: ParentRecord, now: Date): void {
     durationSeconds: Math.round(talkSeconds),
     languages: talkSeconds > 0 ? ["hi"] : [],
     summary,
-    transcript: script(record.parent).filter((turn) => turn.offsetSeconds <= talkSeconds),
+    // Nobody has spoken until she picks up; the first turn then shows at the moment of answering.
+    transcript:
+      elapsed < ANSWERED_AT
+        ? []
+        : script(record.parent).filter((turn) => turn.offsetSeconds <= talkSeconds),
     endedAt: finished ? istDateTimeAfter(detail.startedAt, ENDED_AT) : null,
     longSummary: finished
       ? `${record.parent.addressAs} said she is well, has taken her tablets and ate dal chawal with sabzi.`
