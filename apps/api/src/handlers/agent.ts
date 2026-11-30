@@ -1,12 +1,10 @@
-import type { DemoStore } from "../data/demo-store";
+import { buildAgentContext } from "../agent/agent-context";
+import type { Repository } from "../data/repository";
 import type { HandlerMap } from "../lib/handler";
-import { notFound } from "../lib/http-error";
 
-export function agentHandlers(store: DemoStore) {
+export function agentHandlers(repository: Repository) {
   return {
-    "agent.context": ({ params, query }) => {
-      if (params.parentId !== store.readParent().id) throw notFound(`Parent ${params.parentId}`);
-      return { ...store.fixtures.agentContext, callType: query.callType };
-    },
+    "agent.context": ({ params, query }, { now }) =>
+      buildAgentContext(repository, params.parentId, query.callType, now),
   } satisfies HandlerMap;
 }

@@ -1,8 +1,9 @@
 import { randomUUID } from "node:crypto";
 import type { CallDetail, CallState, CallSummary, CallType, Parent } from "@haalchaal/contracts";
 import { istDate, istDateTimeAfter } from "@haalchaal/contracts/fixtures";
-import type { DemoStore } from "../data/demo-store";
-import type { StartedCall } from "../data/persisted-state";
+import { buildCallMetadata } from "../agent/call-metadata";
+import type { Repository } from "../data/repository";
+import type { StartedCall } from "../data/started-call";
 import type { HollrClient, HollrConversation } from "../hollr/client";
 import { HttpError } from "../lib/http-error";
 import { isFinished, mapConversation, mapStatus } from "./map-conversation";
@@ -22,12 +23,12 @@ export interface CallService {
   startCall(type: CallType): Promise<{ callId: string }>;
   list(): Promise<CallSummary[]>;
   get(callId: string): Promise<CallDetail | null>;
-  /** Today's call as the board shows it; null when no real call happened today. */
+  /** Today's last finished call as the board shows it; null when none has finished today. */
   todayState(): Promise<CallState | null>;
 }
 
 interface ServiceOptions {
-  store: DemoStore;
+  repository: Repository;
   /** null while HOLLR_API_KEY or HOLLR_CAMPAIGN_ID is missing. */
   hollr: HollrClient | null;
   now?: () => Date;
@@ -55,31 +56,33 @@ const toSummary = ({
 
 const newestFirst = (a: CallDetail, b: CallDetail) => b.startedAt.localeCompare(a.startedAt);
 
+const createdAtMs = (conversation: HollrConversation) => Date.parse(conversation.createdAt ?? "");
+
+/** A conversation is hers when its numbers match, or when HollrAI gave no number to compare. */
+function belongsTo(conversation: HollrConversation, parent: Parent): boolean {
+  const numbers = [conversation.toNumber, conversation.fromNumber].filter(
+    (number): number is string => Boolean(number),
+  );
+  return (
+    numbers.length === 0 || numbers.some((n) => lastTenDigits(n) === lastTenDigits(parent.phone))
+  );
+}
+
 export function createCallService({
-  store,
+  repository,
   hollr,
   now = () => new Date(),
 }: ServiceOptions): CallService {
   let lastSyncAt = 0;
   let activeSync: Promise<void> | null = null;
-  let isStarting = false;
-
-  const createdAtMs = (conversation: HollrConversation) => Date.parse(conversation.createdAt ?? "");
-
-  /** A conversation is hers when its numbers match, or when HollrAI gave no number to compare. */
-  const belongsTo = (conversation: HollrConversation, parent: Parent) => {
-    const numbers = [conversation.toNumber, conversation.fromNumber].filter(
-      (number): number is string => Boolean(number),
-    );
-    return (
-      numbers.length === 0 || numbers.some((n) => lastTenDigits(n) === lastTenDigits(parent.phone))
-    );
-  };
 
   /** Links each requested call to the conversation HollrAI created for it. */
   async function claimConversations() {
-    const parent = store.readParent();
-    const startedCalls = store.startedCalls();
+    const [parent, startedCalls, conversations] = await Promise.all([
+      repository.readParent(),
+      repository.startedCalls(),
+      repository.conversations(),
+    ]);
     const taken = new Set(
       startedCalls.flatMap((call) => (call.conversationId ? [call.conversationId] : [])),
     );
@@ -88,8 +91,7 @@ export function createCallService({
     for (const started of startedCalls) {
       if (started.conversationId) continue;
       const startedMs = Date.parse(started.startedAt);
-      const match = store
-        .conversations()
+      const match = conversations
         .filter(
           (conversation) =>
             !taken.has(conversation.id) &&
@@ -102,7 +104,7 @@ export function createCallService({
       claims.set(started.id, match.id);
     }
 
-    if (claims.size > 0) await store.linkConversations(claims);
+    if (claims.size > 0) await repository.linkConversations(claims);
   }
 
   /** Reads HollrAI at most every few seconds. A failure keeps the last list and is logged. */
@@ -114,7 +116,7 @@ export function createCallService({
     activeSync = hollr
       .listConversations()
       .then(async (list) => {
-        await store.saveConversations(list);
+        await repository.saveConversations(list);
         await claimConversations();
       })
       .catch((error: unknown) =>
@@ -159,17 +161,19 @@ export function createCallService({
     };
   }
 
-  function realCalls(): CallDetail[] {
-    const parent = store.readParent();
-    const startedCalls = store.startedCalls();
+  async function realCalls(): Promise<CallDetail[]> {
+    const [parent, startedCalls, conversations] = await Promise.all([
+      repository.readParent(),
+      repository.startedCalls(),
+      repository.conversations(),
+    ]);
     const requestedBy = new Map(
       startedCalls.flatMap((call) =>
         call.conversationId ? [[call.conversationId, call] as const] : [],
       ),
     );
 
-    const answered = store
-      .conversations()
+    const answered = conversations
       .filter((conversation) => belongsTo(conversation, parent))
       .map((conversation) => {
         const requested = requestedBy.get(conversation.id);
@@ -187,7 +191,15 @@ export function createCallService({
     return [...pending, ...answered].sort(newestFirst);
   }
 
-  const allCalls = () => [...realCalls(), ...store.fixtures.callDetails].sort(newestFirst);
+  /** Calls the dashboard shows: only finished ones. HollrAI gives no live status to show. */
+  async function finishedRealCalls(): Promise<CallDetail[]> {
+    return (await realCalls()).filter((call) => isFinished(call.status));
+  }
+
+  async function allCalls(): Promise<CallDetail[]> {
+    const [real, seeded] = await Promise.all([finishedRealCalls(), repository.seedCalls()]);
+    return [...real, ...seeded].sort(newestFirst);
+  }
 
   return {
     async startCall(type) {
@@ -197,61 +209,40 @@ export function createCallService({
           "Calling is not set up. Add HOLLR_API_KEY and HOLLR_CAMPAIGN_ID to .env, then restart the API.",
         );
       }
-      if (isStarting)
-        throw new HttpError("CONFLICT", "A call is already starting. Give it a moment.");
-      isStarting = true;
 
-      try {
-        await sync();
-        if (realCalls().some((call) => !isFinished(call.status))) {
-          throw new HttpError("CONFLICT", "A call is already in progress. Wait for it to end.");
-        }
+      // Nothing here stops a call because another may be on: every request is sent to HollrAI.
+      const parent = await repository.readParent();
+      const metadata = await buildCallMetadata(repository, parent.id, type, now());
+      await hollr.makeCall({ to: toE164(parent.phone), metadata });
 
-        const parent = store.readParent();
-        await hollr.makeCall({
-          to: toE164(parent.phone),
-          metadata: { parentId: parent.id, callType: type },
-        });
-
-        const started: StartedCall = {
-          id: `cal_${randomUUID()}`,
-          type,
-          startedAt: now().toISOString(),
-          conversationId: null,
-        };
-        await store.addStartedCall(started, new Date(now().getTime() - KEEP_STARTED_CALLS_MS));
-        lastSyncAt = 0;
-        return { callId: started.id };
-      } finally {
-        isStarting = false;
-      }
+      const started: StartedCall = {
+        id: `cal_${randomUUID()}`,
+        type,
+        startedAt: now().toISOString(),
+        conversationId: null,
+      };
+      await repository.addStartedCall(started, new Date(now().getTime() - KEEP_STARTED_CALLS_MS));
+      lastSyncAt = 0;
+      return { callId: started.id };
     },
 
     async list() {
       await sync();
-      return allCalls().map(toSummary);
+      return (await allCalls()).map(toSummary);
     },
 
     async get(callId) {
       await sync();
-      return allCalls().find((call) => call.id === callId) ?? null;
+      return (await allCalls()).find((call) => call.id === callId) ?? null;
     },
 
     async todayState() {
       await sync();
       const today = istDate(now());
-      const todays = realCalls().filter((call) => call.startedAt.startsWith(today));
-      const nextCall = nextCallAt(store.readParent().callTimes, now());
+      const [calls, parent] = await Promise.all([finishedRealCalls(), repository.readParent()]);
+      const todays = calls.filter((call) => call.startedAt.startsWith(today));
+      const nextCall = nextCallAt(parent.callTimes, now());
 
-      const active = todays.find((call) => !isFinished(call.status));
-      if (active) {
-        return {
-          status: "in_progress",
-          lastCallAt: active.startedAt,
-          nextCallAt: nextCall,
-          durationSeconds: null,
-        };
-      }
       const latest = todays[0];
       if (!latest) return null;
       return {

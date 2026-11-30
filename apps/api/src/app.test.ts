@@ -1,10 +1,21 @@
 import { CallDetail, CallSummary, endpoints, TodaySnapshot } from "@haalchaal/contracts";
 import { SUNITA_ID } from "@haalchaal/contracts/fixtures";
-import { describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { createApp } from "./app";
+import { openRepository } from "./data/repository";
+import { createTestDatabase } from "./data/test-database";
 
-const app = createApp({ logRequests: false });
+const database = createTestDatabase();
+beforeAll(() => database.ready, 60_000);
+afterEach(() => vi.restoreAllMocks());
+afterAll(() => database.db.close());
+
+let app: ReturnType<typeof createApp>;
+beforeEach(async () => {
+  await database.reset();
+  app = createApp({ repository: await openRepository(database.db), logRequests: false });
+});
 
 describe("API", () => {
   it("serves an implemented endpoint that matches the contract", async () => {
@@ -56,23 +67,51 @@ describe("API", () => {
   });
 
   it("tells the family member calling is not set up when there is no HollrAI key", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+
     const response = await app.request(`/api/parents/${SUNITA_ID}/calls/start`, { method: "POST" });
+
     expect(response.status).toBe(500);
     expect(await response.json()).toMatchObject({
       error: { code: "INTERNAL", message: expect.stringContaining("HOLLR_API_KEY") },
     });
   });
 
-  it("saves new call times from Settings and shows them on the next call", async () => {
-    const freshApp = createApp({ logRequests: false });
-    const update = await freshApp.request(`/api/parents/${SUNITA_ID}`, {
+  it("writes a server failure to the terminal, with the route and the reason", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+
+    await app.request(`/api/parents/${SUNITA_ID}/calls/start`, { method: "POST" });
+
+    const line = String(log.mock.calls[0]?.[0]);
+    expect(line).toContain("POST /api/parents/par_sunita/calls/start");
+    expect(line).toContain("HOLLR_API_KEY");
+  });
+
+  it("does not log an ordinary refusal such as an unknown call as a failure", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+
+    await app.request("/api/calls/cal_nobody");
+
+    expect(log).not.toHaveBeenCalled();
+  });
+
+  it("saves new call times from Settings in the database and shows them on the next call", async () => {
+    const update = await app.request(`/api/parents/${SUNITA_ID}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ callTimes: ["06:00"] }),
     });
     expect(update.status).toBe(200);
 
-    const parent = await freshApp.request(`/api/parents/${SUNITA_ID}`);
+    // A new app on the same database, as after a restart.
+    const restarted = createApp({
+      repository: await openRepository(database.db),
+      logRequests: false,
+    });
+    const parent = await restarted.request(`/api/parents/${SUNITA_ID}`);
     expect(await parent.json()).toMatchObject({ callTimes: ["06:00"] });
+
+    const today = await restarted.request(`/api/parents/${SUNITA_ID}/today`);
+    expect(TodaySnapshot.parse(await today.json()).call.nextCallAt).toContain("T06:00:00");
   });
 });

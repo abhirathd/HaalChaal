@@ -2,13 +2,13 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
 import { createCallService, type CallService } from "./calls/call-service";
-import { createDemoStore, type DemoStore } from "./data/demo-store";
+import type { Repository } from "./data/repository";
 import { createHandlers } from "./handlers";
 import { HttpError } from "./lib/http-error";
 import { implementedIds, mountContract } from "./lib/mount-contract";
 
 interface AppOptions {
-  store?: DemoStore;
+  repository: Repository;
   /** Placing and reading calls. Without one, calling is switched off (no HollrAI key). */
   calls?: CallService;
   webOrigin?: string;
@@ -16,12 +16,12 @@ interface AppOptions {
 }
 
 export function createApp({
-  store = createDemoStore(),
-  calls = createCallService({ store, hollr: null }),
+  repository,
+  calls = createCallService({ repository, hollr: null }),
   webOrigin,
   logRequests = true,
-}: AppOptions = {}) {
-  const handlers = createHandlers(store, calls);
+}: AppOptions) {
+  const handlers = createHandlers(repository, calls);
   const api = new Hono();
 
   if (logRequests) api.use(logger());
@@ -37,7 +37,15 @@ export function createApp({
   );
 
   api.onError((error, c) => {
-    if (error instanceof HttpError) return c.json(error.toBody(), error.status);
+    if (error instanceof HttpError) {
+      // The dashboard sees a plain sentence; a server-side failure is also written here.
+      if (error.status >= 500) {
+        console.error(
+          `[api] ${c.req.method} ${c.req.path} failed: ${error.code}: ${error.message}`,
+        );
+      }
+      return c.json(error.toBody(), error.status);
+    }
     console.error("[api] unhandled error", error);
     return c.json(new HttpError("INTERNAL", "Something went wrong on the server").toBody(), 500);
   });

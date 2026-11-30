@@ -4,11 +4,15 @@
  */
 import { endpointIds, endpoints } from "@haalchaal/contracts";
 import { createCallService } from "../src/calls/call-service";
-import { createDemoStore } from "../src/data/demo-store";
+import type { Repository } from "../src/data/repository";
 import { createHandlers } from "../src/handlers";
 
-const store = createDemoStore();
-const handlers = createHandlers(store, createCallService({ store, hollr: null }));
+// Handlers are only listed here, never called, so the status command needs no database.
+const noDatabase: Repository = undefined as never;
+const handlers = createHandlers(
+  noDatabase,
+  createCallService({ repository: noDatabase, hollr: null }),
+);
 
 const rows = endpointIds.map((id) => {
   const endpoint = endpoints[id];

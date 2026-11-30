@@ -21,9 +21,13 @@ describe("mapStatus", () => {
     expect(mapStatus({ ...base, rawStatus })).toBe(expected);
   });
 
-  it("treats a word it does not know as a live call while the call is young", () => {
+  it("treats a word it does not know as unfinished while the call is young and has no length", () => {
     expect(mapStatus({ ...base, rawStatus: "wibble" })).toBe("in_progress");
     expect(mapStatus({ ...base, rawStatus: null })).toBe("in_progress");
+  });
+
+  it("treats a word it does not know as finished once HollrAI has recorded a length", () => {
+    expect(mapStatus({ ...base, rawStatus: "wibble", durationSeconds: 40 })).toBe("completed");
   });
 
   it("ends a call that still looks live after the longest call time", () => {

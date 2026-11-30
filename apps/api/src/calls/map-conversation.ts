@@ -58,9 +58,11 @@ export function mapStatus({
 }: StatusInput): CallStatus {
   const known = readHollrStatus(rawStatus);
   if (known && isFinished(known)) return known;
-  // Whatever HollrAI still says, the dashboard must not follow a call forever.
+  // Whatever HollrAI still says, a call must not stay hidden as unfinished forever.
   if (ageSeconds > maxLiveSeconds) return durationSeconds > 0 ? "completed" : "no_answer";
-  return known ?? "in_progress";
+  if (known) return known;
+  // A word we do not know: a recorded length means it has ended; none means it may still be on.
+  return durationSeconds > 0 ? "completed" : "in_progress";
 }
 
 function readSpeaker(role: string | undefined, previous: TranscriptTurn | undefined) {

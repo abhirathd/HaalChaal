@@ -1,9 +1,10 @@
 import { z } from "zod";
 import type { HollrConfig } from "../config";
 import { HttpError } from "../lib/http-error";
+import { maskPhone } from "../lib/mask-phone";
 
 const REQUEST_TIMEOUT_MS = 15_000;
-const CONVERSATIONS_PER_SYNC = 50;
+const CONVERSATIONS_PER_SYNC = 20;
 
 /**
  * The conversation fields we read. HollrAI's docs leave most values unspecified (status words,
@@ -33,6 +34,9 @@ export interface HollrClient {
 interface ClientOptions extends HollrConfig {
   fetchImpl?: typeof fetch;
 }
+
+/** A short, single-line copy of a response for the log. */
+const brief = (value: unknown): string => JSON.stringify(value)?.slice(0, 500) ?? "no body";
 
 /** HollrAI's two kinds of failure, told apart so the dashboard says what to do next. */
 function toHttpError(status: number, payload: unknown): HttpError {
@@ -77,7 +81,8 @@ export function createHollrClient({
         body: JSON.stringify(body),
         signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       });
-    } catch {
+    } catch (error) {
+      console.error(`[hollr] could not reach HollrAI at ${baseUrl}${path}`, error);
       throw new HttpError(
         "INTERNAL",
         "Could not reach HollrAI. Check the internet connection and try again.",
@@ -85,13 +90,25 @@ export function createHollrClient({
     }
 
     const payload: unknown = await response.json().catch(() => null);
-    if (!response.ok) throw toHttpError(response.status, payload);
+    if (!response.ok) {
+      // The dashboard gets a plain sentence; what HollrAI really said belongs in this log.
+      console.error(`[hollr] POST ${path} answered ${response.status}: ${brief(payload)}`);
+      throw toHttpError(response.status, payload);
+    }
     return payload;
   }
 
   return {
     async makeCall({ to, metadata }) {
-      await post("/v1/call/make-call", { campaign_id: campaignId, to, metadata });
+      console.info(`[hollr] asking HollrAI to call ${maskPhone(to)} on campaign ${campaignId}`);
+      const payload = await post("/v1/call/make-call", {
+        campaign_id: campaignId,
+        to,
+        metadata,
+        // A call the family asks for, or one on their schedule, must not wait for HollrAI's hours.
+        ignore_calling_hours: true,
+      });
+      console.info(`[hollr] HollrAI accepted the call: ${brief(payload)}`);
     },
 
     async listConversations() {
