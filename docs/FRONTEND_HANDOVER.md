@@ -93,7 +93,7 @@ From `pnpm contracts:status`: 4 of 32 built.
   `PeopleShuffle` (`components/signature`).
 - **shadcn/ui:** button, input, label, textarea, select, switch, checkbox, radio-group, tabs,
   dialog, sheet, dropdown-menu, separator, badge, tooltip, sonner, progress, skeleton.
-- **EasyUI** (Surajmaurya1/easyui): dynamic-island (plus our status island), interactive-timeline,
+- **EasyUI** (Surajmaurya1/easyui): interactive-timeline,
   stat-card, animated-number, wallet-balance, money-card, package-box, notification-stack,
   undo-toast, story-card, peek-card, activity-heatmap, interactive-area-chart, avatar-stack,
   floating-action-dock, skeleton, schedule-planner, product-tour, stepper, otp-input,
