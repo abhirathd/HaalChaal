@@ -1,0 +1,1255 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>HaalChaal pitch deck</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Martel:wght@400;700;800&family=Mukta:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --wall: #e6eee9;
+        --paper: #fbfaf6;
+        --neel: #2b3f7a;
+        --neel2: #dfe4f2;
+        --tulsi: #2f7350;
+        --tulsi2: #dcebe2;
+        --haldi: #d99a1e;
+        --haldi2: #f7e9cc;
+        --sindoor: #b8382a;
+        --sindoor2: #f3dcd8;
+        --ink: #1f2a37;
+        --soft: #4a5565;
+        --line: #cfd8d2;
+      }
+      @page {
+        size: 1920px 1080px;
+        margin: 0;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        background: var(--wall);
+      }
+      body {
+        font-family: Mukta, sans-serif;
+        color: var(--ink);
+        font-size: 24px;
+        line-height: 1.3;
+      }
+      .s {
+        width: 1920px;
+        height: 1080px;
+        padding: 64px 80px 70px;
+        position: relative;
+        overflow: hidden;
+        background: var(--wall);
+        page-break-after: always;
+        display: flex;
+        flex-direction: column;
+        gap: 26px;
+      }
+      .s:last-child {
+        page-break-after: auto;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: Martel, serif;
+        color: var(--neel);
+        line-height: 1.15;
+      }
+      h1 {
+        font-size: 68px;
+        font-weight: 800;
+      }
+      h2 {
+        font-size: 48px;
+        font-weight: 800;
+      }
+      h3 {
+        font-size: 26px;
+        font-weight: 700;
+      }
+      .kick {
+        font-weight: 700;
+        letter-spacing: 0;
+        text-transform: uppercase;
+        font-size: 19px;
+        color: var(--tulsi);
+      }
+      .lead {
+        font-size: 27px;
+        color: var(--soft);
+        max-width: 1650px;
+      }
+      .foot {
+        position: absolute;
+        left: 80px;
+        right: 80px;
+        bottom: 26px;
+        display: flex;
+        justify-content: space-between;
+        font-size: 16px;
+        color: var(--soft);
+      }
+      .card {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 22px 26px;
+      }
+      .g {
+        display: grid;
+        gap: 22px;
+      }
+      .g2 {
+        grid-template-columns: 1fr 1fr;
+      }
+      .g3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .g4 {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .g5 {
+        grid-template-columns: repeat(5, 1fr);
+      }
+      .big {
+        font-family: Martel, serif;
+        font-weight: 800;
+        font-size: 58px;
+        line-height: 1;
+        color: var(--neel);
+      }
+      .mid {
+        font-family: Martel, serif;
+        font-weight: 800;
+        font-size: 38px;
+        line-height: 1.05;
+        color: var(--neel);
+      }
+      .small {
+        font-size: 19px;
+        color: var(--soft);
+        line-height: 1.3;
+      }
+      .tag {
+        display: inline-block;
+        border-radius: 999px;
+        padding: 3px 14px;
+        font-size: 17px;
+        font-weight: 700;
+      }
+      .ok {
+        background: var(--tulsi2);
+        color: var(--tulsi);
+      }
+      .wait {
+        background: var(--haldi2);
+        color: #8a5d06;
+      }
+      .urg {
+        background: var(--sindoor2);
+        color: var(--sindoor);
+      }
+      .nb {
+        background: var(--neel2);
+        color: var(--neel);
+      }
+      ul.l {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+      }
+      ul.l li {
+        padding-left: 26px;
+        position: relative;
+      }
+      ul.l li:before {
+        content: "";
+        position: absolute;
+        left: 4px;
+        top: 12px;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--neel);
+      }
+      ul.l.t li:before {
+        background: var(--tulsi);
+      }
+      ul.l.h li:before {
+        background: var(--haldi);
+      }
+      ul.l.r li:before {
+        background: var(--sindoor);
+      }
+      .quote {
+        font-family: Martel, serif;
+        font-size: 30px;
+        color: var(--neel);
+        font-style: italic;
+      }
+      .bar {
+        height: 14px;
+        border-radius: 7px;
+        background: var(--neel2);
+        overflow: hidden;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        background: var(--neel);
+      }
+      table {
+        border-collapse: separate;
+        border-spacing: 0;
+        width: 100%;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        overflow: hidden;
+        font-size: 20px;
+      }
+      th {
+        background: var(--neel);
+        color: #fff;
+        text-align: left;
+        padding: 13px 16px;
+        font-weight: 600;
+      }
+      td {
+        padding: 12px 16px;
+        border-top: 1px solid var(--line);
+        vertical-align: top;
+      }
+      td b {
+        color: var(--neel);
+      }
+      .step {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+      }
+      .num {
+        flex: none;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: var(--neel);
+        color: #fff;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+      }
+      .arrow {
+        font-family: Martel, serif;
+        font-size: 44px;
+        color: var(--haldi);
+        align-self: center;
+        text-align: center;
+      }
+      .say {
+        font-style: italic;
+        color: var(--tulsi);
+        font-size: 19px;
+      }
+      .stripe {
+        border-left: 8px solid var(--neel);
+      }
+      .stripe.t {
+        border-left-color: var(--tulsi);
+      }
+      .stripe.h {
+        border-left-color: var(--haldi);
+      }
+      .stripe.r {
+        border-left-color: var(--sindoor);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 1 TITLE -->
+    <section class="s" style="background: var(--paper); justify-content: center">
+      <div class="kick">Team Call Home · Scaler × Wispr Flow “India Runs on Voice” · Round 2</div>
+      <h1 style="font-size: 84px; max-width: 1500px">
+        HaalChaal: a daily phone call that keeps parents healthy, and their children informed.
+      </h1>
+      <p class="lead">
+        An AI voice named Maya phones elderly parents in India every day in Hindi or English. It
+        asks about medicines, meals, mood and memories, and their son or daughter in another city or
+        abroad sees it all on one calm dashboard.
+      </p>
+      <div class="g g4" style="margin-top: 18px">
+        <div class="card stripe">
+          <div class="big">1.5 cr</div>
+          <div class="small">parents in India whose children live in another city or abroad</div>
+        </div>
+        <div class="card stripe t">
+          <div class="big">0 apps</div>
+          <div class="small">
+            for the parent to install, read or type. She only answers a phone call.
+          </div>
+        </div>
+        <div class="card stripe h">
+          <div class="big">₹0</div>
+          <div class="small">talk-time cost to the parent. The child pays.</div>
+        </div>
+        <div class="card stripe r">
+          <div class="big">1 call</div>
+          <div class="small">a day (or two), about six minutes, in the language she speaks</div>
+        </div>
+      </div>
+      <div class="card" style="margin-top: 8px; display: flex; gap: 30px; align-items: center">
+        <span class="tag nb">Maya, on today’s call</span>
+        <span class="quote" style="font-size: 28px"
+          >“Namaste Aai, main Maya bol rahi hoon. Aaj tabiyat kaisi hai?”</span
+        >
+        <span class="small">(“Hello Aai, this is Maya. How are you feeling today?”)</span>
+      </div>
+      <div class="foot">
+        <span>HaalChaal · Team Call Home</span><span>github.com/abhirathd/HaalChaal</span
+        ><span>1 / 12</span>
+      </div>
+    </section>
+
+    <!-- 2 PROBLEM -->
+    <section class="s">
+      <div class="kick">The problem</div>
+      <h2>
+        Parents whose children live far away get worse quietly, and the family finds out in an
+        emergency.
+      </h2>
+      <div class="g" style="grid-template-columns: 1.05fr 1fr">
+        <div class="g" style="gap: 18px">
+          <div
+            class="card"
+            style="
+              display: grid;
+              grid-template-columns: 1fr auto 1fr;
+              align-items: center;
+              gap: 18px;
+            "
+          >
+            <div>
+              <h3>Sunita, 72 · Thane</h3>
+              <div class="small">
+                Diabetes and blood pressure. Metformin twice a day, Amlodipine every morning. Lives
+                on her own.
+              </div>
+            </div>
+            <div style="text-align: center">
+              <div class="mid" style="color: var(--haldi)">13,000 km</div>
+              <div class="small">12½–13½ hours apart</div>
+            </div>
+            <div>
+              <h3>Rohan · San Francisco</h3>
+              <div class="small">
+                Her son. Calls when the time zones allow. Pays for everything, but can’t see
+                anything.
+              </div>
+            </div>
+          </div>
+          <div class="card" style="background: var(--neel); color: #fff; border: none">
+            <div class="quote" style="color: #fff">“Haan beta, sab theek hai.”</div>
+            <div style="font-size: 21px; margin-top: 6px; opacity: 0.9">
+              “Yes dear, everything is fine.” This is the answer to almost every call home, whether
+              or not it is true.
+            </div>
+          </div>
+          <div class="card stripe h">
+            <h3>Why family calls don’t fix it</h3>
+            <ul class="l h" style="margin-top: 8px; font-size: 21px">
+              <li>
+                The child can’t call every day across time zones, and short calls don’t reveal much.
+              </li>
+              <li>
+                For a parent with dementia, daily quizzing (“What did you eat? Who is speaking?”)
+                ends in frustration on both sides. People lose patience; an AI does not.
+              </li>
+              <li>Our origin: Ritwik’s grandmother has acute dementia. We have lived this.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="g" style="gap: 16px">
+          <div class="card stripe r">
+            <h3>Missed medicines</h3>
+            <div class="small">
+              Morning and evening doses are skipped or doubled. Refills run out and nobody knows
+              until the strip is empty.
+            </div>
+          </div>
+          <div class="card stripe r">
+            <h3>Skipped meals, uncontrolled sugar</h3>
+            <div class="small">
+              A diabetic parent has sweets three times a week, or skips dinner. The child hears
+              about it weeks later.
+            </div>
+          </div>
+          <div class="card stripe r">
+            <h3>Low mood goes unnoticed</h3>
+            <div class="small">
+              A flat voice and short answers over several days are the early sign. A phone call once
+              a week misses them.
+            </div>
+          </div>
+          <div class="card stripe r">
+            <h3>Memory loss noticed late</h3>
+            <div class="small">
+              Recall fades slowly over months. It is noticed only when it is serious, when a doctor
+              visit could have come much earlier.
+            </div>
+          </div>
+          <div class="card" style="text-align: center">
+            <span class="small"
+              >Today the family learns about a missed medicine, a fall or a dark mood </span
+            ><b style="color: var(--sindoor)">weeks late.</b>
+          </div>
+        </div>
+      </div>
+      <div class="foot">
+        <span>HaalChaal · Team Call Home</span><span>Problem</span><span>2 / 12</span>
+      </div>
+    </section>
+
+    <!-- 3 SOLUTION -->
+    <section class="s">
+      <div class="kick">The solution</div>
+      <h2>
+        A warm AI voice calls the parent daily. The child gets one dashboard, and an alert only when
+        something changes.
+      </h2>
+      <div class="g" style="grid-template-columns: 1fr 70px 1.25fr 70px 1fr">
+        <div class="card" style="background: var(--tulsi2)">
+          <span class="tag ok">The parent, 60–85</span>
+          <h3 style="margin-top: 10px">She just answers the phone</h3>
+          <ul class="l t" style="margin-top: 10px; font-size: 21px">
+            <li>A daily call at the times the family sets, in Hindi, English or a mix.</li>
+            <li>A calm, patient voice that never scolds and never quizzes.</li>
+            <li>No app, no screen, no typing, no cost to her.</li>
+            <li>She can give a missed call and be called back <span class="tag nb">Next</span></li>
+          </ul>
+        </div>
+        <div class="arrow">→</div>
+        <div class="card">
+          <span class="tag nb">Maya, on every call</span>
+          <div class="g g2" style="margin-top: 12px; gap: 14px; font-size: 20px">
+            <div>
+              <b>Medicines by name.</b> If a dose was missed, she gently suggests taking it now.
+            </div>
+            <div><b>Meals.</b> A rasgulla gets a gentle sugar reminder, not a scolding.</div>
+            <div><b>Body.</b> Pain, sleep, whether she walked today.</div>
+            <div>
+              <b>One memory question</b> about her wedding, childhood or festivals, asked out of
+              curiosity.
+            </div>
+            <div>
+              <b>Mood.</b> If she sounds low, a short walk or slow breaths, with Maya on the line.
+            </div>
+            <div><b>Refills.</b> Confirms the medicine and quantity and tells the child.</div>
+            <div><b>A message for her son,</b> if she wants to send one.</div>
+            <div><b>Recap</b> in one line, plus the next call time.</div>
+          </div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="card" style="background: var(--neel2)">
+          <span class="tag nb">The child, who pays</span>
+          <h3 style="margin-top: 10px">One calm dashboard</h3>
+          <ul class="l" style="margin-top: 10px; font-size: 21px">
+            <li><b>Today:</b> call status, medicines, meals, mood, one-line summary.</li>
+            <li><b>Trends:</b> mood and memory over 7, 30 or 90 days.</li>
+            <li><b>Alerts:</b> only when something changes.</li>
+            <li><b>Orders, Memories, Calls</b> (full transcripts), <b>Settings</b>.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="g g3">
+        <div class="card stripe t">
+          <h3>Healthcare and wellbeing, not loneliness</h3>
+          <div class="small">
+            We never pitch “AI replaces family.” Maya keeps the family informed and involved.
+            Companionship is a by-product.
+          </div>
+        </div>
+        <div class="card stripe">
+          <h3>No setup forms for the parent</h3>
+          <div class="small">
+            The child sets everything up in English. Maya learns family names, routines and
+            favourite topics by talking to her.
+          </div>
+        </div>
+        <div class="card stripe h">
+          <h3>Her stories, kept for the family</h3>
+          <div class="small">
+            Stories she tells on calls go into a memory archive for her children and grandchildren.
+          </div>
+        </div>
+      </div>
+      <div class="foot">
+        <span>HaalChaal · Team Call Home</span><span>Solution</span><span>3 / 12</span>
+      </div>
+    </section>
+
+    <!-- 4 WHY VOICE -->
+    <section class="s">
+      <div class="kick">Why voice is essential</div>
+      <h2>
+        Without voice there is no product: the phone is the one technology she already trusts.
+      </h2>
+      <div class="g g2">
+        <div class="g" style="gap: 16px">
+          <div class="card">
+            <h3>What stops elders from using apps</h3>
+            <div class="g g2" style="margin-top: 12px; gap: 14px; font-size: 21px">
+              <div class="stripe r" style="padding-left: 14px">
+                <b>Weak eyesight.</b> Small text and icons are unreadable.
+              </div>
+              <div class="stripe r" style="padding-left: 14px">
+                <b>Shaky hands.</b> Tapping and typing are hard.
+              </div>
+              <div class="stripe r" style="padding-left: 14px">
+                <b>Limited literacy.</b> English menus and forms shut people out.
+              </div>
+              <div class="stripe r" style="padding-left: 14px">
+                <b>Early dementia.</b> New apps and logins are forgotten.
+              </div>
+            </div>
+          </div>
+          <div class="card stripe t">
+            <h3>What only a conversation can measure</h3>
+            <ul class="l t" style="margin-top: 8px; font-size: 21px">
+              <li>
+                <b>Mood</b> shows in tone, pace, long pauses and a flat “sab theek hai”, not in a
+                form.
+              </li>
+              <li>
+                <b>Memory</b> shows in recall: how well she remembers stories week after week.
+              </li>
+              <li>
+                <b>Code-mixing</b> (Hinglish) and strong accents are normal, and speech handles
+                them.
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div class="g" style="gap: 16px">
+          <table>
+            <tr>
+              <th>For the parent</th>
+              <th>Health app</th>
+              <th>WhatsApp bot</th>
+              <th>HaalChaal call</th>
+            </tr>
+            <tr>
+              <td>Needs a smartphone and a screen</td>
+              <td>Yes</td>
+              <td>Yes</td>
+              <td><b>No, any phone</b></td>
+            </tr>
+            <tr>
+              <td>Needs reading or typing</td>
+              <td>Yes</td>
+              <td>Yes</td>
+              <td><b>No</b></td>
+            </tr>
+            <tr>
+              <td>Reads mood from tone</td>
+              <td>No</td>
+              <td>No</td>
+              <td><b>Yes</b></td>
+            </tr>
+            <tr>
+              <td>Tracks memory recall</td>
+              <td>No</td>
+              <td>Limited</td>
+              <td><b>Yes, through stories</b></td>
+            </tr>
+            <tr>
+              <td>She has to remember to open it</td>
+              <td>Yes</td>
+              <td>Yes</td>
+              <td><b>No, Maya calls her</b></td>
+            </tr>
+            <tr>
+              <td>Cost to her</td>
+              <td>Data</td>
+              <td>Data</td>
+              <td><b>None</b></td>
+            </tr>
+          </table>
+          <div
+            class="card"
+            style="background: var(--neel); color: #fff; border: none; font-size: 23px"
+          >
+            <b>Built for how she talks:</b> at most two short sentences per turn. When she
+            interrupts, Maya stops and listens. Low-confidence words are repeated back as a yes/no
+            question.
+          </div>
+        </div>
+      </div>
+      <div class="foot">
+        <span>HaalChaal · Team Call Home</span><span>Why voice</span><span>4 / 12</span>
+      </div>
+    </section>
+
+    <!-- 5 HOW A CALL WORKS -->
+    <section class="s">
+      <div class="kick">How a call works</div>
+      <h2>
+        One voice agent per call: a fixed master prompt plus a fresh call brief from the dashboard.
+      </h2>
+      <div class="g" style="grid-template-columns: 1.55fr 1fr">
+        <div class="g" style="gap: 16px">
+          <div
+            class="card"
+            style="
+              display: grid;
+              grid-template-columns: 1fr 40px 1fr 40px 1fr;
+              align-items: center;
+              gap: 10px;
+              font-size: 20px;
+            "
+          >
+            <div>
+              <b>Master prompt</b> (fixed): who Maya is, tone, spoken style, repair rules, safety
+              rules, examples.
+            </div>
+            <div class="arrow" style="font-size: 32px">+</div>
+            <div>
+              <b>Call brief</b> (per call, built by our API from dashboard data): medicines due,
+              family, routine, topics, past stories, recent mood.
+            </div>
+            <div class="arrow" style="font-size: 32px">→</div>
+            <div>
+              <b>Phone call</b> placed through HollrAI. The transcript comes back to the dashboard’s
+              Calls page.
+            </div>
+          </div>
+          <div class="card">
+            <h3>The daily call, in order (the demo call with Aai)</h3>
+            <div class="g g2" style="margin-top: 12px; gap: 12px 26px; font-size: 20px">
+              <div class="step">
+                <span class="num">1</span>
+                <div>
+                  <b>Greeting,</b> and a follow-up on the last call.
+                  <div class="say">“Aaj tabiyat kaisi hai?”</div>
+                </div>
+              </div>
+              <div class="step">
+                <span class="num">2</span>
+                <div>
+                  <b>Medicines, one by one.</b> A missed evening dose gets a gentle nudge, and Maya
+                  offers to wait.
+                </div>
+              </div>
+              <div class="step">
+                <span class="num">3</span>
+                <div>
+                  <b>Meal.</b>
+                  <div class="say">“Rasgulla toh mazedaar hai, par sugar ka dhyan rakhiye na.”</div>
+                </div>
+              </div>
+              <div class="step">
+                <span class="num">4</span>
+                <div><b>Body:</b> pain, sleep, walk.</div>
+              </div>
+              <div class="step">
+                <span class="num">5</span>
+                <div>
+                  <b>Memory,</b> out of curiosity.
+                  <div class="say">“Aapki shaadi Nashik mein kaise hui thi?”</div>
+                </div>
+              </div>
+              <div class="step">
+                <span class="num">6</span>
+                <div>
+                  <b>Mood.</b> A flat “sab theek hai” leads to a short walk or slow breaths, with
+                  Maya on the line.
+                </div>
+              </div>
+              <div class="step">
+                <span class="num">7</span>
+                <div>
+                  <b>Refill.</b> “Metformin khatam hone wali hai”: Maya confirms the name and
+                  quantity and tells Rohan.
+                </div>
+              </div>
+              <div class="step">
+                <span class="num">8</span>
+                <div><b>Message for Rohan,</b> then a one-line recap and the next call time.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="g" style="gap: 14px">
+          <div class="card stripe r">
+            <h3>Safety guardrails</h3>
+            <ul class="l r" style="margin-top: 8px; font-size: 20px">
+              <li>
+                <b>OTPs, PINs, bank or Aadhaar numbers:</b> stopped kindly, never stored.
+                <span class="say">“Yeh number kisi ko mat bataiye, mujhe bhi nahi.”</span>
+              </li>
+              <li>
+                <b>Emergencies</b> (dizziness, a fall, chest pain) are recognised by meaning, not
+                keywords. Maya stops the flow and raises an urgent alert.
+              </li>
+              <li><b>No diagnoses, no dose changes.</b> Always “confirm with a doctor.”</li>
+              <li><b>Always says it is an AI</b> when asked.</li>
+            </ul>
+          </div>
+          <div class="card stripe h">
+            <h3>When the line is bad</h3>
+            <ul class="l h" style="margin-top: 8px; font-size: 20px">
+              <li>
+                Unclear words: repeat back as a yes/no question. After two failed tries, log
+                “unclear” and move on.
+              </li>
+              <li>
+                TV or pressure-cooker noise: ask her to repeat. If it fails twice, call back in 15
+                minutes.
+              </li>
+              <li>No answer: retry after 30 minutes, then tell the child.</li>
+              <li>Dementia flag: her answers are marked unverified, and Maya never argues.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="foot">
+        <span>HaalChaal · Team Call Home</span><span>How a call works</span><span>5 / 12</span>
+      </div>
+    </section>
+
+    <!-- 6 WHO / HOW MANY -->
+    <section class="s">
+      <div class="kick">Who it’s for, and how many</div>
+      <h2>
+        About 1.5 crore parents in India live without their children nearby, and every one has a
+        child who worries.
+      </h2>
+      <div class="g" style="grid-template-columns: 1.2fr 1fr">
+        <div class="card">
+          <h3>Market size, step by step</h3>
+          <div style="display: flex; flex-direction: column; gap: 16px; margin-top: 16px">
+            <div>
+              <div style="display: flex; justify-content: space-between">
+                <b>Indians aged 60 or older</b
+                ><span class="mid" style="font-size: 32px">14.9 crore</span>
+              </div>
+              <div class="bar"><i style="width: 100%"></i></div>
+              <div class="small">UNFPA India Ageing Report 2023</div>
+            </div>
+            <div>
+              <div style="display: flex; justify-content: space-between">
+                <b>About 1 in 5 live alone or only with a spouse</b
+                ><span class="mid" style="font-size: 32px">≈ 3 crore</span>
+              </div>
+              <div class="bar"><i style="width: 20%"></i></div>
+              <div class="small">LASI-based research</div>
+            </div>
+            <div>
+              <div style="display: flex; justify-content: space-between">
+                <b>Nearly half say it’s because their children live elsewhere</b
+                ><span class="mid" style="font-size: 32px; color: var(--tulsi)">≈ 1.5 crore</span>
+              </div>
+              <div class="bar"><i style="width: 10%; background: var(--tulsi)"></i></div>
+              <div class="small">Our core market: these parents, plus their paying children</div>
+            </div>
+            <div>
+              <div style="display: flex; justify-content: space-between">
+                <b>Older Indians living with dementia</b
+                ><span class="mid" style="font-size: 32px; color: var(--haldi)">≈ 88 lakh</span>
+              </div>
+              <div class="bar"><i style="width: 6%; background: var(--haldi)"></i></div>
+              <div class="small">LASI-DAD. This is where memory tracking matters most.</div>
+            </div>
+          </div>
+        </div>
+        <div class="g" style="gap: 16px">
+          <div class="card stripe t">
+            <h3>The parent (user)</h3>
+            <div class="small" style="font-size: 20px">
+              Aged 60–85, in Indian cities and towns. Often has weak eyesight, shaky hands, limited
+              literacy, diabetes or BP, and sometimes early dementia. Mixes languages and has a
+              strong accent. Never touches the dashboard.
+            </div>
+          </div>
+          <div class="card stripe">
+            <h3>The child (customer)</h3>
+            <div class="small" style="font-size: 20px">
+              A son or daughter in Bengaluru, Dubai, San Francisco or another city. Sets everything
+              up in an English dashboard, approves orders and pays. It could also be a caretaker.
+            </div>
+          </div>
+          <div class="card stripe h">
+            <h3>First users</h3>
+            <div class="small" style="font-size: 20px">
+              Urban families in Maharashtra and Gujarat with a child in Bengaluru, Dubai or the US.
+            </div>
+          </div>
+          <div class="card" style="background: var(--neel); color: #fff; border: none">
+            <div class="mid" style="color: #fff">100 parents · 90 days</div>
+            <div style="font-size: 21px; opacity: 0.92">
+              Pilot in Thane, Mumbai and Pune (targets on slide 9).
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="foot">
+        <span>HaalChaal · Team Call Home</span><span>Users and market</span><span>6 / 12</span>
+      </div>
+    </section>
+
+    <!-- 7 WHAT WE BUILT -->
+    <section class="s">
+      <div class="kick">What we built this weekend</div>
+      <h2>
+        Real phone calls from a real dashboard. Here is what works today, what is sample data, and
+        what comes next.
+      </h2>
+      <div class="g g3" style="align-items: start">
+        <div class="card" style="background: var(--tulsi2)">
+          <span class="tag ok">Works end to end</span>
+          <ul class="l t" style="margin-top: 12px; font-size: 20px">
+            <li><b>“Call Aai now”</b> places a real phone call through HollrAI.</li>
+            <li>
+              <b>Scheduled calls</b> at the times saved in Settings. A restart never re-dials a past
+              slot.
+            </li>
+            <li>
+              <b>Per-call brief</b> built by our API from the parent’s data: medicines due now,
+              family, routine, topics, past stories, recent mood.
+            </li>
+            <li><b>Master prompt</b> for Maya: tone, spoken style, repair rules, safety rules.</li>
+            <li><b>Call log and transcripts</b> pulled back from HollrAI into Today and Calls.</li>
+            <li>
+              <b>Settings saved</b> to Postgres (Supabase): call times, language, transcript
+              visibility.
+            </li>
+            <li><b>One-command run:</b> <code>docker compose up</code>, no keys needed.</li>
+          </ul>
+        </div>
+        <div class="card" style="background: var(--haldi2)">
+          <span class="tag wait">Built, showing sample data</span>
+          <ul class="l h" style="margin-top: 12px; font-size: 20px">
+            <li>
+              <b>The full dashboard:</b> landing page, sign-in, add-a-parent wizard, Today, Trends,
+              Alerts, Orders, Memories, Calls and Settings, at desktop and phone sizes.
+            </li>
+            <li>
+              <b>Trends, Alerts, Orders and Memories</b> show seed data for Sunita until the
+              post-call analysis is built.
+            </li>
+            <li>
+              <b>Today’s medicines, meals and mood</b> are seeded. The call status and summary come
+              from real calls.
+            </li>
+            <li>
+              <b>Shared API contract</b> (Zod schemas) used by both the dashboard and the API, with
+              mocks for any endpoint not yet built.
+            </li>
+          </ul>
+        </div>
+        <div class="card" style="background: var(--neel2)">
+          <span class="tag nb">Next, not built yet</span>
+          <ul class="l" style="margin-top: 12px; font-size: 20px">
+            <li>
+              <b>In-call tools:</b> log medicine, log meal, save story, create order, raise alert.
+            </li>
+            <li>
+              <b>After-call analysis:</b> summary, mood score (1–5), recall score (0–2), alerts.
+            </li>
+            <li><b>Oruk voice-emotion signal</b> for mood.</li>
+            <li>
+              <b>Medicine ordering</b> with approval modes. Today Maya confirms the refill and tells
+              the child.
+            </li>
+            <li><b>Missed-call callback</b>, cloned family voice, more Indian languages.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card" style="display: flex; gap: 26px; align-items: center; font-size: 21px">
+        <span class="tag nb">Stack</span>
+        <span
+          >React 19 + Vite dashboard · Hono API on Node · Postgres (Supabase) · HollrAI phone calls
+          · shared Zod contracts · Docker Compose</span
+        >
+      </div>
+      <div class="foot">
+        <span>HaalChaal · Team Call Home</span><span>What we built</span><span>7 / 12</span>
+      </div>
+    </section>
+
+    <!-- 8 DEPENDENCIES -->
+    <section class="s">
+      <div class="kick">What it depends on</div>
+      <h2>
+        Every outside service can be swapped: the prompts, the call brief and the data are ours.
+      </h2>
+      <table>
+        <tr>
+          <th style="width: 15%">Service</th>
+          <th style="width: 22%">What it does for us</th>
+          <th style="width: 13%">Today</th>
+          <th style="width: 25%">If it gets costly</th>
+          <th style="width: 25%">If it stops working</th>
+        </tr>
+        <tr>
+          <td><b>HollrAI</b><br /><span class="small">our team’s own voice company</span></td>
+          <td>
+            Places and receives the phone calls and runs the voice agent. Planned: missed-call
+            callback, voice cloning.
+          </td>
+          <td><span class="tag ok">Live</span></td>
+          <td>In-house, so per-minute rates stay low. Calls are kept to about 5–8 minutes.</td>
+          <td>
+            Move to another telephony and voice provider. The master prompt, call brief and
+            scheduler are ours.
+          </td>
+        </tr>
+        <tr>
+          <td><b>Speech</b><br /><span class="small">Sarvam for Hindi and English</span></td>
+          <td>Speech-to-text and text-to-speech for Hindi, English and Hinglish.</td>
+          <td><span class="tag wait">[TO CONFIRM]</span></td>
+          <td>Other Indian-language speech providers as a fallback.</td>
+          <td>Switch provider. The prompt and the dashboard don’t change.</td>
+        </tr>
+        <tr>
+          <td><b>LLM</b></td>
+          <td>
+            Runs the conversation during the call; a stronger model does the analysis after it.
+          </td>
+          <td><span class="tag ok">Live in calls</span></td>
+          <td>A smaller model for live turns. The fixed master prompt can be cached.</td>
+          <td>Swap provider. Prompts are plain text.</td>
+        </tr>
+        <tr>
+          <td><b>Postgres</b><br /><span class="small">Supabase</span></td>
+          <td>Stores the parent, settings, calls and schedule.</td>
+          <td><span class="tag ok">Live</span></td>
+          <td>Standard Postgres, so we can self-host.</td>
+          <td>Any Postgres works. Our Docker setup already runs on a plain Postgres container.</td>
+        </tr>
+        <tr>
+          <td><b>Oruk</b></td>
+          <td>Voice-emotion signal for mood, after the call. Treated as an indicator only.</td>
+          <td><span class="tag nb">Next</span></td>
+          <td>Only short clips after the call are sent.</td>
+          <td>The mood score falls back to the LLM plus simple rules, marked “LLM only”.</td>
+        </tr>
+        <tr>
+          <td><b>Chemist or Instamart</b></td>
+          <td>Medicine refills.</td>
+          <td><span class="tag nb">Next</span></td>
+          <td>Weekly spend limits set by the family.</td>
+          <td>The order goes to the family to place, or to her regular chemist.</td>
+        </tr>
+      </table>
+      <div class="foot">
+        <span>HaalChaal · Team Call Home</span><span>Dependencies and fallbacks</span
+        ><span>8 / 12</span>
+      </div>
+    </section>
+
+    <!-- 9 LAUNCH -->
+    <section class="s">
+      <div class="kick">Launch plan</div>
+      <h2>
+        Start with 100 families we can reach in person, prove it in 90 days, then grow through
+        languages and partners.
+      </h2>
+      <div class="g" style="grid-template-columns: repeat(3, 1fr); gap: 22px">
+        <div class="card stripe t">
+          <span class="tag ok">Phase 1 · first 90 days</span>
+          <h3 style="margin-top: 8px">Pilot: 100 parents</h3>
+          <div class="small" style="font-size: 20px">
+            Thane, Mumbai and Pune, in Hindi and English. Weekly check-ins with families, and
+            clinicians review the memory questions.
+          </div>
+        </div>
+        <div class="card stripe">
+          <span class="tag nb">Phase 2</span>
+          <h3 style="margin-top: 8px">Maharashtra and Gujarat</h3>
+          <div class="small" style="font-size: 20px">
+            Add Marathi, Gujarati and a South Indian language. Paid monthly plans for the families
+            who stay.
+          </div>
+        </div>
+        <div class="card stripe h">
+          <span class="tag wait">Phase 3</span>
+          <h3 style="margin-top: 8px">Platform and the Gulf</h3>
+          <div class="small" style="font-size: 20px">
+            Offer HaalChaal as a layered service on HollrAI. Reach NRI families in Dubai and the GCC
+            through Umesh’s network.
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>How we reach the first users <span class="tag wait">[TO CONFIRM with team]</span></h3>
+        <div class="g g4" style="margin-top: 10px; font-size: 20px; gap: 16px">
+          <div><b>Our own families and networks</b> in Thane, Mumbai and Pune.</div>
+          <div>
+            <b>NRI community groups</b> for children in Bengaluru, Dubai and the US, who are the
+            people who pay.
+          </div>
+          <div><b>Housing societies</b> with many elderly residents.</div>
+          <div>
+            <b>Doctors who see elderly patients,</b> especially those treating diabetes and
+            dementia.
+          </div>
+        </div>
+      </div>
+      <div>
+        <h3>Pilot targets: how we will know it worked</h3>
+        <div class="g" style="grid-template-columns: repeat(7, 1fr); gap: 14px; margin-top: 12px">
+          <div class="card">
+            <div class="mid">≥75%</div>
+            <div class="small">of scheduled calls answered</div>
+          </div>
+          <div class="card">
+            <div class="mid">+15 pts</div>
+            <div class="small">logged medicine adherence (first 2 weeks vs last 2)</div>
+          </div>
+          <div class="card">
+            <div class="mid">0</div>
+            <div class="small">days without a medicine because it ran out</div>
+          </div>
+          <div class="card">
+            <div class="mid">≥70%</div>
+            <div class="small">of children open the dashboard weekly</div>
+          </div>
+          <div class="card">
+            <div class="mid">48 h</div>
+            <div class="small">to review every flagged mood or recall drop with the family</div>
+          </div>
+          <div class="card">
+            <div class="mid">≥60%</div>
+            <div class="small">of families still paying after 3 months</div>
+          </div>
+          <div class="card">
+            <div class="mid">80%</div>
+            <div class="small">of parents look forward to the call</div>
+          </div>
+        </div>
+      </div>
+      <div class="foot">
+        <span>HaalChaal · Team Call Home</span><span>Launch plan</span><span>9 / 12</span>
+      </div>
+    </section>
+
+    <!-- 10 BUSINESS -->
+    <section class="s">
+      <div class="kick">Business model</div>
+      <h2>The child pays. The parent never pays for a single minute.</h2>
+      <div class="g g4">
+        <div class="card stripe">
+          <h3>Call credits</h3>
+          <div class="small" style="font-size: 20px">
+            Pay per minute of talk time. Simple for families who want to try it.
+          </div>
+          <div class="mid" style="margin-top: 12px; font-size: 28px">₹[TO CONFIRM] / min</div>
+        </div>
+        <div class="card stripe t">
+          <h3>Monthly plan</h3>
+          <div class="small" style="font-size: 20px">
+            Included minutes for daily calls. Recurring revenue from a daily habit.
+          </div>
+          <div class="mid" style="margin-top: 12px; font-size: 28px">₹[TO CONFIRM] / month</div>
+        </div>
+        <div class="card stripe h">
+          <h3>Premium voice</h3>
+          <div class="small" style="font-size: 20px">
+            A cloned voice of the child, a caretaker or the family doctor, so the call sounds like
+            someone she knows.
+          </div>
+        </div>
+        <div class="card stripe r">
+          <h3>Ordering</h3>
+          <div class="small" style="font-size: 20px">
+            Medicine refills through the call add usage, within spend limits the family sets.
+          </div>
+        </div>
+      </div>
+      <div class="g g2">
+        <div class="card">
+          <h3>Usage per parent (planning assumption, not measured)</h3>
+          <div class="g g3" style="margin-top: 12px; text-align: center">
+            <div>
+              <div class="mid">1–2</div>
+              <div class="small">calls a day</div>
+            </div>
+            <div>
+              <div class="mid">5–8 min</div>
+              <div class="small">per call (the brief aims for about 6)</div>
+            </div>
+            <div>
+              <div class="mid">150–480</div>
+              <div class="small">minutes a month</div>
+            </div>
+          </div>
+        </div>
+        <div class="card stripe t">
+          <h3>Why families stay</h3>
+          <ul class="l t" style="margin-top: 8px; font-size: 21px">
+            <li>
+              Maya becomes a trusted daily presence for the parent, so families keep the plan for
+              years.
+            </li>
+            <li>
+              The value grows over time: trends, alerts and the memory archive get richer every
+              week.
+            </li>
+            <li>Later: a layered service on HollrAI, and the Dubai/GCC NRI market.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="foot">
+        <span>HaalChaal · Team Call Home</span><span>Business model</span><span>10 / 12</span>
+      </div>
+    </section>
+
+    <!-- 11 RISKS -->
+    <section class="s">
+      <div class="kick">Risks and how we handle them</div>
+      <h2>The biggest risk is treating a score as a diagnosis, so we never do.</h2>
+      <table>
+        <tr>
+          <th style="width: 25%">Risk</th>
+          <th style="width: 35%">Why it matters</th>
+          <th>How we handle it</th>
+        </tr>
+        <tr>
+          <td><b>Scores are not a diagnosis</b> <span class="tag urg">main risk</span></td>
+          <td>
+            Mood from tone is imperfect, and a parent with dementia may misreport medicines or
+            meals. That can falsely reassure the family or scare them.
+          </td>
+          <td>
+            Show trends, not verdicts. Mark answers from parents with dementia as unverified. Keep
+            alerts conservative. Always say “confirm with a doctor.” Have clinicians validate the
+            memory questions during the pilot. A falling recall trend suggests a doctor visit, never
+            “she has dementia.”
+          </td>
+        </tr>
+        <tr>
+          <td><b>Trust and sensitive information</b></td>
+          <td>Elders may read out an OTP or bank details to a voice they treat as family.</td>
+          <td>
+            Maya stops her kindly and never asks for money. OTPs, PINs, bank and Aadhaar numbers are
+            redacted and never stored.
+          </td>
+        </tr>
+        <tr>
+          <td><b>Privacy of emotional data</b></td>
+          <td>Mood and memory data is deeply personal.</td>
+          <td>
+            Designed for deletion. The family controls whether transcripts are visible. A full
+            privacy policy comes after the hackathon.
+          </td>
+        </tr>
+        <tr>
+          <td><b>Language quality</b></td>
+          <td>Strong accents, code-mixing and untested languages.</td>
+          <td>
+            Launch only in Hindi and English (including Hinglish). Repeat back unclear answers. Add
+            each language only after it is tested.
+          </td>
+        </tr>
+        <tr>
+          <td><b>Cost and latency of calls</b></td>
+          <td>Long calls cost more, and pauses feel robotic.</td>
+          <td>
+            Calls of 5–8 minutes. Two short sentences per turn. One agent per call, so there are no
+            hand-off pauses.
+          </td>
+        </tr>
+        <tr>
+          <td><b>Positioning and compliance</b></td>
+          <td>“AI replaces family” feels dystopian. Calling rules differ by country.</td>
+          <td>
+            Pitched as health and wellbeing. Maya always says she is an AI when asked. Compliance is
+            checked before calling outside India.
+          </td>
+        </tr>
+      </table>
+      <div class="foot">
+        <span>HaalChaal · Team Call Home</span><span>Risks</span><span>11 / 12</span>
+      </div>
+    </section>
+
+    <!-- 12 TEAM -->
+    <section class="s" style="background: var(--paper)">
+      <div class="kick">Team Call Home</div>
+      <h2>We are building this because one of us lives it every day.</h2>
+      <div class="g g5">
+        <div class="card">
+          <h3>Abhirath Dubey</h3>
+          <div class="small">
+            Team lead and voice AI lead. Phone calls, the call brief, the API.
+          </div>
+        </div>
+        <div class="card">
+          <h3>Ritwik Mukherjee</h3>
+          <div class="small">Product lead and idea owner. Owns the Oruk relationship.</div>
+        </div>
+        <div class="card">
+          <h3>Rishi Saraf</h3>
+          <div class="small">Dashboard design and build lead.</div>
+        </div>
+        <div class="card">
+          <h3>Shivam</h3>
+          <div class="small">Co-built the original companion concept.</div>
+        </div>
+        <div class="card">
+          <h3>Umesh</h3>
+          <div class="small">Business side, and the Dubai/GCC network.</div>
+        </div>
+      </div>
+      <div class="g g2">
+        <div class="card stripe h">
+          <h3>The origin</h3>
+          <div style="font-size: 22px; margin-top: 8px">
+            Ritwik’s grandmother has acute dementia. Every day the family asks “What did you eat?
+            Who is speaking?”, and every day it ends in frustration. People lose patience. A patient
+            voice that calls every day, remembers her stories and tells the family what changed does
+            not.
+          </div>
+        </div>
+        <div class="card stripe t">
+          <h3>Try it</h3>
+          <ul class="l t" style="margin-top: 8px; font-size: 22px">
+            <li><b>Code:</b> github.com/abhirathd/HaalChaal</li>
+            <li>
+              <b>Run:</b> <code>docker compose up</code>, then open localhost:3000 and use Rohan’s
+              demo account.
+            </li>
+            <li>
+              <b>Calls:</b> add HollrAI keys to place real calls. Without keys, the app tells you
+              calling is not set up.
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div
+        class="card"
+        style="background: var(--neel); color: #fff; border: none; text-align: center"
+      >
+        <div class="quote" style="color: #fff; font-size: 36px">
+          No app. No screen. Just a phone call she already trusts.
+        </div>
+      </div>
+      <div class="foot">
+        <span>HaalChaal · Team Call Home</span><span>Team</span><span>12 / 12</span>
+      </div>
+    </section>
+  </body>
+</html>

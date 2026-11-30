@@ -25,7 +25,10 @@ export function connectPostgres(databaseUrl: string): Db {
   if (!URL.canParse(databaseUrl)) {
     throw new Error("DATABASE_URL is not a valid connection string");
   }
-  const isLocal = LOCAL_HOSTS.includes(new URL(databaseUrl).hostname);
+  const url = new URL(databaseUrl);
+  // `?sslmode=disable` is for a Postgres container next to the API, as in docker-compose.yml.
+  const isLocal =
+    LOCAL_HOSTS.includes(url.hostname) || url.searchParams.get("sslmode") === "disable";
 
   const sql = postgres(databaseUrl, {
     ssl: isLocal ? false : "require",
