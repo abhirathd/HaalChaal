@@ -24,7 +24,7 @@ export function MedicineRow({ medicine, position, errors, onChange, onRemove }: 
     });
 
   return (
-    <li className="space-y-4 rounded-[14px] border border-line bg-paper p-4">
+    <li className="space-y-4 rounded-card border border-line bg-paper p-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField
           id={`${id}-name`}

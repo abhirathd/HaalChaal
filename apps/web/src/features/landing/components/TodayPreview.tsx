@@ -31,7 +31,7 @@ export function TodayPreview() {
   const zone = PREVIEW_ZONES[zoneIndex] ?? PREVIEW_ZONES[0];
   const lit = (id: PreviewZoneId) =>
     cn(
-      "rounded-[14px] transition-shadow duration-500",
+      "rounded-card transition-shadow duration-500",
       !isStill && zone.id === id
         ? "shadow-[0_0_0_2px_var(--neel)]"
         : "shadow-[0_0_0_2px_transparent]",
@@ -54,17 +54,17 @@ export function TodayPreview() {
           {zone.caption}
         </p>
         {isStill ? null : (
-          <p className="text-sm text-ink-soft">Move your pointer over the screen to look closer.</p>
+          <p className="text-ink-soft">Move your pointer over the screen to look closer.</p>
         )}
       </div>
       <div className="md:col-span-8">
         <div
           ref={frameRef}
           onMouseLeave={() => setIsPointerInside(false)}
-          className="relative rounded-[20px] border border-line bg-wall p-4 md:p-6"
+          className="relative rounded-panel border border-line bg-wall p-4 md:p-6"
         >
           <Spotlight size={260} />
-          <p className="mb-4 text-sm text-ink-soft">Today, for {landingData.addressAs}</p>
+          <p className="mb-4 text-ink-soft">Today, for {landingData.addressAs}</p>
           <div className="flex flex-col gap-5">
             <div className={cn("w-fit", lit("status"))} {...point("status")}>
               <p className="rounded-full bg-tulsi-soft px-4 py-2 text-tulsi">
@@ -79,7 +79,7 @@ export function TodayPreview() {
             <div className="grid gap-5 md:grid-cols-2">
               <section
                 aria-label="Her day"
-                className={cn("rounded-[20px] border border-line bg-paper p-5", lit("her-day"))}
+                className={cn("rounded-panel border border-line bg-paper p-5", lit("her-day"))}
                 {...point("her-day")}
               >
                 <h3 className="mb-3 text-xl font-bold">Her day</h3>
@@ -91,18 +91,18 @@ export function TodayPreview() {
               </section>
               <section
                 aria-label="Needs a look"
-                className={cn("rounded-[20px] border border-line bg-paper p-5", lit("alerts"))}
+                className={cn("rounded-panel border border-line bg-paper p-5", lit("alerts"))}
                 {...point("alerts")}
               >
                 <h3 className="mb-3 text-xl font-bold">Needs a look</h3>
                 <ul className="flex flex-col gap-4">
                   {landingData.previewAlerts.map((alert) => (
                     <li key={alert.id} className="flex flex-col gap-1">
-                      <p className="w-fit rounded-[10px] bg-haldi-soft px-2 py-0.5 text-sm font-semibold text-haldi-ink">
+                      <p className="w-fit rounded-control bg-haldi-soft px-2 py-0.5 text-sm font-semibold text-haldi-ink">
                         Have a look
                       </p>
                       <p className="font-semibold">{alert.title}</p>
-                      <p className="text-sm text-ink-soft">{alert.suggestedAction}</p>
+                      <p className="text-ink-soft">{alert.suggestedAction}</p>
                     </li>
                   ))}
                 </ul>

@@ -52,7 +52,7 @@ export function MedicinesSection({ parentId }: { parentId: string }) {
             description="Add each medicine with its dose and times, and Maya will start asking."
           />
         ) : (
-          <ul className="max-w-3xl divide-y divide-line rounded-[14px] border border-line bg-paper">
+          <ul className="max-w-3xl divide-y divide-line rounded-card border border-line bg-paper">
             {query.data.map((medicine) => (
               <MedicineRow
                 key={medicine.id}

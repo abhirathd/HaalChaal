@@ -35,7 +35,7 @@ export function ApproveWithoutHoldingDialog({
         <Button
           type="button"
           variant="link"
-          className="min-h-11 rounded-[10px]"
+          className="min-h-11 rounded-control"
           disabled={disabled}
         >
           Approve without holding
@@ -50,12 +50,12 @@ export function ApproveWithoutHoldingDialog({
         </DialogHeader>
         <DialogFooter>
           <DialogClose asChild>
-            <Button variant="outline" className="min-h-11 rounded-[10px]">
+            <Button variant="outline" className="min-h-11 rounded-control">
               Not yet
             </Button>
           </DialogClose>
           <Button
-            className="min-h-11 rounded-[10px]"
+            className="min-h-11 rounded-control"
             onClick={() => {
               playClick();
               setIsOpen(false);

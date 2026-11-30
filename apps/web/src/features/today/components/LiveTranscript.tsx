@@ -64,7 +64,7 @@ export function LiveTranscript({ transcript, aiName, addressAs, isEnded }: LiveT
               >
                 {speakerName(turn.speaker)}
               </p>
-              <p className="font-display leading-relaxed">{turn.text}</p>
+              <p className="leading-relaxed">{turn.text}</p>
             </li>
           ))}
         </ol>

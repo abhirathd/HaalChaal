@@ -68,6 +68,7 @@ export function OrdersPage() {
           {() =>
             pending ? (
               <PendingOrderCard
+                key={pending.id}
                 order={pending}
                 isDeciding={decide.isPending}
                 onApprove={() => decideOrder(pending.id, "approve")}

@@ -150,8 +150,11 @@ export function validateStep(state: WizardState, step: number): StepErrors {
     }
   }
 
-  if (step === STEP_CALLS && state.callTimes.length === 0) {
-    errors.callTimes = "Add at least one time for Maya to call.";
+  if (
+    step === STEP_CALLS &&
+    (state.callTimes.length === 0 || state.callTimes.some((time) => time.trim() === ""))
+  ) {
+    errors.callTimes = "Fill in every call time, or remove the empty one.";
   }
 
   if (step === STEP_MEDICINES) {

@@ -11,7 +11,7 @@ export function StoryTags({ title, items }: StoryTagsProps) {
       <h2 className="mr-1 text-sm font-semibold text-ink-soft">{title}</h2>
       <ul className="flex flex-wrap gap-2">
         {items.map((item) => (
-          <li key={item} className="rounded-[10px] border border-line bg-wall px-3 py-1 text-sm">
+          <li key={item} className="rounded-control border border-line bg-wall px-3 py-1 text-sm">
             {item}
           </li>
         ))}

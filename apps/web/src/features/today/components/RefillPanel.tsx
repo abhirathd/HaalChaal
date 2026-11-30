@@ -43,8 +43,8 @@ function RefillDetails({ order }: { order: Order }) {
             aria-current={index === current ? "step" : undefined}
             className={
               index === current
-                ? "rounded-[10px] bg-haldi-soft px-2 py-0.5 text-xs font-medium text-haldi-ink"
-                : "rounded-[10px] px-2 py-0.5 text-xs text-ink-soft ring-1 ring-line"
+                ? "rounded-control bg-haldi-soft px-2 py-0.5 text-xs font-medium text-haldi-ink"
+                : "rounded-control px-2 py-0.5 text-xs text-ink-soft ring-1 ring-line"
             }
           >
             {stage}
@@ -59,7 +59,7 @@ function RefillDetails({ order }: { order: Order }) {
       {isPending && (
         <div className="flex flex-wrap gap-2">
           <Button
-            className="min-h-11 rounded-[10px]"
+            className="min-h-11 rounded-control"
             disabled={decide.isPending}
             onClick={() => send("approve")}
           >
@@ -67,7 +67,7 @@ function RefillDetails({ order }: { order: Order }) {
           </Button>
           <Button
             variant="outline"
-            className="min-h-11 rounded-[10px]"
+            className="min-h-11 rounded-control"
             disabled={decide.isPending}
             onClick={() => send("cancel")}
           >
@@ -145,7 +145,7 @@ export function RefillPanel({ orders, isError, error, onRetry }: RefillPanelProp
               <Progress
                 value={Math.min(100, (spend.spentPaise / Math.max(1, spend.limitPaise)) * 100)}
                 aria-label="Spent this week against the limit"
-                className="h-2 rounded-[10px]"
+                className="h-2 rounded-control"
               />
               <p className="text-sm text-ink-soft">
                 {formatWholeRupees(Math.max(0, spend.limitPaise - spend.spentPaise))} left.

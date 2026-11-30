@@ -1,4 +1,5 @@
 import type { TrendPoint } from "@haalchaal/contracts";
+import { metricValue } from "./day-status";
 
 export type WindowDays = 7 | 30 | 90;
 
@@ -37,11 +38,11 @@ function averageOf(values: (number | null)[]): number | null {
 
 /** Average share of medicines taken, over days with a call; null when none. */
 export const averageAdherence = (points: TrendPoint[]) =>
-  averageOf(points.map((point) => point.adherencePercent));
+  averageOf(points.map((point) => metricValue(point, "adherence")));
 
 /** Average memory recall, over days with a call; null when none. */
 export const averageRecall = (points: TrendPoint[]) =>
-  averageOf(points.map((point) => point.recallPercent));
+  averageOf(points.map((point) => metricValue(point, "recall")));
 
 /** Share of days in the window where the call was answered; null when the window is empty. */
 export function callsAnsweredPercent(points: TrendPoint[]): number | null {

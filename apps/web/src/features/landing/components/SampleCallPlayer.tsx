@@ -31,7 +31,7 @@ export function SampleCallPlayer() {
             key={index}
             ref={index === turns.length - 1 ? endRef : undefined}
             className={cn(
-              "max-w-[90%] rounded-[14px] px-4 py-3",
+              "max-w-[90%] rounded-card px-4 py-3",
               turn.speaker === "assistant"
                 ? "self-start bg-neel-soft"
                 : "self-end border border-line bg-wall",
@@ -51,7 +51,7 @@ export function SampleCallPlayer() {
         <p className="text-sm text-ink-soft">
           {isFinished ? "End of call." : `Turn ${revealedCount} of ${transcript.length}`}
         </p>
-        <Button variant="outline" className="min-h-11 rounded-[10px]" onClick={replay}>
+        <Button variant="outline" className="min-h-11 rounded-control" onClick={replay}>
           Replay
         </Button>
       </div>

@@ -16,7 +16,7 @@ export function TranscriptTurnItem({ turn, speakerName }: TranscriptTurnItemProp
     <li className={cn("flex", isParent ? "justify-end" : "justify-start")}>
       <div
         className={cn(
-          "max-w-[92%] space-y-2 rounded-[14px] border px-4 py-3 md:max-w-[60ch]",
+          "max-w-[92%] space-y-2 rounded-card border px-4 py-3 md:max-w-[60ch]",
           isParent ? "border-neel bg-paper" : "border-line bg-wall",
         )}
       >

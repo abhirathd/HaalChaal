@@ -41,7 +41,7 @@ export function OptionRadioGroup<Value extends string>({
         {options.map((option) => (
           <div
             key={option.value}
-            className="flex min-h-11 items-start gap-3 rounded-[14px] border border-line bg-paper p-3"
+            className="flex min-h-11 items-start gap-3 rounded-card border border-line bg-paper p-3"
           >
             <RadioGroupItem
               id={`${idPrefix}-${option.value}`}

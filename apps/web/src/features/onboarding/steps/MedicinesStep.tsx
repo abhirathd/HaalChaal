@@ -11,7 +11,7 @@ export function MedicinesStep({ state, dispatch, errors }: StepProps) {
         Add what they take each day. You can add medicines later in Settings.
       </StepHeading>
       {state.medicines.length === 0 ? (
-        <p className="mb-4 rounded-[14px] border border-dashed border-line p-4 text-ink-soft">
+        <p className="mb-4 rounded-card border border-dashed border-line p-4 text-ink-soft">
           No medicines added. Choose Continue to skip this step.
         </p>
       ) : (

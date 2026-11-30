@@ -38,7 +38,7 @@ export function NeedsALook({ alerts, isError, error, onRetry }: NeedsALookProps)
         <Button
           size="sm"
           variant="outline"
-          className="min-h-11 rounded-[10px]"
+          className="min-h-11 rounded-control"
           onClick={() => resolve(alert)}
         >
           Mark resolved

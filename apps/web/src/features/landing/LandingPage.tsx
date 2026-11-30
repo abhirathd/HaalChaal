@@ -20,7 +20,7 @@ export function LandingPage() {
     <div className="min-h-screen bg-wall text-ink">
       <a
         href="#main"
-        className="sr-only z-50 rounded-[10px] bg-paper px-4 py-3 text-neel focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+        className="sr-only z-50 rounded-control bg-paper px-4 py-3 text-neel focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
       >
         Skip to main content
       </a>

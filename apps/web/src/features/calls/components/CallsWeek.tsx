@@ -30,7 +30,7 @@ export function CallsWeek({ calls }: { calls: CallSummary[] }) {
         {days.map((day) => {
           const { icon: Icon, tone } = OUTCOME[day.outcome];
           return (
-            <li key={day.date} className="rounded-[14px] border border-line bg-paper p-3">
+            <li key={day.date} className="rounded-card border border-line bg-paper p-3">
               <p className="text-sm text-ink-soft">{day.label}</p>
               <p className={cn("mt-1 flex items-center gap-1.5 font-medium", tone)}>
                 {Icon && <Icon aria-hidden className="size-4 shrink-0" />}

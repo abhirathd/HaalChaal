@@ -77,8 +77,10 @@ function doseEntries(medicines: MedicineDose[]): Sortable[] {
   });
 }
 
-function callEntry(lastCall: CallSummary | undefined, aiName: string): Sortable[] {
+function callEntry(lastCall: CallSummary | undefined, aiName: string, date: string): Sortable[] {
   if (!lastCall || lastCall.status !== "completed") return [];
+  // The last call may be from an earlier day; only today's belongs in today's timeline.
+  if (indiaDate.format(new Date(lastCall.startedAt)) !== date) return [];
   return [
     {
       id: `call-${lastCall.id}`,
@@ -150,7 +152,7 @@ export function buildHerDay(
 
   return [
     ...doseEntries(snapshot.medicines),
-    ...callEntry(lastCall, aiName),
+    ...callEntry(lastCall, aiName, snapshot.date),
     ...mealEntries(snapshot.meals),
     ...symptoms,
     ...nextCall,

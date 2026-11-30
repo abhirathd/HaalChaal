@@ -15,7 +15,7 @@ const BackToCalls = () => (
   <Link
     to=".."
     relative="path"
-    className="inline-flex min-h-11 items-center gap-2 rounded-[10px] text-neel underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+    className="inline-flex min-h-11 items-center gap-2 rounded-control text-neel underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
   >
     <ArrowLeft aria-hidden className="size-4" />
     All calls

@@ -61,9 +61,9 @@ export function TodayPage() {
           </>
         ) : (
           <div role="status" aria-busy="true" aria-label="Loading today" className="space-y-3">
-            <Skeleton className="h-10 w-full max-w-[28ch] rounded-[10px]" />
-            <Skeleton className="h-10 w-2/3 rounded-[10px]" />
-            <Skeleton className="h-5 w-1/2 rounded-[10px]" />
+            <Skeleton className="h-10 w-full max-w-[28ch] rounded-control" />
+            <Skeleton className="h-10 w-2/3 rounded-control" />
+            <Skeleton className="h-5 w-1/2 rounded-control" />
           </div>
         )}
       </header>
@@ -107,6 +107,8 @@ export function TodayPage() {
       <div className="order-6 flex min-w-0 flex-col gap-6 md:order-none md:col-span-4">
         <FamilyNote
           message={snapshot?.familyMessage ?? null}
+          isLoading={!snapshot && !today.isError}
+          error={today.isError ? { cause: today.error, onRetry: retryToday } : null}
           aiName={data.aiName}
           addressAs={data.addressAs}
           saidOn={data.saidOn}

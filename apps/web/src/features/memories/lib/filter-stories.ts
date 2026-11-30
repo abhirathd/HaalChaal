@@ -1,6 +1,9 @@
 import type { Story } from "@haalchaal/contracts";
 
-export const ALL_TOPICS = "all";
+/** Either every story or exactly one topic; a topic named "all" is still just a topic. */
+export type TopicFilter = { kind: "all" } | { kind: "topic"; name: string };
+
+export const ALL_TOPICS: TopicFilter = { kind: "all" };
 
 /** The distinct topics in the archive, alphabetical, for the topic filter. */
 export const topicsOf = (stories: Story[]): string[] =>
@@ -15,7 +18,7 @@ const matchesQuery = (story: Story, query: string): boolean => {
 };
 
 /** Stories whose topic, text, people or places contain the search, optionally in one topic. */
-export const filterStories = (stories: Story[], query: string, topic: string): Story[] =>
+export const filterStories = (stories: Story[], query: string, topic: TopicFilter): Story[] =>
   stories.filter(
-    (story) => (topic === ALL_TOPICS || story.topic === topic) && matchesQuery(story, query),
+    (story) => (topic.kind === "all" || story.topic === topic.name) && matchesQuery(story, query),
   );

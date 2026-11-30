@@ -39,7 +39,7 @@ export function OptionCheckboxGroup<Value extends string>({
           return (
             <div
               key={option.value}
-              className="flex min-h-11 items-center gap-2 rounded-[14px] border border-line bg-paper px-3"
+              className="flex min-h-11 items-center gap-2 rounded-card border border-line bg-paper px-3"
             >
               <Checkbox
                 id={id}
@@ -64,12 +64,12 @@ export function OptionCheckboxGroup<Value extends string>({
         })}
       </div>
       {hint && (
-        <p id={`${idPrefix}-hint`} className="text-sm text-ink-soft">
+        <p id={`${idPrefix}-hint`} className="text-base text-ink-soft">
           {hint}
         </p>
       )}
       {error && (
-        <p id={`${idPrefix}-error`} className="text-sm font-medium text-sindoor">
+        <p id={`${idPrefix}-error`} className="text-base font-medium text-sindoor">
           {error}
         </p>
       )}

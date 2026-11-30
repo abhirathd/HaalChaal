@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+} from "react";
 
 /**
  * Press and hold (pointer, Enter or Space) for `holdMs` to confirm. `progress` runs from 0 to 1
@@ -43,7 +50,9 @@ export function useHoldToConfirm(holdMs: number, onConfirm: () => void) {
   const isHoldKey = (event: KeyboardEvent) => event.key === "Enter" || event.key === " ";
 
   const handlers = {
-    onPointerDown: start,
+    onPointerDown: (event: PointerEvent) => {
+      if (event.button === 0) start();
+    },
     onPointerUp: stop,
     onPointerLeave: stop,
     onPointerCancel: stop,

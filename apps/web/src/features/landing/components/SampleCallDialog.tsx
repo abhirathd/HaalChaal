@@ -17,7 +17,7 @@ interface SampleCallDialogProps {
 export function SampleCallDialog({ isOpen, onOpenChange }: SampleCallDialogProps) {
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] gap-5 overflow-y-auto rounded-[20px] bg-paper sm:max-w-xl">
+      <DialogContent className="max-h-[90vh] gap-5 overflow-y-auto rounded-panel bg-paper sm:max-w-xl">
         <DialogHeader>
           <DialogTitle className="font-display text-xl leading-snug font-bold">
             A sample call

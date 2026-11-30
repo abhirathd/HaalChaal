@@ -35,6 +35,9 @@ export const withContact = (
 export const withoutContact = (contacts: EmergencyContact[], phone: string): EmergencyContact[] =>
   contacts.filter((contact) => contact.phone !== phone);
 
+/** Phone numbers match regardless of spaces, dashes or brackets typed into them. */
+const comparablePhone = (phone: string) => phone.replace(/[\s\-().]/g, "");
+
 export function validateContact(draft: ContactDraft, contacts: EmergencyContact[]): ContactErrors {
   const errors: ContactErrors = {};
   const name = requiredError(draft.name, "a name");
@@ -43,7 +46,9 @@ export function validateContact(draft: ContactDraft, contacts: EmergencyContact[
   if (name) errors.name = name;
   if (relation) errors.relation = relation;
   if (phone) errors.phone = phone;
-  else if (contacts.some((contact) => contact.phone === draft.phone.trim())) {
+  else if (
+    contacts.some((contact) => comparablePhone(contact.phone) === comparablePhone(draft.phone))
+  ) {
     errors.phone = "This number is already on the list.";
   }
   return errors;

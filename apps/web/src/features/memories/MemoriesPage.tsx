@@ -82,9 +82,9 @@ export function MemoriesPage() {
         </Panel>
         <div className="min-w-0 md:col-span-12">
           {matches.length === 0 ? (
-            <div className="flex flex-wrap items-center gap-3 rounded-[14px] border border-dashed border-line p-6">
+            <div className="flex flex-wrap items-center gap-3 rounded-card border border-dashed border-line p-6">
               <p>No story matches that search.</p>
-              <Button variant="outline" className="min-h-11 rounded-[10px]" onClick={clearFilters}>
+              <Button variant="outline" className="min-h-11 rounded-control" onClick={clearFilters}>
                 Clear filters
               </Button>
             </div>

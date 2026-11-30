@@ -23,7 +23,7 @@ export function CallFlow() {
         {isStill ? (
           <ol className="flex flex-col gap-4">
             {CALL_STEPS.map((step, index) => (
-              <li key={step.id} className="rounded-[14px] border border-line bg-paper p-5">
+              <li key={step.id} className="rounded-card border border-line bg-paper p-5">
                 <CallStepCard step={step} position={index + 1} total={CALL_STEPS.length} />
               </li>
             ))}
@@ -42,7 +42,7 @@ export function CallFlow() {
             {CALL_STEPS.map((step, index) => (
               <ScrollStackItem
                 key={step.id}
-                itemClassName="!h-auto min-h-80 !rounded-[20px] border border-line !p-8"
+                itemClassName="!h-auto min-h-80 !rounded-panel border border-line !p-8"
                 style={CARD_SURFACE}
               >
                 <CallStepCard step={step} position={index + 1} total={CALL_STEPS.length} />

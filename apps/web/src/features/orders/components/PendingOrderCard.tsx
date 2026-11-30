@@ -46,7 +46,7 @@ export function PendingOrderCard({
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Badge variant="attention" className="rounded-[10px]">
+        <Badge variant="attention" className="rounded-control">
           <Hourglass aria-hidden />
           Waiting for you
         </Badge>
@@ -74,7 +74,7 @@ export function PendingOrderCard({
           type="button"
           variant="outline"
           size="lg"
-          className="min-h-11 rounded-[10px]"
+          className="min-h-11 rounded-control"
           disabled={isDeciding}
           onClick={onTurnDown}
         >

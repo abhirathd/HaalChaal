@@ -11,7 +11,7 @@ export function TwoPlaces() {
       intro="Her morning call is his evening."
     >
       <div className="md:col-span-7">
-        <div className="rounded-[20px] border border-line bg-paper p-2 md:p-3">
+        <div className="rounded-panel border border-line bg-paper p-2 md:p-3">
           <AirportMatrixClock
             cities={["thane", "san-francisco"]}
             format="12h"
@@ -19,7 +19,7 @@ export function TwoPlaces() {
             updateInterval={30_000}
           />
         </div>
-        <p className="mt-3 text-sm text-ink-soft">
+        <p className="mt-3 text-ink-soft">
           The board shows the time right now in Mumbai, which keeps Thane time, and in Los Angeles,
           which keeps San Francisco time. Move over a row to flip it.
         </p>

@@ -17,7 +17,7 @@ export function AuthCard({ title, description, children }: AuthCardProps) {
         <p className="font-display text-3xl font-bold text-neel">HaalChaal</p>
         <SpotlightCard
           spotlightColor={SPOTLIGHT_COLOR}
-          className="rounded-[20px] border-line bg-paper p-5 hover:border-line md:p-6"
+          className="rounded-panel border-line bg-paper p-5 hover:border-line md:p-6"
         >
           <div className="space-y-6">
             <header className="space-y-2">

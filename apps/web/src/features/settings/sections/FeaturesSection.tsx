@@ -24,7 +24,7 @@ export function FeaturesSection({ parent }: { parent: Parent }) {
       title="Features"
       description="Switch parts of Maya's calls on or off. Changes apply from the next call."
     >
-      <ul className="max-w-xl divide-y divide-line rounded-[14px] border border-line bg-paper">
+      <ul className="max-w-xl divide-y divide-line rounded-card border border-line bg-paper">
         {FEATURE_ROWS.map((row) => {
           const checked = flipped?.key === row.key ? flipped.value : featureValue(parent, row.key);
           return (

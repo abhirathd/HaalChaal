@@ -31,7 +31,8 @@ export function metricValue(point: TrendPoint, metric: TrendMetric): number | nu
 /** One day's dot for a metric. A missed call is "none" whatever the other fields say. */
 export function toDotDay(point: TrendPoint, metric: TrendMetric): DotDay {
   const value = metricValue(point, metric);
-  if (value === null) return { date: point.date, status: "none", note: "No call that day" };
+  if (!point.callAnswered) return { date: point.date, status: "none", note: "No call that day" };
+  if (value === null) return { date: point.date, status: "none", note: "Not recorded that day" };
   if (metric === "mood") {
     return { date: point.date, status: moodStatus(value), note: `Mood ${value} of 5` };
   }

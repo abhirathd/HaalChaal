@@ -18,7 +18,7 @@ export function HalftoneBand() {
   return (
     <div
       aria-hidden="true"
-      className="h-48 overflow-hidden rounded-[20px] border border-line bg-paper md:h-64"
+      className="h-48 overflow-hidden rounded-panel border border-line bg-paper md:h-64"
       style={isStill ? { backgroundImage: `url("${source}")`, backgroundSize: "cover" } : undefined}
     >
       {isStill || !ink || !neel || !paper ? null : (

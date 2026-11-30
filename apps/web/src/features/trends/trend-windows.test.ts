@@ -68,3 +68,14 @@ describe("previousWindowLabel", () => {
     expect(previousWindowLabel(90)).toBeUndefined();
   });
 });
+
+describe("averages ignore missed calls", () => {
+  it("leaves out points where the call was not answered", () => {
+    const points = [
+      point(0, { recallPercent: 80, adherencePercent: 100 }),
+      point(1, { callAnswered: false, recallPercent: 0, adherencePercent: 0 }),
+    ];
+    expect(averageRecall(points)).toBe(80);
+    expect(averageAdherence(points)).toBe(100);
+  });
+});

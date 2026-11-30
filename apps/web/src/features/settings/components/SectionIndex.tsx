@@ -60,7 +60,7 @@ export function SectionIndex() {
                   scrollToSection(section.id);
                 }}
                 className={cn(
-                  "flex min-h-11 items-center rounded-[10px] border-l-2 px-3 hover:bg-paper hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                  "flex min-h-11 items-center rounded-control border-l-2 px-3 hover:bg-paper hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                   isCurrent
                     ? "border-neel bg-paper font-medium text-ink"
                     : "border-transparent text-ink-soft",

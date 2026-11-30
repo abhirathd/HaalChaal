@@ -37,13 +37,28 @@ describe("filterStories", () => {
   });
 
   it("combines the topic filter with the search", () => {
-    expect(filterStories(stories, "satara", "School days")).toEqual([]);
-    expect(filterStories(stories, "", "School days").map((s) => s.id)).toEqual(["s2"]);
+    expect(filterStories(stories, "satara", { kind: "topic", name: "School days" })).toEqual([]);
+    expect(
+      filterStories(stories, "", { kind: "topic", name: "School days" }).map((s) => s.id),
+    ).toEqual(["s2"]);
   });
 });
 
 describe("topicsOf", () => {
   it("lists each topic once, alphabetically", () => {
     expect(topicsOf([...stories, story({ id: "s3" })])).toEqual(["Her wedding", "School days"]);
+  });
+});
+
+describe("filterStories with an exact topic", () => {
+  it("keeps a topic named all separate from the all-topics choice", () => {
+    const withAll = [story({ id: "s4", topic: "all" }), story({ id: "s5", topic: "" })];
+    expect(filterStories(withAll, "", { kind: "topic", name: "all" }).map((s) => s.id)).toEqual([
+      "s4",
+    ]);
+    expect(filterStories(withAll, "", { kind: "topic", name: "" }).map((s) => s.id)).toEqual([
+      "s5",
+    ]);
+    expect(filterStories(withAll, "", ALL_TOPICS)).toHaveLength(2);
   });
 });

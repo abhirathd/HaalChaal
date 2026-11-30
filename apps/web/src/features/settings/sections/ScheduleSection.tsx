@@ -11,6 +11,7 @@ import { useUpdateParent } from "../components/useUpdateParent";
 import { isFormEqual } from "../logic/form";
 import {
   buildCallTasks,
+  toLocalDate,
   scheduleToBody,
   scheduleToForm,
   validateSchedule,
@@ -25,17 +26,19 @@ export function ScheduleSection({ parent }: { parent: Parent }) {
   const [form, setForm] = useState<ScheduleForm>(() => scheduleToForm(parent));
   const [showErrors, setShowErrors] = useState(false);
   const errors = showErrors ? validateSchedule(form) : {};
+  // One date for both the tasks and the planner, so the preview opens on the week it was built for.
+  const [today] = useState(() => new Date());
   const minutes = Number(form.maxCallMinutes);
   const tasks = useMemo(
     () =>
       buildCallTasks(
         form.callTimes,
-        new Date(),
+        today,
         PREVIEW_DAYS,
         Number.isFinite(minutes) && minutes > 0 ? minutes : 10,
         `Call with ${parent.addressAs}`,
       ),
-    [form.callTimes, minutes, parent.addressAs],
+    [today, form.callTimes, minutes, parent.addressAs],
   );
   const change = (patch: Partial<ScheduleForm>) => setForm((current) => ({ ...current, ...patch }));
 
@@ -92,8 +95,8 @@ export function ScheduleSection({ parent }: { parent: Parent }) {
         <p className="max-w-prose text-ink-soft">
           A preview of the calls with the times above. Change the times in the list, then save.
         </p>
-        <div inert className="overflow-x-auto rounded-[14px] border border-line bg-paper">
-          <SchedulePlanner tasks={tasks} initialView="week" />
+        <div inert className="overflow-x-auto rounded-card border border-line bg-paper">
+          <SchedulePlanner tasks={tasks} initialView="week" initialDate={toLocalDate(today)} />
         </div>
       </div>
     </SettingsSection>

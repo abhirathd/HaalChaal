@@ -44,7 +44,7 @@ export function SettingsPage() {
       />
       <PageGrid>
         <SectionIndex />
-        <div className="space-y-8 md:col-span-9 md:space-y-10">
+        <div key={parent.id} className="space-y-8 md:col-span-9 md:space-y-10">
           <ProfileSection parent={parent} />
           <UrgentAlertsSection parent={parent} />
           <MedicinesSection parentId={parentId} />

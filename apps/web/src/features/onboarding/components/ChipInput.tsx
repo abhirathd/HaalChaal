@@ -25,7 +25,7 @@ export function ChipInput({ id, label, hint, values, onChange }: ChipInputProps)
   };
 
   const addOnEnter = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key !== "Enter") return;
+    if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
     event.preventDefault();
     add();
   };

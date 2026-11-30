@@ -31,7 +31,9 @@ interface TodaysMemoryProps {
 export function TodaysMemory({ stories, today, isError, error, onRetry }: TodaysMemoryProps) {
   const parentId = useParentId();
   const image = usePatternImage();
-  const newest = [...(stories ?? [])].sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+  const newest = [...(stories ?? [])].sort(
+    (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt),
+  )[0];
   const isToday = newest !== undefined && newest.createdAt.slice(0, 10) === today;
 
   return (

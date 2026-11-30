@@ -18,6 +18,7 @@ export function WaveformPlayer({ callId, recordingUrl }: WaveformPlayerProps) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentSeconds, setCurrentSeconds] = useState(0);
   const [totalSeconds, setTotalSeconds] = useState(0);
+  const [hasPlaybackError, setHasPlaybackError] = useState(false);
   const bars = useMemo(() => waveformBars(callId, BAR_COUNT), [callId]);
   const progress = totalSeconds > 0 ? currentSeconds / totalSeconds : 0;
   const filledBars = Math.round(progress * BAR_COUNT);
@@ -25,14 +26,18 @@ export function WaveformPlayer({ callId, recordingUrl }: WaveformPlayerProps) {
   const togglePlayback = () => {
     const audio = audioRef.current;
     if (!audio) return;
-    if (audio.paused) void audio.play();
-    else audio.pause();
+    if (!audio.paused) {
+      audio.pause();
+      return;
+    }
+    setHasPlaybackError(false);
+    audio.play().catch(() => setHasPlaybackError(true));
   };
 
   return (
     <section
       aria-label="Recording"
-      className="flex flex-wrap items-center gap-4 rounded-[20px] border border-line bg-paper p-5 md:p-6"
+      className="flex flex-wrap items-center gap-4 rounded-panel border border-line bg-paper p-5 md:p-6"
     >
       <Button
         onClick={togglePlayback}
@@ -80,6 +85,11 @@ export function WaveformPlayer({ callId, recordingUrl }: WaveformPlayerProps) {
           ? `${formatOffset(Math.floor(currentSeconds))} of ${formatOffset(Math.floor(totalSeconds))}`
           : "No recording for this call"}
       </p>
+      {hasPlaybackError && (
+        <p role="alert" className="w-full text-sindoor">
+          The recording could not be played. Check your connection and try again.
+        </p>
+      )}
       {recordingUrl && (
         <audio
           ref={audioRef}
@@ -88,6 +98,7 @@ export function WaveformPlayer({ callId, recordingUrl }: WaveformPlayerProps) {
           onPlay={() => setIsPlaying(true)}
           onPause={() => setIsPlaying(false)}
           onEnded={() => setIsPlaying(false)}
+          onError={() => setHasPlaybackError(true)}
           onTimeUpdate={(event) => setCurrentSeconds(event.currentTarget.currentTime)}
           onLoadedMetadata={(event) => setTotalSeconds(event.currentTarget.duration)}
         />

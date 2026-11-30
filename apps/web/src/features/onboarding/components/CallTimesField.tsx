@@ -16,7 +16,7 @@ export function CallTimesField({ times, error, onChange }: CallTimesFieldProps) 
 
   return (
     <fieldset className="space-y-3" aria-describedby={error ? "call-times-error" : undefined}>
-      <legend className="mb-1 text-sm font-medium">When should Maya call?</legend>
+      <legend className="mb-1 text-base font-medium">When should Maya call?</legend>
       <ul className="space-y-2">
         {times.map((time, index) => (
           <li key={index} className="flex items-center gap-2">
@@ -54,7 +54,7 @@ export function CallTimesField({ times, error, onChange }: CallTimesFieldProps) 
         Add another time
       </Button>
       {error && (
-        <p id="call-times-error" role="alert" className="text-sm text-sindoor">
+        <p id="call-times-error" role="alert" className="text-base text-sindoor">
           {error}
         </p>
       )}

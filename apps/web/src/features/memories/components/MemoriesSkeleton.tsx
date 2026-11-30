@@ -14,7 +14,7 @@ export function MemoriesSkeleton() {
         </Panel>
         <div aria-hidden className="grid gap-6 sm:grid-cols-2 md:col-span-12 lg:grid-cols-3">
           {Array.from({ length: 6 }, (_unused, index) => (
-            <Skeleton key={index} className="h-40 w-full rounded-[14px]" />
+            <Skeleton key={index} className="h-40 w-full rounded-card" />
           ))}
         </div>
       </PageGrid>

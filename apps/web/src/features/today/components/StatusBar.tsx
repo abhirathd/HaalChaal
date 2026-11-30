@@ -25,7 +25,7 @@ export function StatusBar(props: StatusBarProps) {
   return (
     <div className="flex flex-col items-center gap-3 md:grid md:grid-cols-[1fr_auto_1fr] md:gap-6">
       <div className="order-2 text-ink-soft md:order-none md:justify-self-start">
-        {date ? formatDate(date) : <Skeleton className="h-5 w-40 rounded-[10px]" />}
+        {date ? formatDate(date) : <Skeleton className="h-5 w-40 rounded-control" />}
       </div>
       <div className="order-1 max-w-full md:order-none">
         {call ? (
@@ -44,7 +44,7 @@ export function StatusBar(props: StatusBarProps) {
         ref={callButtonRef}
         onClick={props.onCallNow}
         disabled={isButtonDisabled}
-        className="order-3 hidden min-h-11 rounded-[10px] md:order-none md:inline-flex md:justify-self-end"
+        className="order-3 hidden min-h-11 rounded-control md:order-none md:inline-flex md:justify-self-end"
         {...tourTarget(TOUR_TARGETS.callNow)}
       >
         {buttonLabel}

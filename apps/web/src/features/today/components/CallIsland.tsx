@@ -57,9 +57,17 @@ export function CallIsland({
 }: CallIslandProps) {
   const state = islandState(call, liveCall);
   const next = call.nextCallAt ? `Next call ${formatTime(call.nextCallAt)}` : "No call scheduled";
+  // Read out only when the state changes, never the call timer ticking each second.
+  const announcement = {
+    idle: next,
+    missed: `She did not pick up. ${next}`,
+    calling: `Calling ${addressAs}`,
+    live: `On the call with ${addressAs}`,
+    done: "Today's call has ended",
+  }[state];
 
   return (
-    <DynamicIslandStatus stateKey={state}>
+    <DynamicIslandStatus stateKey={state} announcement={announcement}>
       {state === "idle" && <span className="text-sm font-medium whitespace-nowrap">{next}</span>}
       {state === "missed" && (
         <>
@@ -82,13 +90,16 @@ export function CallIsland({
           <span className="text-sm font-medium whitespace-nowrap tabular-nums">
             On the call {clock(elapsedSeconds)}
           </span>
-          <button
-            type="button"
-            onClick={onListenIn}
-            className="min-h-8 rounded-[10px] bg-paper/15 px-3 text-sm font-medium whitespace-nowrap hover:bg-paper/25"
-          >
-            Listen in
-          </button>
+          {/* Without a followed call there is nothing to open, so the button stays away. */}
+          {liveCall && (
+            <button
+              type="button"
+              onClick={onListenIn}
+              className="min-h-8 rounded-control bg-paper/15 px-3 text-sm font-medium whitespace-nowrap hover:bg-paper/25"
+            >
+              Listen in
+            </button>
+          )}
         </>
       )}
       {state === "done" && (

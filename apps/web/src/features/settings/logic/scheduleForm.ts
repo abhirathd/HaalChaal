@@ -33,7 +33,7 @@ export const minutesSinceMidnight = (clock: string): number => {
   return Number(hours) * 60 + Number(minutes);
 };
 
-const toLocalDate = (day: Date): string =>
+export const toLocalDate = (day: Date): string =>
   `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`;
 
 /** One planner entry per call time per day, so the week shows how often Maya will ring. */

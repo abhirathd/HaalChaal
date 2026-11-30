@@ -34,3 +34,11 @@ describe("profile form", () => {
     expect(Object.keys(errors).sort()).toEqual(["addressAs", "name", "phone"]);
   });
 });
+
+describe("conditions with commas", () => {
+  it("keeps a condition that contains a comma whole after a round trip", () => {
+    const commaParent = { ...parent, conditions: ["arthritis, left knee", "diabetes"] };
+    const body = profileToBody(profileToForm(commaParent));
+    expect(body.conditions).toEqual(["arthritis, left knee", "diabetes"]);
+  });
+});

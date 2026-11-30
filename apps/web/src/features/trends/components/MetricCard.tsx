@@ -43,7 +43,7 @@ export function MetricCard({
     <Button
       variant="outline"
       size="sm"
-      className="min-h-11 rounded-[10px]"
+      className="min-h-11 rounded-control"
       aria-pressed={isTableShown}
       onClick={() => setIsTableShown((current) => !current)}
     >

@@ -19,7 +19,7 @@ export function CallStepCard({ step, position, total, className }: CallStepCardP
   return (
     <article className={cn("flex h-full flex-col justify-between gap-5", className)}>
       <div className="flex flex-col gap-2">
-        <p className="text-sm text-ink-soft">
+        <p className="text-base text-ink-soft">
           Step {position} of {total}
         </p>
         <h3 className="font-display text-2xl font-bold">{step.title}</h3>
@@ -28,11 +28,11 @@ export function CallStepCard({ step, position, total, className }: CallStepCardP
         <p lang={step.lang} className="font-display text-xl text-neel md:text-2xl">
           “{step.line}”
         </p>
-        <footer className="text-sm text-ink-soft">
+        <footer className="text-base text-ink-soft">
           {step.speaker}, in {step.language}
         </footer>
       </blockquote>
-      <p className={cn("w-fit max-w-full rounded-[10px] px-3 py-2", LOGGED_TONE[step.tone])}>
+      <p className={cn("w-fit max-w-full rounded-control px-3 py-2", LOGGED_TONE[step.tone])}>
         <span className="font-semibold">Logged:</span> {step.logged}
       </p>
     </article>

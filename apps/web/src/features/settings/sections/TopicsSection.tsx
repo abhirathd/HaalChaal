@@ -39,7 +39,7 @@ export function TopicsSection({ parentId }: { parentId: string }) {
       {
         onSuccess: () => {
           toast.success("Topic added.");
-          setText("");
+          setText((current) => (current.trim() === topicText ? "" : current));
         },
       },
     );
@@ -67,7 +67,7 @@ export function TopicsSection({ parentId }: { parentId: string }) {
             description="Add something she enjoys talking about, like her childhood or her garden."
           />
         ) : (
-          <ul className="max-w-xl divide-y divide-line rounded-[14px] border border-line bg-paper">
+          <ul className="max-w-xl divide-y divide-line rounded-card border border-line bg-paper">
             {query.data.map((topic) => (
               <li key={topic.id} className="flex items-center justify-between gap-3 p-3">
                 <div>

@@ -21,7 +21,7 @@ export function SpendMeter({ spentPaise, limitPaise }: SpendMeterProps) {
       <Progress
         value={percent}
         aria-label="Spent this week against your weekly limit"
-        className="h-3 rounded-[10px] bg-wall [&>*]:bg-neel"
+        className="h-3 rounded-control bg-wall [&>*]:bg-neel"
       />
       <p className="text-ink-soft">{sentence}</p>
     </div>

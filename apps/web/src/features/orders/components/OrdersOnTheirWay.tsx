@@ -20,7 +20,7 @@ export function OrdersOnTheirWay({ orders }: OrdersOnTheirWayProps) {
           (step) => step.stage === shipmentStageOf(order.status),
         );
         return (
-          <li key={order.id} className="space-y-3 rounded-[14px] border border-line p-4">
+          <li key={order.id} className="space-y-3 rounded-card border border-line p-4">
             <div className="flex items-start gap-3">
               <Package aria-hidden className="mt-1 size-5 shrink-0 text-neel" />
               <div className="min-w-0 flex-1">

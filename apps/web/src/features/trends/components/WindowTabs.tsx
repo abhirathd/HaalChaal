@@ -19,7 +19,7 @@ export function WindowTabs({ days, onDaysChange }: WindowTabsProps) {
         if (isWindowDays(value)) onDaysChange(Number(value) as WindowDays);
       }}
     >
-      <TabsList aria-label="Time window" className="h-11 rounded-[10px]">
+      <TabsList aria-label="Time window" className="h-11 rounded-control">
         {windowOptions.map((option) => (
           <TabsTrigger key={option.days} value={String(option.days)}>
             {option.label}

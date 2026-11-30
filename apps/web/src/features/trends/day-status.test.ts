@@ -36,3 +36,13 @@ describe("toDotDay", () => {
     expect(day).toEqual({ date: "2026-01-05", status: "none", note: "No call that day" });
   });
 });
+
+describe("toDotDay without a value", () => {
+  it("says a call was answered when only the metric is missing", () => {
+    expect(toDotDay(point({ mood: null }), "mood")).toMatchObject({
+      status: "none",
+      note: "Not recorded that day",
+    });
+    expect(toDotDay(point({ callAnswered: false }), "mood").note).toBe("No call that day");
+  });
+});

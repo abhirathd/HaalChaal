@@ -33,11 +33,19 @@ export function ReplyDialog({
   whenDelivered,
 }: ReplyDialogProps) {
   const parentId = useParentId();
-  const [text, setText] = useState("");
+  const [draft, setDraft] = useState({ parentId, text: "" });
+  // A draft belongs to the parent it was written for; the page stays mounted when parents switch.
+  const text = draft.parentId === parentId ? draft.text : "";
+  const setText = (next: string) => setDraft({ parentId, text: next });
   const send = useApiMutation("messages.create", {
-    onSuccess: () => {
+    onSuccess: (_response, request) => {
       toast.success(`${aiName} will tell ${addressAs} ${whenDelivered}.`);
-      setText("");
+      // Keep anything typed while the message was sending.
+      setDraft((current) =>
+        current.parentId === request.params.parentId && current.text.trim() === request.body.text
+          ? { parentId: current.parentId, text: "" }
+          : current,
+      );
       onOpenChange(false);
     },
     onError: (error) => toast.error(describeApiError(error)),
@@ -45,7 +53,7 @@ export function ReplyDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="rounded-[20px]">
+      <DialogContent className="rounded-panel">
         <form
           className="space-y-4"
           onSubmit={(event) => {
@@ -67,13 +75,13 @@ export function ReplyDialog({
               maxLength={500}
               onChange={(event) => setText(event.target.value)}
               placeholder="Tell Aai I am booking tickets for Diwali."
-              className="min-h-28 rounded-[10px]"
+              className="min-h-28 rounded-control"
             />
           </div>
           <DialogFooter>
             <Button
               type="submit"
-              className="min-h-11 rounded-[10px]"
+              className="min-h-11 rounded-control"
               disabled={!text.trim() || send.isPending}
             >
               {send.isPending ? "Sending…" : `Send to ${aiName}`}

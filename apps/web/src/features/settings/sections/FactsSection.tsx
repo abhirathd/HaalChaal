@@ -68,7 +68,7 @@ export function FactsSection({ parentId }: { parentId: string }) {
             {groupFacts(query.data).map((group) => (
               <div key={group.category} className="space-y-2">
                 <h3 className="text-lg font-bold">{group.label}</h3>
-                <ul className="divide-y divide-line rounded-[14px] border border-line bg-paper">
+                <ul className="divide-y divide-line rounded-card border border-line bg-paper">
                   {group.facts.map((fact) => (
                     <FactRow
                       key={fact.id}

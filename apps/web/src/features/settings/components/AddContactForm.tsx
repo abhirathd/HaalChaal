@@ -12,6 +12,9 @@ interface AddContactFormProps {
   onAdd: (draft: ContactDraft, onSaved: () => void) => void;
 }
 
+const isSameDraft = (first: ContactDraft, second: ContactDraft) =>
+  first.name === second.name && first.relation === second.relation && first.phone === second.phone;
+
 /** Name, relation and phone for one more person to tell about urgent alerts. */
 export function AddContactForm({ contacts, isSaving, onAdd }: AddContactFormProps) {
   const [draft, setDraft] = useState<ContactDraft>(emptyContactDraft);
@@ -24,8 +27,10 @@ export function AddContactForm({ contacts, isSaving, onAdd }: AddContactFormProp
     event.preventDefault();
     setShowErrors(true);
     if (Object.keys(validateContact(draft, contacts)).length > 0) return;
-    onAdd(draft, () => {
-      setDraft(emptyContactDraft);
+    const submitted = draft;
+    onAdd(submitted, () => {
+      // Edits typed while the save was pending are kept.
+      setDraft((current) => (isSameDraft(current, submitted) ? emptyContactDraft : current));
       setShowErrors(false);
     });
   }

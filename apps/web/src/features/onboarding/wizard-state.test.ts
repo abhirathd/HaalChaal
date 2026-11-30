@@ -54,6 +54,12 @@ describe("validateStep", () => {
     expect(validateStep(filledState, STEP_PHONE)).toEqual({});
   });
 
+  it("rejects a blank call time even when another time is filled in", () => {
+    expect(validateStep({ ...filledState, callTimes: ["08:00", ""] }, STEP_CALLS)).toHaveProperty(
+      "callTimes",
+    );
+  });
+
   it("needs at least one call time", () => {
     expect(validateStep({ ...filledState, callTimes: [] }, STEP_CALLS)).toHaveProperty("callTimes");
   });

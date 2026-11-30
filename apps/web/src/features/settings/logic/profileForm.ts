@@ -15,14 +15,19 @@ export interface ProfileForm {
 
 export type ProfileErrors = Partial<Record<"name" | "addressAs" | "phone", string>>;
 
-/** Splits "diabetes, high blood pressure" into clean, unique conditions. */
+/**
+ * Splits "diabetes, high blood pressure" into clean, unique conditions. A semicolon, when present,
+ * is the separator instead, so a stored condition that contains a comma survives an edit.
+ */
 export function parseConditions(text: string): string[] {
   const conditions = text
-    .split(",")
+    .split(text.includes(";") ? ";" : ",")
     .map((condition) => condition.trim())
     .filter((condition) => condition.length > 0);
   return [...new Set(conditions)];
 }
+
+const hasComma = (condition: string) => condition.includes(",");
 
 export function profileToForm(parent: Parent): ProfileForm {
   return {
@@ -32,7 +37,7 @@ export function profileToForm(parent: Parent): ProfileForm {
     city: parent.city,
     primaryLanguage: parent.primaryLanguage,
     otherLanguages: LANGUAGE_CODES.filter((code) => parent.otherLanguages.includes(code)),
-    conditionsText: parent.conditions.join(", "),
+    conditionsText: parent.conditions.join(parent.conditions.some(hasComma) ? "; " : ", "),
     dementiaFlag: parent.dementiaFlag,
   };
 }

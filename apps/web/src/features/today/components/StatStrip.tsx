@@ -53,9 +53,9 @@ function StatCell({ stat, failure, label }: StatCellProps) {
           aria-label={`Loading ${label}`}
           className="space-y-3 px-4 pt-4"
         >
-          <Skeleton className="h-4 w-28 rounded-[10px]" />
-          <Skeleton className="h-8 w-36 rounded-[10px]" />
-          <Skeleton className="h-12 w-full rounded-[10px]" />
+          <Skeleton className="h-4 w-28 rounded-control" />
+          <Skeleton className="h-8 w-36 rounded-control" />
+          <Skeleton className="h-12 w-full rounded-control" />
         </div>
       )}
     </div>
@@ -74,7 +74,7 @@ export function StatStrip({ medicines, calls, spend, failures }: StatStripProps)
   return (
     <section
       aria-label="Today in numbers"
-      className="flex snap-x snap-mandatory [scrollbar-width:none] divide-x divide-line overflow-x-auto rounded-[20px] border border-line bg-paper md:grid md:grid-cols-3 md:overflow-visible [&::-webkit-scrollbar]:hidden"
+      className="flex snap-x snap-mandatory [scrollbar-width:none] divide-x divide-line overflow-x-auto rounded-panel border border-line bg-paper md:grid md:grid-cols-3 md:overflow-visible [&::-webkit-scrollbar]:hidden"
     >
       <StatCell stat={medicines} failure={failures.medicines} label="Medicines today" />
       <StatCell stat={calls} failure={failures.calls} label="Calls answered" />

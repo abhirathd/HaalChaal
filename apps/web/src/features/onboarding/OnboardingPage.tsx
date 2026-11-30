@@ -68,7 +68,7 @@ export function OnboardingPage() {
             HaalChaal
           </p>
           {createdParent ? (
-            <div className="rounded-[20px] border border-line bg-paper p-5 md:col-span-8 md:col-start-3 md:p-6">
+            <div className="rounded-panel border border-line bg-paper p-5 md:col-span-8 md:col-start-3 md:p-6">
               <DoneStep parent={createdParent} />
             </div>
           ) : (
@@ -77,7 +77,7 @@ export function OnboardingPage() {
                 <Stepper steps={WIZARD_STEPS} current={state.step} onStepChange={goTo} />
               </div>
               <form
-                className="rounded-[20px] border border-line bg-paper p-5 md:col-span-8 md:col-start-3 md:p-6"
+                className="rounded-panel border border-line bg-paper p-5 md:col-span-8 md:col-start-3 md:p-6"
                 noValidate
                 onSubmit={(event) => {
                   event.preventDefault();
@@ -102,7 +102,7 @@ export function OnboardingPage() {
                   <Button
                     type="button"
                     variant="ghost"
-                    className="h-11 rounded-[10px] px-5"
+                    className="h-11 rounded-control px-5"
                     disabled={state.step === 0 || createParent.isPending}
                     onClick={() => goTo(state.step - 1)}
                   >
@@ -110,7 +110,7 @@ export function OnboardingPage() {
                   </Button>
                   <Button
                     type="submit"
-                    className="h-11 rounded-[10px] px-6"
+                    className="h-11 rounded-control px-6"
                     disabled={createParent.isPending}
                   >
                     {isReviewStep ? submitLabel(state.name, createParent) : "Continue"}

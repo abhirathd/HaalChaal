@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { describeApiError } from "@/lib/api/error-message";
 import { useApiMutation } from "@/lib/api/hooks";
@@ -12,9 +12,22 @@ import { useLiveCall } from "./use-live-call";
 export function useCallNow(parentId: string, addressAs: string) {
   const [activeCallId, setActiveCallId] = useState<string | null>(null);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const [followedParentId, setFollowedParentId] = useState(parentId);
+  const currentParentId = useRef(parentId);
+  useEffect(() => {
+    currentParentId.current = parentId;
+  }, [parentId]);
+  // The routes stay mounted when the parent changes: stop following the other parent's call.
+  if (followedParentId !== parentId) {
+    setFollowedParentId(parentId);
+    setActiveCallId(null);
+    setIsSheetOpen(false);
+  }
   const live = useLiveCall(activeCallId);
   const start = useApiMutation("calls.start", {
-    onSuccess: ({ callId }) => {
+    onSuccess: ({ callId }, request) => {
+      // A call that began before a parent switch must not open on the new parent.
+      if (request.params.parentId !== currentParentId.current) return;
       setActiveCallId(callId);
       setIsSheetOpen(true);
     },

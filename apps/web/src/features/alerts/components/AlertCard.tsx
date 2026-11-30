@@ -26,12 +26,12 @@ export function AlertCard({ alert, isFocal, onResolve }: AlertCardProps) {
       exit={{ opacity: 0, x: 48 }}
       transition={{ type: "spring", stiffness: 380, damping: 34 }}
       className={cn(
-        "space-y-4 rounded-[14px] border bg-paper p-4 md:p-5",
+        "space-y-4 rounded-card border bg-paper p-4 md:p-5",
         isFocal ? cn("border-2", severity.borderClass) : "border-line",
       )}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Badge variant={severity.badgeVariant} className="rounded-[10px]">
+        <Badge variant={severity.badgeVariant} className="rounded-control">
           <SeverityIcon aria-hidden />
           {severity.word}
         </Badge>
@@ -48,7 +48,7 @@ export function AlertCard({ alert, isFocal, onResolve }: AlertCardProps) {
       </div>
 
       {alert.snippet === null ? (
-        <p className="text-sm text-ink-soft">Transcript hidden in Settings</p>
+        <p className="text-[17px] text-ink-soft">Transcript hidden in Settings</p>
       ) : (
         <blockquote className="border-l-4 border-line pl-4 text-ink-soft italic">
           {alert.snippet}
@@ -63,14 +63,14 @@ export function AlertCard({ alert, isFocal, onResolve }: AlertCardProps) {
       <div className="flex flex-wrap gap-2">
         <Button
           variant={isFocal ? "default" : "outline"}
-          className="min-h-11 rounded-[10px]"
+          className="min-h-11 rounded-control"
           onClick={() => onResolve(alert)}
         >
           <Check aria-hidden />
           Mark resolved
         </Button>
         {alert.type === "order_pending" && (
-          <Button asChild variant="outline" className="min-h-11 rounded-[10px]">
+          <Button asChild variant="outline" className="min-h-11 rounded-control">
             <Link to="../orders" relative="path">
               Review the order
             </Link>

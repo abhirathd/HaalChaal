@@ -38,13 +38,13 @@ export function Hero({ onHearCall }: { onHearCall: () => void }) {
               and leaves you one calm page that answers a single question: is she all right today?
             </p>
             <div className="flex flex-wrap gap-3">
-              <Button asChild size="lg" className="min-h-11 rounded-[10px] px-6">
+              <Button asChild size="lg" className="min-h-11 rounded-control px-6">
                 <Link to="/sign-in">Try the demo dashboard</Link>
               </Button>
               <Button
                 size="lg"
                 variant="outline"
-                className="min-h-11 rounded-[10px] px-6"
+                className="min-h-11 rounded-control px-6"
                 onClick={onHearCall}
               >
                 Hear a call
@@ -54,7 +54,7 @@ export function Hero({ onHearCall }: { onHearCall: () => void }) {
           <div className="md:col-span-5 md:self-end">
             <div
               ref={voiceRef}
-              className="flex flex-col gap-4 rounded-[20px] border border-line bg-paper p-5 md:p-6"
+              className="flex flex-col gap-4 rounded-panel border border-line bg-paper p-5 md:p-6"
             >
               <VoiceBars isSpeaking={isVoiceActive} />
               <p>

@@ -46,3 +46,13 @@ describe("emergency contacts", () => {
     ]);
   });
 });
+
+describe("validateContact phone matching", () => {
+  it("treats a number with different spacing as the same number", () => {
+    const contacts = [
+      { name: "Sunita", relation: "Neighbour", phone: "+919820012345", notifyOnUrgent: true },
+    ];
+    const draft = { name: "Sunita", relation: "Neighbour", phone: "+91 98200-12345" };
+    expect(validateContact(draft, contacts).phone).toBe("This number is already on the list.");
+  });
+});

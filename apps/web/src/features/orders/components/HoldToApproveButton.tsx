@@ -27,7 +27,7 @@ export function HoldToApproveButton({ onApprove, disabled = false }: HoldToAppro
         size="lg"
         disabled={disabled}
         aria-describedby={hintId}
-        className="relative min-h-11 touch-none overflow-hidden rounded-[10px] select-none"
+        className="relative min-h-11 touch-none overflow-hidden rounded-control select-none"
         {...handlers}
       >
         <span

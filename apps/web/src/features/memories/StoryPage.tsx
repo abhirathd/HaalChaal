@@ -12,13 +12,13 @@ import { StoryTags } from "./components/StoryTags";
 
 const STORY_TEXT_CLASS = "font-display text-[1.25rem] leading-[1.8] md:text-[1.375rem]";
 const PAPER_CLASS =
-  "min-w-0 rounded-[20px] border border-line bg-paper paper-grain p-5 md:col-span-8 md:col-start-3 md:p-10";
+  "min-w-0 rounded-panel border border-line bg-paper paper-grain p-5 md:col-span-8 md:col-start-3 md:p-10";
 
 const BackToMemories = () => (
   <Link
     to=".."
     relative="path"
-    className="inline-flex min-h-11 items-center gap-2 rounded-[10px] text-neel underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+    className="inline-flex min-h-11 items-center gap-2 rounded-control text-neel underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
   >
     <ArrowLeft aria-hidden className="size-4" />
     All memories

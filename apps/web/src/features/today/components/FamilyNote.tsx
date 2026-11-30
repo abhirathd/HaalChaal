@@ -1,10 +1,16 @@
 import { useState } from "react";
 import { PeekCard } from "@/components/ui/peek-card";
+import { PanelError } from "@/components/layout/Panel";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { ReplyDialog } from "./ReplyDialog";
 
 interface FamilyNoteProps {
   message: string | null;
+  /** True until today has loaded, so a missing message is not mistaken for none. */
+  isLoading: boolean;
+  /** Set when today could not load; the note then says so instead of "No message today". */
+  error: { cause: unknown; onRetry: () => void } | null;
   aiName: string;
   addressAs: string;
   /** "the 8:05 am call", for the peek preview. */
@@ -14,16 +20,30 @@ interface FamilyNoteProps {
 }
 
 /** Her message for the family, on a paper note, with a way to answer through the helper. */
-export function FamilyNote({ message, aiName, addressAs, saidOn, whenDelivered }: FamilyNoteProps) {
+export function FamilyNote({
+  message,
+  isLoading,
+  error,
+  aiName,
+  addressAs,
+  saidOn,
+  whenDelivered,
+}: FamilyNoteProps) {
   const [isReplying, setIsReplying] = useState(false);
 
   return (
     <section
       aria-label="Message from her"
-      className="min-w-0 rounded-[20px] border border-line bg-paper paper-grain p-5 md:p-6"
+      className="min-w-0 rounded-panel border border-line bg-paper paper-grain p-5 md:p-6"
     >
       <h2 className="mb-3 text-xl font-bold">For the family</h2>
-      {message ? (
+      {error ? (
+        <PanelError error={error.cause} onRetry={error.onRetry} />
+      ) : isLoading ? (
+        <div role="status" aria-busy="true" aria-label="Loading her message">
+          <Skeleton className="h-6 w-3/4 rounded-control" />
+        </div>
+      ) : message ? (
         <PeekCard
           delay={300}
           renderContent={() => (
@@ -42,7 +62,7 @@ export function FamilyNote({ message, aiName, addressAs, saidOn, whenDelivered }
       )}
       <Button
         variant="outline"
-        className="mt-4 min-h-11 rounded-[10px]"
+        className="mt-4 min-h-11 rounded-control"
         onClick={() => setIsReplying(true)}
       >
         {message ? `Reply through ${aiName}` : `Send a message through ${aiName}`}
