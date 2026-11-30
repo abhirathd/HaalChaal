@@ -19,6 +19,23 @@ Without keys, every dashboard screen works with seed data, and **Call now** says
 up. To place real calls, set `HOLLR_API_KEY`, `HOLLR_CAMPAIGN_ID` and `DEMO_PARENT_PHONE` in your
 shell or a `.env` file next to `docker-compose.yml`, then run `docker compose up` again.
 
+## Deploy on Vercel
+
+`vercel.json` deploys one project with two services: the dashboard at `/` and the API at `/api`
+(built from the `api` stage of the `Dockerfile`). Import the repository as one project, then set
+these environment variables and redeploy:
+
+| Variable                                                  | Value                                                    |
+| --------------------------------------------------------- | -------------------------------------------------------- |
+| `DATABASE_URL`                                            | Supabase Session pooler string (required)                |
+| `PORT`                                                    | `8787`, the port the API container listens on            |
+| `VITE_API_BASE_URL`                                       | `https://<your-project>.vercel.app/api`                  |
+| `WEB_ORIGIN`                                              | `https://<your-project>.vercel.app`                      |
+| `HOLLR_API_KEY`, `HOLLR_CAMPAIGN_ID`, `DEMO_PARENT_PHONE` | Optional. Without them, **Call now** says calling is off |
+
+Vercel stops the API after a few idle minutes, so the daily calls at the times set in Settings
+only fire while the dashboard is in use. **Call now** always works.
+
 ## Run it
 
 ```bash
