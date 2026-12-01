@@ -36,7 +36,7 @@ say what will fill the space.
 
 | Route                                   | What it shows                                                                                                                               | Empty state (new parent)                |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| `/`                                     | Landing for judges: hero, two places, a call step by step, What Rohan sees, sample call, memories, pilot targets, scale, safety, built with | n/a                                     |
+| `/`                                     | Landing for judges: Aai's side table, two places, a call step by step, What Rohan sees, sample call, memories, pilot targets, scale, safety | n/a                                     |
 | `/sign-in`, `/sign-up`                  | Forms in a spotlight card; demo account while mocks run                                                                                     | n/a                                     |
 | `/onboarding`                           | Add-a-parent wizard: about, phone code, language and calls, medicines, Maya, review, start first call (then the tour)                       | n/a                                     |
 | `/p/:id/today`                          | Call status island, headline, mood, stat strip, Her day, family note, today's memory, needs a look, refill, calls this month                | "Her day fills in after the first call" |
@@ -109,5 +109,5 @@ From `pnpm contracts:status`: 4 of 32 built.
 ## Performance (production build)
 
 Main bundle 232.7 KB gzip, CSS 20.6 KB, Today 29.5 KB, so a dashboard first load is about 283 KB
-gzip. Landing (17.9 KB), its shader (28.8 KB), Trends charts (143.8 KB) and the mocks (161 KB,
+gzip. Landing (34.1 KB, no shader), Trends charts (143.8 KB) and the mocks (161 KB,
 mock builds only) load on demand.

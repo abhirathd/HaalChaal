@@ -21,6 +21,7 @@ const openAlerts: Alert[] = fixtures.alerts.filter((alert) => alert.status === "
 /** Everything the landing page shows about Aai, taken from the same seed data as the demo. */
 export const landingData = {
   persona: fixtures.parent.persona.name,
+  parentName: fixtures.parent.name,
   addressAs: fixtures.parent.addressAs,
   adminName: fixtures.parent.admin.name,
   snapshot: fixtures.todaySnapshot,

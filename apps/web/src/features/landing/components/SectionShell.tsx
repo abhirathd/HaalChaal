@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { SectionReveal } from "./SectionReveal";
 
 interface SectionShellProps {
   id: string;
@@ -20,7 +21,7 @@ export function SectionShell({ id, title, intro, children, className }: SectionS
       className={cn("scroll-mt-8 py-20 md:py-28", className)}
     >
       <div className="mx-auto grid w-full max-w-[1200px] grid-cols-1 gap-x-6 gap-y-8 px-5 md:grid-cols-12 md:gap-y-10 md:px-10">
-        <header className="flex flex-col gap-3 md:col-span-12">
+        <SectionReveal className="flex flex-col gap-3 md:col-span-12">
           <h2
             id={headingId}
             className="max-w-[24ch] font-display text-[1.75rem] leading-tight font-bold md:text-[2.25rem]"
@@ -28,7 +29,7 @@ export function SectionShell({ id, title, intro, children, className }: SectionS
             {title}
           </h2>
           {intro ? <p className="max-w-prose text-ink-soft">{intro}</p> : null}
-        </header>
+        </SectionReveal>
         {children}
       </div>
     </section>
