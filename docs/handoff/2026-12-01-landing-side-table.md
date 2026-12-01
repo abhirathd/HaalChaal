@@ -45,3 +45,13 @@
 ## Needs from others
 
 - (voice) A 30 to 60 second recording of a real or staged Maya call in Marathi, before the demo.
+
+## Update, same day: photographs and the demo video
+
+- The drawn objects are replaced by cut-out photographs (`side-table/photos/`), generated in one
+  matching style and cut out of a white background. The garland across the top is a photograph too.
+- The calendar prints today's date in Thane on the photograph's blank page; the pill box ticks off
+  today's lid; the diya cross-fades between an unlit and a lit photograph.
+- "Hear a call" is now "Watch the demo": the team's YouTube video in a dialog. Aai's phone opens the
+  same video at `DEMO_VIDEO.callStartsAtSeconds` (still 0; set it to where the call starts).
+- The illustration colour tokens are gone; only `--flame` and the fixed `print-*` inks remain.

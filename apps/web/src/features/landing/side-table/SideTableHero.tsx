@@ -2,13 +2,14 @@ import { useCallback, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { landingData } from "../landing-data";
 import { useStillPage } from "../use-still-page";
-import { MarigoldGarland } from "./art/MarigoldGarland";
 import { EveningSky } from "./EveningSky";
 import { HeroIntro } from "./HeroIntro";
 import { HeroTopBar } from "./HeroTopBar";
 import { MayaGuide } from "./MayaGuide";
 import type { TourTargetId } from "./maya-tour";
 import { ObjectArt, type TableScene } from "./ObjectArt";
+import { PHOTOS } from "./objects/photo-sources";
+import { TablePhoto } from "./objects/TablePhoto";
 import { ObjectNote } from "./ObjectNote";
 import { TableObject } from "./TableObject";
 import { diyaNote, OBJECT_NOTES, TABLE_OBJECTS, type TableObjectId } from "./table-objects";
@@ -24,7 +25,14 @@ const { addressAs } = landingData;
  * The first screen: Aai's side table. Ten everyday things sit around the promise; each one tells
  * part of the story when pressed. Maya's pointer walks the table once on a desktop.
  */
-export function SideTableHero({ onHearCall }: { onHearCall: () => void }) {
+interface SideTableHeroProps {
+  /** The "Watch the demo" button: the video from the start. */
+  onWatchDemo: () => void;
+  /** Aai's phone: the video from the moment the call starts. */
+  onHearCall: () => void;
+}
+
+export function SideTableHero({ onWatchDemo, onHearCall }: SideTableHeroProps) {
   // The date on the calendar and the pill box; a page left open past midnight can keep it.
   const [now] = useState(() => new Date());
   const isStill = useStillPage();
@@ -68,9 +76,9 @@ export function SideTableHero({ onHearCall }: { onHearCall: () => void }) {
       {table.isEvening ? <EveningSky /> : <WindowLight />}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-0 left-[34%] w-[46%] md:left-[18%]"
+        className="pointer-events-none absolute -top-1 left-[30%] w-[52%] md:left-[24%] md:w-[36%]"
       >
-        <MarigoldGarland />
+        <TablePhoto photo={PHOTOS.garland} className="st-sway" />
       </div>
       <HeroTopBar
         isMayaShown={canTour ? isMayaShown : null}
@@ -83,7 +91,7 @@ export function SideTableHero({ onHearCall }: { onHearCall: () => void }) {
         <HeroIntro
           impression={table.impression}
           isEvening={table.isEvening}
-          onHearCall={onHearCall}
+          onWatchDemo={onWatchDemo}
           headlineRef={headlineRef}
         />
         <p className="mt-12 text-center font-hand text-lg text-ink-soft md:hidden">

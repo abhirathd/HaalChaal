@@ -10,12 +10,12 @@ import { StampedWord } from "./StampedWord";
 interface HeroIntroProps {
   impression: number;
   isEvening: boolean;
-  onHearCall: () => void;
+  onWatchDemo: () => void;
   headlineRef: Ref<HTMLHeadingElement>;
 }
 
 /** The middle of the table: the stamped name, the promise and the two ways in. */
-export function HeroIntro({ impression, isEvening, onHearCall, headlineRef }: HeroIntroProps) {
+export function HeroIntro({ impression, isEvening, onWatchDemo, headlineRef }: HeroIntroProps) {
   const isStill = useStillPage();
 
   return (
@@ -67,9 +67,9 @@ export function HeroIntro({ impression, isEvening, onHearCall, headlineRef }: He
           size="lg"
           variant="outline"
           className="min-h-11 rounded-control bg-paper px-6"
-          onClick={onHearCall}
+          onClick={onWatchDemo}
         >
-          Hear a call
+          Watch the demo
         </Button>
       </div>
     </div>

@@ -1,12 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  clockLabel,
-  durationLabel,
-  herDayLines,
-  languageName,
-  revealedTurnCount,
-  speakerName,
-} from "./landing-format";
+import { clockLabel, durationLabel, herDayLines, languageName } from "./landing-format";
 import { landingData } from "./landing-data";
 
 describe("landing format", () => {
@@ -21,18 +14,9 @@ describe("landing format", () => {
     expect(durationLabel(412)).toBe("6 min 52 s");
   });
 
-  it("names languages and speakers in plain words", () => {
+  it("names languages in plain words", () => {
     expect(languageName("mr")).toBe("Marathi");
     expect(languageName("kn")).toBe("kn");
-    expect(speakerName("assistant", "Maya", "Aai")).toBe("Maya");
-    expect(speakerName("parent", "Maya", "Aai")).toBe("Aai");
-  });
-
-  it("reveals the first turn at once and never more than the total", () => {
-    expect(revealedTurnCount(0, 1500, 8)).toBe(1);
-    expect(revealedTurnCount(1499, 1500, 8)).toBe(1);
-    expect(revealedTurnCount(3000, 1500, 8)).toBe(3);
-    expect(revealedTurnCount(99_000, 1500, 8)).toBe(8);
   });
 
   it("lists medicines and meals for the Today preview", () => {

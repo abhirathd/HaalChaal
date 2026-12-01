@@ -26,13 +26,13 @@
   transition:
     transform 260ms var(--ease-settle),
     filter 260ms var(--ease-settle);
-  filter: drop-shadow(0 10px 12px color-mix(in oklab, var(--ink) 16%, transparent));
+  filter: drop-shadow(0 10px 12px rgb(20 24 28 / 0.18));
 }
 
 .st-object:hover .st-object-art,
 .st-object:focus-visible .st-object-art {
   transform: translateY(-5px) rotate(-2deg) scale(1.04);
-  filter: drop-shadow(0 18px 18px color-mix(in oklab, var(--ink) 20%, transparent));
+  filter: drop-shadow(0 18px 18px rgb(20 24 28 / 0.24));
 }
 
 /* The phone rings in short bursts. */
@@ -95,29 +95,6 @@
   transform-box: fill-box;
   transform-origin: 50% 100%;
   animation: st-steam 3.2s ease-out infinite;
-}
-
-/* The diya's flame. */
-@keyframes st-flicker {
-  0%,
-  100% {
-    transform: scale(1, 1) rotate(0deg);
-  }
-  25% {
-    transform: scale(0.94, 1.06) rotate(-2deg);
-  }
-  50% {
-    transform: scale(1.04, 0.95) rotate(1deg);
-  }
-  75% {
-    transform: scale(0.97, 1.04) rotate(2deg);
-  }
-}
-
-.st-flame {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: st-flicker 1.6s ease-in-out infinite;
 }
 
 @keyframes st-glow {
@@ -205,6 +182,11 @@
   animation: st-press 420ms var(--ease-settle);
 }
 
+/* In the evening the photographs dim a little, as if the room light is low. */
+.dark .st-photo {
+  filter: brightness(0.86) saturate(0.95);
+}
+
 /* The hero's colours change together when the diya is lit. */
 .st-scene,
 .st-scene :where(path, circle, ellipse, rect, line, polyline, polygon) {
@@ -271,7 +253,6 @@
     animation: none;
   }
   .st-ringing,
-  .st-flame,
   .st-glow,
   .st-sway,
   .st-star {
