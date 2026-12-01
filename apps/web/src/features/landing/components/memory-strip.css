@@ -1,0 +1,15 @@
+/* The memory strip drifts on its own; hover or focus stops it so a story can be read. */
+@keyframes st-strip {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.st-strip {
+  animation: st-strip 70s linear infinite;
+}
+
+.st-strip-frame:hover .st-strip,
+.st-strip-frame:focus-within .st-strip {
+  animation-play-state: paused;
+}
