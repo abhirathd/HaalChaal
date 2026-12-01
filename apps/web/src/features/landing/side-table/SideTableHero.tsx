@@ -24,7 +24,14 @@ const { addressAs } = landingData;
  * The first screen: Aai's side table. Ten everyday things sit around the promise; each one tells
  * part of the story when pressed. Maya's pointer walks the table once on a desktop.
  */
-export function SideTableHero({ onHearCall }: { onHearCall: () => void }) {
+interface SideTableHeroProps {
+  /** The "Watch the demo" button: the video from the start. */
+  onWatchDemo: () => void;
+  /** Aai's phone: the video from the moment the call starts. */
+  onHearCall: () => void;
+}
+
+export function SideTableHero({ onWatchDemo, onHearCall }: SideTableHeroProps) {
   // The date on the calendar and the pill box; a page left open past midnight can keep it.
   const [now] = useState(() => new Date());
   const isStill = useStillPage();
@@ -83,7 +90,7 @@ export function SideTableHero({ onHearCall }: { onHearCall: () => void }) {
         <HeroIntro
           impression={table.impression}
           isEvening={table.isEvening}
-          onHearCall={onHearCall}
+          onWatchDemo={onWatchDemo}
           headlineRef={headlineRef}
         />
         <p className="mt-12 text-center font-hand text-lg text-ink-soft md:hidden">

@@ -1,4 +1,4 @@
-import type { LanguageCode, TodaySnapshot, TranscriptTurn } from "@haalchaal/contracts";
+import type { LanguageCode, TodaySnapshot } from "@haalchaal/contracts";
 
 const LANGUAGE_NAMES: Partial<Record<LanguageCode, string>> = {
   hi: "Hindi",
@@ -27,21 +27,6 @@ export function durationLabel(totalSeconds: number): string {
 /** The language of a turn as a reader would say it, falling back to the raw code. */
 export function languageName(code: LanguageCode): string {
   return LANGUAGE_NAMES[code] ?? code;
-}
-
-/** Who is speaking, using the persona's name for the helper and the family's word for the parent. */
-export function speakerName(
-  speaker: TranscriptTurn["speaker"],
-  personaName: string,
-  addressAs: string,
-): string {
-  return speaker === "assistant" ? personaName : addressAs;
-}
-
-/** How many turns of the sample call are visible after `elapsedMs`; the first shows at once. */
-export function revealedTurnCount(elapsedMs: number, intervalMs: number, total: number): number {
-  const revealed = Math.floor(Math.max(0, elapsedMs) / intervalMs) + 1;
-  return Math.min(total, revealed);
 }
 
 /** The short "Her day" list on the Today preview: medicines first, then meals. */
