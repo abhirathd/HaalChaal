@@ -2,13 +2,14 @@ import { useCallback, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { landingData } from "../landing-data";
 import { useStillPage } from "../use-still-page";
-import { MarigoldGarland } from "./art/MarigoldGarland";
 import { EveningSky } from "./EveningSky";
 import { HeroIntro } from "./HeroIntro";
 import { HeroTopBar } from "./HeroTopBar";
 import { MayaGuide } from "./MayaGuide";
 import type { TourTargetId } from "./maya-tour";
 import { ObjectArt, type TableScene } from "./ObjectArt";
+import { PHOTOS } from "./objects/photo-sources";
+import { TablePhoto } from "./objects/TablePhoto";
 import { ObjectNote } from "./ObjectNote";
 import { TableObject } from "./TableObject";
 import { diyaNote, OBJECT_NOTES, TABLE_OBJECTS, type TableObjectId } from "./table-objects";
@@ -75,9 +76,9 @@ export function SideTableHero({ onWatchDemo, onHearCall }: SideTableHeroProps) {
       {table.isEvening ? <EveningSky /> : <WindowLight />}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-0 left-[34%] w-[46%] md:left-[18%]"
+        className="pointer-events-none absolute -top-1 left-[30%] w-[52%] md:left-[24%] md:w-[36%]"
       >
-        <MarigoldGarland />
+        <TablePhoto photo={PHOTOS.garland} className="st-sway" />
       </div>
       <HeroTopBar
         isMayaShown={canTour ? isMayaShown : null}

@@ -39,25 +39,8 @@
   --sindoor: #b8382a;
   --sindoor-soft: #f6dfdb;
 
-  /*
-   * Illustration inks for the landing page's side table. Objects only, never UI: they carry no
-   * meaning, so they sit outside the meaning colours above.
-   */
-  --brass: #c99a3c;
-  --brass-deep: #8a6420;
-  --steel: #c3cbcc;
-  --steel-deep: #7f8b8e;
-  --wood: #a8703f;
-  --wood-deep: #6e4524;
-  --chai: #b0723a;
-  --sepia: #d8c3a0;
-  --sepia-deep: #7d6142;
-  --marigold: #ec9a1e;
-  --marigold-deep: #c4661a;
-  --leaf: #4f8a4a;
+  /* The diya's flame on the landing page. Decoration, never a meaning colour. */
   --flame: #f7b733;
-  --aerogramme: #b9cbe6;
-  --evening: #1d2547;
 
   /* shadcn semantic tokens, mapped onto the palette above */
   --background: var(--wall);
@@ -103,21 +86,7 @@
   --primary-foreground: #121820;
   --muted: #1f2933;
 
-  --brass: #b88b35;
-  --brass-deep: #6f511b;
-  --steel: #9aa4a6;
-  --steel-deep: #5f6a6d;
-  --wood: #8a5b33;
-  --wood-deep: #553620;
-  --chai: #9a6332;
-  --sepia: #b8a383;
-  --sepia-deep: #5e4831;
-  --marigold: #d98b1b;
-  --marigold-deep: #a9581a;
-  --leaf: #3f7240;
   --flame: #f2b440;
-  --aerogramme: #8da2c4;
-  --evening: #0b1020;
 }
 
 @theme inline {
@@ -125,21 +94,14 @@
   --font-sans: "Mukta", "Noto Sans Devanagari", system-ui, sans-serif;
   --font-hand: "Kalam", "Mukta", cursive;
 
-  --color-brass: var(--brass);
-  --color-brass-deep: var(--brass-deep);
-  --color-steel: var(--steel);
-  --color-steel-deep: var(--steel-deep);
-  --color-wood: var(--wood);
-  --color-wood-deep: var(--wood-deep);
-  --color-chai: var(--chai);
-  --color-sepia: var(--sepia);
-  --color-sepia-deep: var(--sepia-deep);
-  --color-marigold: var(--marigold);
-  --color-marigold-deep: var(--marigold-deep);
-  --color-leaf: var(--leaf);
   --color-flame: var(--flame);
-  --color-aerogramme: var(--aerogramme);
-  --color-evening: var(--evening);
+  /*
+   * Ink printed onto the photographs on the landing page (the calendar's date). The paper in the
+   * photograph does not change with the theme, so neither does this ink.
+   */
+  --color-print-ink: #2a2420;
+  --color-print-neel: #2b3f7a;
+  --color-print-cream: #f4efe2;
 
   --color-wall: var(--wall);
   --color-paper: var(--paper);

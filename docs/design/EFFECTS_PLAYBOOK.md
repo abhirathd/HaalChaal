@@ -54,16 +54,17 @@ of personal portfolio sites where every object on a desk tells part of a story. 
 place in the product allowed to be playful, because judges and families decide in the first ten
 seconds whether HaalChaal feels like a letter from home or another SaaS console.
 
-- Ten drawn objects (inline SVG in `features/landing/side-table/art/`), each a real button with a
-  spoken label. Pressing one tells part of the story from the seed data: the pill box opens on
+- Ten cut-out photographs of everyday objects (`features/landing/side-table/photos/`, WebP with
+  transparency, about 490 KB in all), each a real button with a spoken label. They were generated
+  with an image model in one matching style, on white, then cut out; none shows a person. Pressing one tells part of the story from the seed data: the pill box opens on
   today's compartment, the wedding photo and the modaks show her stories, the letter shows her
   message for Rohan, the strip shows the pending refill, the calendar flips to tomorrow's call.
 - The phone opens the sample call. The wooden block re-stamps the name. The diya switches the hero
   to Rohan's evening in San Francisco (the hero takes the dark palette on its own).
 - Maya's pointer walks the table once on a desktop, one short line per stop, then goes quiet.
   "Hide Maya's tour" turns it off. Touch screens and reduced motion never get it.
-- Illustration inks (`--brass`, `--steel`, `--wood`, `--marigold`...) live in `globals.css` and
-  swap in dark mode. They carry no meaning, so they never appear in the dashboard.
+- The photographs never change colour; in the evening they dim a little. Text printed onto them
+  (the calendar's date) uses the fixed `print-*` inks, never the theme tokens.
 - Kalam (Indian Type Foundry, same foundry as Martel) is the only extra font, and only for the
   handwritten notes on the landing page.
 - Lenis smooth scrolling runs on the landing page only, on a mouse, and never under reduced motion.
