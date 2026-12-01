@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useReducedMotion } from "motion/react";
+import { useCallback, useState } from "react";
 import { BuiltWith } from "./components/BuiltWith";
 import { CallFlow } from "./components/CallFlow";
 import { FooterWordmark } from "./components/FooterWordmark";
-import { Hero } from "./components/Hero";
 import { LandingNav } from "./components/LandingNav";
 import { Memories } from "./components/Memories";
 import { PilotTargets } from "./components/PilotTargets";
@@ -11,10 +11,17 @@ import { SampleCallDialog } from "./components/SampleCallDialog";
 import { Scale } from "./components/Scale";
 import { TodayPreview } from "./components/TodayPreview";
 import { TwoPlaces } from "./components/TwoPlaces";
+import { SideTableHero } from "./side-table/SideTableHero";
+import { useFinePointer } from "./side-table/use-fine-pointer";
+import { useSmoothScroll } from "./use-smooth-scroll";
 
 /** The "/" route judges see: a story about a daily call home, told in eleven short sections. */
 export function LandingPage() {
   const [isSampleCallOpen, setIsSampleCallOpen] = useState(false);
+  const openSampleCall = useCallback(() => setIsSampleCallOpen(true), []);
+  const prefersReducedMotion = useReducedMotion() ?? false;
+  const hasFinePointer = useFinePointer();
+  useSmoothScroll(hasFinePointer && !prefersReducedMotion);
 
   return (
     <div className="min-h-screen bg-wall text-ink">
@@ -24,7 +31,7 @@ export function LandingPage() {
       >
         Skip to main content
       </a>
-      <Hero onHearCall={() => setIsSampleCallOpen(true)} />
+      <SideTableHero onHearCall={openSampleCall} />
       <main id="main" tabIndex={-1} className="outline-none">
         <TwoPlaces />
         <CallFlow />

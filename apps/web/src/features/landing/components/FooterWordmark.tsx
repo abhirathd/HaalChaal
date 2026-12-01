@@ -23,9 +23,12 @@ export function FooterWordmark() {
           </Link>
         </nav>
       </div>
+      <p className="mx-auto mt-14 mb-4 w-fit -rotate-2 font-hand text-xl text-ink-soft md:mt-20 md:mb-6">
+        See you tomorrow at 8:05. <span className="text-neel">Maya</span>
+      </p>
       <p
         aria-hidden="true"
-        className="mt-6 [mask-image:linear-gradient(to_bottom,black_15%,transparent_95%)] text-center font-display text-[clamp(4rem,20vw,18rem)] leading-[0.9] font-bold text-neel select-none"
+        className="mt-2 [mask-image:linear-gradient(to_bottom,black_15%,transparent_95%)] text-center font-display text-[clamp(4rem,20vw,18rem)] leading-[0.9] font-bold text-neel select-none"
       >
         HaalChaal
       </p>

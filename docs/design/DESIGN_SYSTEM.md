@@ -40,6 +40,10 @@ Rules:
 | Headings, the daily headline, quotes | **Martel** (Indian Type Foundry) | Serif with a Devanagari companion. Weights 400 and 700.               |
 | Everything else                      | **Mukta** (Ek Type)              | Humanist sans built for Devanagari and Latin together. 400, 500, 600. |
 
+The landing page adds **Kalam** (also Indian Type Foundry) for handwritten notes only: Maya's
+speech bubbles, the notes pinned beside the side-table objects and the memory strip. Never in the
+dashboard.
+
 Both fonts render Marathi and Hindi properly, so a quote like "Rohan ko bolo Diwali pe ghar aana"
 or a Devanagari name sits naturally next to English. Gujarati, Tamil and other scripts fall back
 to Noto; add Mukta Vaani (Gujarati) or Mukta Malar (Tamil) when those languages go live.

@@ -1,0 +1,288 @@
+/*
+ * Motion for the landing page's side table. Plain CSS keyframes: no library, and the global
+ * reduced-motion rule in globals.css stops every one of them.
+ */
+
+/* Objects are laid down one by one when the page opens. */
+@keyframes st-lay-down {
+  from {
+    opacity: 0;
+    transform: translateY(-18px) rotate(calc(var(--tilt, 0deg) + 5deg)) scale(1.04);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(var(--tilt, 0deg)) scale(1);
+  }
+}
+
+.st-object {
+  opacity: 0;
+  transform: rotate(var(--tilt, 0deg));
+  animation: st-lay-down 700ms var(--ease-settle) forwards;
+  animation-delay: var(--delay, 0ms);
+}
+
+.st-object-art {
+  transition:
+    transform 260ms var(--ease-settle),
+    filter 260ms var(--ease-settle);
+  filter: drop-shadow(0 10px 12px color-mix(in oklab, var(--ink) 16%, transparent));
+}
+
+.st-object:hover .st-object-art,
+.st-object:focus-visible .st-object-art {
+  transform: translateY(-5px) rotate(-2deg) scale(1.04);
+  filter: drop-shadow(0 18px 18px color-mix(in oklab, var(--ink) 20%, transparent));
+}
+
+/* The phone rings in short bursts. */
+@keyframes st-ring {
+  0%,
+  62%,
+  100% {
+    transform: rotate(0deg);
+  }
+  64%,
+  72%,
+  80% {
+    transform: rotate(-5deg) translateY(-2px);
+  }
+  68%,
+  76%,
+  84% {
+    transform: rotate(5deg) translateY(-2px);
+  }
+}
+
+.st-ringing {
+  transform-origin: 50% 90%;
+  animation: st-ring 5.5s ease-in-out infinite;
+}
+
+@keyframes st-ring-lines {
+  0%,
+  62%,
+  88%,
+  100% {
+    opacity: 0;
+  }
+  66%,
+  84% {
+    opacity: 1;
+  }
+}
+
+.st-ring-lines {
+  animation: st-ring-lines 5.5s ease-in-out infinite;
+}
+
+/* Steam off the chai, three wisps out of step. */
+@keyframes st-steam {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scaleY(0.8);
+  }
+  30% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-18px) scaleY(1.1);
+  }
+}
+
+.st-steam {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: st-steam 3.2s ease-out infinite;
+}
+
+/* The diya's flame. */
+@keyframes st-flicker {
+  0%,
+  100% {
+    transform: scale(1, 1) rotate(0deg);
+  }
+  25% {
+    transform: scale(0.94, 1.06) rotate(-2deg);
+  }
+  50% {
+    transform: scale(1.04, 0.95) rotate(1deg);
+  }
+  75% {
+    transform: scale(0.97, 1.04) rotate(2deg);
+  }
+}
+
+.st-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: st-flicker 1.6s ease-in-out infinite;
+}
+
+@keyframes st-glow {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+
+.st-glow {
+  animation: st-glow 2.4s ease-in-out infinite;
+}
+
+/* The marigold garland moves a little, like a fan is on. */
+@keyframes st-sway {
+  0%,
+  100% {
+    transform: rotate(-1.2deg);
+  }
+  50% {
+    transform: rotate(1.2deg);
+  }
+}
+
+.st-sway {
+  transform-origin: 50% 0%;
+  animation: st-sway 6s ease-in-out infinite;
+}
+
+/* Stars in the evening sky. */
+@keyframes st-twinkle {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+.st-star {
+  animation: st-twinkle var(--twinkle, 3s) ease-in-out infinite;
+  animation-delay: var(--delay, 0ms);
+}
+
+/* The block-printed word: pressed down hard, then the ink settles. */
+@keyframes st-stamp {
+  0% {
+    opacity: 0;
+    transform: scale(1.35) rotate(-3deg);
+    filter: blur(6px);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(0.96) rotate(-1deg);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-1deg);
+    filter: blur(0);
+  }
+}
+
+.st-stamped {
+  animation: st-stamp 520ms var(--ease-settle) both;
+  animation-delay: var(--delay, 0ms);
+}
+
+/* The wooden block itself presses down when clicked. */
+@keyframes st-press {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(10px) scaleY(0.96);
+  }
+}
+
+.st-pressing {
+  animation: st-press 420ms var(--ease-settle);
+}
+
+/* The hero's colours change together when the diya is lit. */
+.st-scene,
+.st-scene :where(path, circle, ellipse, rect, line, polyline, polygon) {
+  transition:
+    background-color 700ms ease,
+    color 700ms ease,
+    fill 700ms ease,
+    stroke 700ms ease;
+}
+
+/* A note pinned beside an object. */
+@keyframes st-note-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) rotate(var(--tilt, -1.5deg)) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(var(--tilt, -1.5deg)) scale(1);
+  }
+}
+
+.st-note {
+  animation: st-note-in 280ms var(--ease-settle) both;
+}
+
+/* Block-print ink never lands evenly: a speckled mask lets a little paper show through. */
+.st-ink {
+  --ink-speckle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3.2 0 0 0 2.75'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");
+  -webkit-mask-image: var(--ink-speckle);
+  mask-image: var(--ink-speckle);
+  -webkit-mask-size: 220px;
+  mask-size: 220px;
+}
+
+/*
+ * When the diya is lit the hero switches to the dark palette on its own. The shadcn names are
+ * mapped again here so buttons inside it pick up the dark values too.
+ */
+.st-scene.dark {
+  --background: var(--wall);
+  --foreground: var(--ink);
+  --card: var(--paper);
+  --card-foreground: var(--ink);
+  --popover: var(--paper);
+  --popover-foreground: var(--ink);
+  --primary: var(--neel);
+  --secondary: var(--neel-soft);
+  --secondary-foreground: var(--neel);
+  --muted-foreground: var(--ink-soft);
+  --accent: var(--haldi-soft);
+  --accent-foreground: var(--haldi-ink);
+  --border: var(--line);
+  --input: var(--line);
+  --ring: var(--neel);
+}
+
+/* Reduced motion: everything is already in place, nothing rings, steams or flickers. */
+@media (prefers-reduced-motion: reduce) {
+  .st-object,
+  .st-stamped,
+  .st-note {
+    opacity: 1;
+    animation: none;
+  }
+  .st-ringing,
+  .st-flame,
+  .st-glow,
+  .st-sway,
+  .st-star {
+    animation: none;
+  }
+  .st-ring-lines {
+    opacity: 0;
+    animation: none;
+  }
+  .st-steam {
+    opacity: 0.5;
+    animation: none;
+  }
+}
